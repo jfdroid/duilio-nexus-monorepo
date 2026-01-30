@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@nexus/ui';
 import { useAuth } from '@/hooks/useAuth';
+import { ThemeToggle } from './ThemeToggle';
 
 export function Navbar() {
   const pathname = usePathname();
@@ -18,7 +19,7 @@ export function Navbar() {
       <div className="container mx-auto px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-6">
           <Link href="/workflows" className="text-xl font-bold">
-            Nexus Automate
+            🤖 DuilioBot
           </Link>
           <div className="flex gap-4">
             <Link
@@ -66,6 +67,7 @@ export function Navbar() {
               <span className="font-semibold">{user.credits || 0}</span>
             </div>
           )}
+          <ThemeToggle />
           <Button variant="outline" size="sm" onClick={logout}>
             Logout
           </Button>
