@@ -249,7 +249,7 @@ export const TEMPLATES: Template[] = [
           data: {
             label: 'Buscar Texto',
             method: 'GET',
-            url: 'https://api.example.com/article',
+            url: 'https://jsonplaceholder.typicode.com/posts/1',
           },
         },
         {
@@ -259,7 +259,7 @@ export const TEMPLATES: Template[] = [
           data: {
             label: 'Gerar Resumo',
             model: 'llama2',
-            prompt: 'Resuma o seguinte texto de forma concisa:\n\n{{http-1.data.content}}',
+            prompt: 'Resuma o seguinte artigo de forma concisa em 3-4 frases:\n\nTítulo: {{http-1.data.title}}\n\nConteúdo: {{http-1.data.body}}',
             temperature: 0.7,
             maxTokens: 200,
           },
@@ -270,9 +270,9 @@ export const TEMPLATES: Template[] = [
           position: { x: 700, y: 100 },
           data: {
             label: 'Enviar Resumo',
-            botToken: 'SEU_BOT_TOKEN',
-            chatId: 'SEU_CHAT_ID',
-            message: '📝 Resumo:\n\n{{llm-1}}',
+            botToken: '8247210626:AAHtDum5PnRANA5rQXlXhO76hbxE4FFCsEY',
+            chatId: '1096616877',
+            message: '📝 Resumo Gerado:\n\n{{llm-1}}',
           },
         },
       ],
