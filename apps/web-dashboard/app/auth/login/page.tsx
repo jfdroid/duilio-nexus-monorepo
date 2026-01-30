@@ -18,7 +18,7 @@ export default function LoginPage() {
     setError('');
 
     try {
-      const response = await api.post('/register', {
+      const response = await api.post('/api/auth/register', {
         email,
         password,
       });
@@ -31,7 +31,7 @@ export default function LoginPage() {
     } catch (err: any) {
       // Try login if register fails
       try {
-        const loginResponse = await api.post('/login', {
+        const loginResponse = await api.post('/api/auth/login', {
           email,
           password,
         });

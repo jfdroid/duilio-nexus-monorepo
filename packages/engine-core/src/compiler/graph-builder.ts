@@ -110,11 +110,16 @@ export class GraphBuilder {
     let currentNodeId = state.currentNodeId || this.startNodeId;
     const visited = new Set<string>();
 
+    console.log(`      🎯 Starting graph execution from node: ${currentNodeId}`);
+    console.log(`      📋 Total nodes in graph: ${this.nodes.size}`);
+
     while (currentNodeId) {
       // Prevent infinite loops
       if (visited.has(currentNodeId)) {
+        const errorMsg = `Circular dependency detected at node: ${currentNodeId}`;
+        console.error(`      ❌ ${errorMsg}`);
         state.error = {
-          message: `Circular dependency detected at node: ${currentNodeId}`,
+          message: errorMsg,
           nodeId: currentNodeId,
         };
         break;
@@ -123,8 +128,10 @@ export class GraphBuilder {
 
       const node = this.nodes.get(currentNodeId);
       if (!node) {
+        const errorMsg = `Node not found: ${currentNodeId}`;
+        console.error(`      ❌ ${errorMsg}`);
         state.error = {
-          message: `Node not found: ${currentNodeId}`,
+          message: errorMsg,
           nodeId: currentNodeId,
         };
         break;
@@ -132,12 +139,18 @@ export class GraphBuilder {
 
       const nodeInstance = this.nodeInstances.get(currentNodeId);
       if (!nodeInstance) {
+        const errorMsg = `Node instance not found: ${currentNodeId}`;
+        console.error(`      ❌ ${errorMsg}`);
         state.error = {
-          message: `Node instance not found: ${currentNodeId}`,
+          message: errorMsg,
           nodeId: currentNodeId,
         };
         break;
       }
+
+      console.log(`      🔄 Executing node: ${currentNodeId} (${node.type})`);
+      console.log(`         Label: ${(node.data as any)?.label || 'N/A'}`);
+      console.log(`         Visited nodes so far: ${visited.size}`);
 
       // Update state
       state.currentNodeId = currentNodeId;
@@ -150,56 +163,86 @@ export class GraphBuilder {
         previousResults: state.nodeResults,
       };
 
-      // Execute node
-      const result = await nodeInstance.execute(context);
+      try {
+        // Execute node
+        console.log(`         ⚡ Calling node.execute()...`);
+        const result = await nodeInstance.execute(context);
+        console.log(`         ✅ Node executed successfully`);
+        console.log(`         📊 Result success: ${result.success}`);
 
-      // Update state with results
-      state.nodeResults = {
-        ...state.nodeResults,
-        [currentNodeId]: result.output,
-      };
-      state.metadata.visitedNodes = [...state.metadata.visitedNodes, currentNodeId];
+        // Update state with results
+        state.nodeResults = {
+          ...state.nodeResults,
+          [currentNodeId]: result.output,
+        };
+        state.metadata.visitedNodes = [...state.metadata.visitedNodes, currentNodeId];
 
-      // Handle errors
-      if (!result.success && result.error) {
-        if (result.error.message === 'WAITING_APPROVAL') {
-          // Suspend execution for approval
-          state.waitingForApproval = {
-            nodeId: currentNodeId,
-            message: (node.data as any).message || 'Approval required',
-            requestedAt: new Date(),
-          };
-          break;
-        } else {
-          state.error = {
-            message: result.error.message,
-            stack: result.error.stack,
-            nodeId: currentNodeId,
-          };
-          break;
+        // Handle errors
+        if (!result.success && result.error) {
+          console.error(`         ❌ Node execution failed:`, result.error);
+          if (result.error.message === 'WAITING_APPROVAL') {
+            // Suspend execution for approval
+            console.log(`         ⏸️  Waiting for approval at node: ${currentNodeId}`);
+            state.waitingForApproval = {
+              nodeId: currentNodeId,
+              message: (node.data as any).message || 'Approval required',
+              requestedAt: new Date(),
+            };
+            break;
+          } else {
+            state.error = {
+              message: result.error.message,
+              stack: result.error.stack,
+              nodeId: currentNodeId,
+            };
+            break;
+          }
         }
+      } catch (nodeError) {
+        const errorMsg = nodeError instanceof Error ? nodeError.message : 'Unknown node error';
+        const errorStack = nodeError instanceof Error ? nodeError.stack : undefined;
+        console.error(`         ❌ Exception during node execution:`, errorMsg);
+        if (errorStack) {
+          console.error(`         Stack:`, errorStack);
+        }
+        state.error = {
+          message: `Node execution error: ${errorMsg}`,
+          stack: errorStack,
+          nodeId: currentNodeId,
+        };
+        break;
       }
 
       // Determine next node
       const nextNodes = this.getNextNodes(currentNodeId);
+      console.log(`         🔗 Next nodes: ${nextNodes.length} (${nextNodes.join(', ') || 'none'})`);
       
       if (nextNodes.length === 0) {
         // End of workflow
+        console.log(`         ✅ End of workflow reached`);
         break;
       } else if (nextNodes.length === 1) {
         currentNodeId = nextNodes[0];
+        console.log(`         ➡️  Moving to next node: ${currentNodeId}`);
       } else {
         // Multiple edges - handle condition node
         if (node.type === 'condition') {
           const conditionResult = result.output as { result?: boolean } | undefined;
-          currentNodeId = conditionResult?.result === true ? nextNodes[0] : nextNodes[1] || nextNodes[0];
+          const selectedPath = conditionResult?.result === true ? nextNodes[0] : nextNodes[1] || nextNodes[0];
+          console.log(`         🔀 Condition result: ${conditionResult?.result}, selected path: ${selectedPath}`);
+          currentNodeId = selectedPath;
         } else {
           // Take first edge by default
           currentNodeId = nextNodes[0];
+          console.log(`         ➡️  Multiple paths, taking first: ${currentNodeId}`);
         }
       }
     }
 
+    console.log(`      ✅ Graph execution completed`);
+    console.log(`         Total nodes visited: ${visited.size}`);
+    console.log(`         Final state has error: ${!!state.error}`);
+    console.log(`         Final state waiting for approval: ${!!state.waitingForApproval}`);
     return state;
   }
 

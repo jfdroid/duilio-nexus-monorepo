@@ -55,6 +55,8 @@ export async function executionRoutes(fastify: FastifyInstance) {
             id: true,
             name: true,
             description: true,
+            nodesJson: true,
+            edgesJson: true,
           },
         },
       },

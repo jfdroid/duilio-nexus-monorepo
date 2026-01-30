@@ -11,6 +11,7 @@ export const api = axios.create({
   headers: {
     'Content-Type': 'application/json',
   },
+  timeout: 30000, // 30 seconds default timeout
 });
 
 // Add auth token to requests
@@ -27,8 +28,10 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
+      console.error('❌ 401 Unauthorized - Token inválido ou expirado');
       localStorage.removeItem('token');
-      window.location.href = '/auth/login';
+      // Don't redirect immediately - let the component handle it
+      // window.location.href = '/auth/login';
     }
     return Promise.reject(error);
   }

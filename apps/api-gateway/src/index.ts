@@ -14,6 +14,7 @@ import { authRoutes } from './routes/auth';
 import { workflowRoutes } from './routes/workflows';
 import { executionRoutes } from './routes/executions';
 import { webhookRoutes } from './routes/webhooks';
+import { adminRoutes } from './routes/admin';
 
 // Load environment variables
 dotenv.config();
@@ -47,17 +48,22 @@ const start = async () => {
     });
 
     // Register routes
-    await fastify.register(authRoutes);
+    await fastify.register(authRoutes, { prefix: '/api/auth' });
     await fastify.register(workflowRoutes, { prefix: '/api/workflows' });
     await fastify.register(executionRoutes, { prefix: '/api/executions' });
     await fastify.register(webhookRoutes, { prefix: '/webhooks' });
+    await fastify.register(adminRoutes, { prefix: '/api/admin' });
 
     const port = parseInt(process.env.API_PORT || '3000');
     const host = process.env.API_HOST || '0.0.0.0';
 
     await fastify.listen({ port, host });
-    console.log(`🚀 API Gateway running on http://localhost:${port}`);
-    console.log(`📚 Health check: http://localhost:${port}/health`);
+    console.log(`\n${'='.repeat(80)}`);
+    console.log(`🚀 API Gateway started successfully!`);
+    console.log(`   URL: http://localhost:${port}`);
+    console.log(`   Health: http://localhost:${port}/health`);
+    console.log(`   Environment: ${process.env.NODE_ENV || 'development'}`);
+    console.log(`${'='.repeat(80)}\n`);
   } catch (err) {
     fastify.log.error(err);
     process.exit(1);

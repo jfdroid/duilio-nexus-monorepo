@@ -16,14 +16,14 @@ export const BaseNodeSchema = z.object({
   data: z.record(z.unknown()),
 });
 
-export const StartNodeSchema = BaseNodeSchema.extend({
+export const StartNodeSchema = BaseNodeSchema.omit({ data: true }).extend({
   type: z.literal('start'),
   data: z.object({
     label: z.string(),
   }),
 });
 
-export const LLMNodeSchema = BaseNodeSchema.extend({
+export const LLMNodeSchema = BaseNodeSchema.omit({ data: true }).extend({
   type: z.literal('llm'),
   data: z.object({
     label: z.string(),
@@ -34,7 +34,7 @@ export const LLMNodeSchema = BaseNodeSchema.extend({
   }),
 });
 
-export const HttpNodeSchema = BaseNodeSchema.extend({
+export const HttpNodeSchema = BaseNodeSchema.omit({ data: true }).extend({
   type: z.literal('http'),
   data: z.object({
     label: z.string(),
@@ -46,7 +46,7 @@ export const HttpNodeSchema = BaseNodeSchema.extend({
   }),
 });
 
-export const ApprovalNodeSchema = BaseNodeSchema.extend({
+export const ApprovalNodeSchema = BaseNodeSchema.omit({ data: true }).extend({
   type: z.literal('approval'),
   data: z.object({
     label: z.string(),
@@ -56,7 +56,7 @@ export const ApprovalNodeSchema = BaseNodeSchema.extend({
   }),
 });
 
-export const ConditionNodeSchema = BaseNodeSchema.extend({
+export const ConditionNodeSchema = BaseNodeSchema.omit({ data: true }).extend({
   type: z.literal('condition'),
   data: z.object({
     label: z.string(),

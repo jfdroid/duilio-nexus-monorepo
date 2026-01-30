@@ -4,7 +4,7 @@
  * Workflow Editor Component using React Flow
  */
 
-import { useCallback } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import ReactFlow, {
   Background,
   Controls,
@@ -22,15 +22,18 @@ import { StartNode } from './custom-nodes/StartNode';
 import { HttpNode } from './custom-nodes/HttpNode';
 import { LLMNode } from './custom-nodes/LLMNode';
 import { ApprovalNode } from './custom-nodes/ApprovalNode';
+import { ConditionNode } from './custom-nodes/ConditionNode';
 
 const nodeTypes = {
   start: StartNode,
   http: HttpNode,
   llm: LLMNode,
   approval: ApprovalNode,
+  condition: ConditionNode,
 };
 
 import { NodePanel } from './NodePanel';
+import { NodeEditorPanel } from './NodeEditorPanel';
 
 interface WorkflowEditorProps {
   initialNodes?: WorkflowNode[];
@@ -57,6 +60,9 @@ export function WorkflowEditor({
         ...node.data,
         label: (node.data as any)?.label || node.type,
       },
+      // Add dimensions to prevent React Flow errors
+      width: 150,
+      height: 50,
     }));
   }, []);
 
@@ -112,47 +118,45 @@ export function WorkflowEditor({
     [edges, setEdges, onEdgesChange, convertToWorkflowEdges]
   );
 
-  const handleNodesChange = useCallback(
-    (changes: any) => {
-      onNodesChangeInternal(changes);
-      const updatedNodes = changes.reduce((acc: Node[], change: any) => {
-        if (change.type === 'remove') {
-          return acc.filter((n) => n.id !== change.id);
-        }
-        if (change.type === 'add') {
-          return [...acc, change.item];
-        }
-        return acc.map((n) => (n.id === change.id ? { ...n, ...change } : n));
-      }, nodes);
-      setNodes(updatedNodes);
-      onNodesChange?.(convertToWorkflowNodes(updatedNodes));
-    },
-    [nodes, setNodes, onNodesChange, onNodesChangeInternal, convertToWorkflowNodes]
-  );
+  // Sync nodes to parent when they change
+  useEffect(() => {
+    onNodesChange?.(convertToWorkflowNodes(nodes));
+  }, [nodes, onNodesChange, convertToWorkflowNodes]);
 
-  const handleEdgesChange = useCallback(
-    (changes: any) => {
-      onEdgesChangeInternal(changes);
-      const updatedEdges = changes.reduce((acc: Edge[], change: any) => {
-        if (change.type === 'remove') {
-          return acc.filter((e) => e.id !== change.id);
-        }
-        if (change.type === 'add') {
-          return [...acc, change.item];
-        }
-        return acc.map((e) => (e.id === change.id ? { ...e, ...change } : e));
-      }, edges);
-      setEdges(updatedEdges);
-      onEdgesChange?.(convertToWorkflowEdges(updatedEdges));
-    },
-    [edges, setEdges, onEdgesChange, onEdgesChangeInternal, convertToWorkflowEdges]
-  );
+  // Sync edges to parent when they change
+  useEffect(() => {
+    onEdgesChange?.(convertToWorkflowEdges(edges));
+  }, [edges, onEdgesChange, convertToWorkflowEdges]);
 
   const handleAddNode = useCallback((node: WorkflowNode) => {
     const newNodes = [...nodes, convertToReactFlowNodes([node])[0]];
     setNodes(newNodes);
     onNodesChange?.(convertToWorkflowNodes(newNodes));
   }, [nodes, setNodes, onNodesChange, convertToReactFlowNodes, convertToWorkflowNodes]);
+
+  const [selectedNode, setSelectedNode] = useState<WorkflowNode | null>(null);
+
+  const handleNodeClick = useCallback((_event: React.MouseEvent, node: Node) => {
+    const workflowNode: WorkflowNode = {
+      id: node.id,
+      type: node.type as string,
+      position: node.position,
+      data: node.data,
+    };
+    setSelectedNode(workflowNode);
+  }, []);
+
+  const handleNodeUpdate = useCallback((updatedNode: WorkflowNode) => {
+    const updatedNodes = nodes.map((n) =>
+      n.id === updatedNode.id ? convertToReactFlowNodes([updatedNode])[0] : n
+    );
+    setNodes(updatedNodes);
+    onNodesChange?.(convertToWorkflowNodes(updatedNodes));
+  }, [nodes, setNodes, onNodesChange, convertToReactFlowNodes, convertToWorkflowNodes]);
+
+  const handlePaneClick = useCallback(() => {
+    setSelectedNode(null);
+  }, []);
 
   return (
     <div className="w-full h-screen flex">
@@ -161,17 +165,27 @@ export function WorkflowEditor({
         <ReactFlow
           nodes={nodes}
           edges={edges}
-          onNodesChange={handleNodesChange}
-          onEdgesChange={handleEdgesChange}
+          onNodesChange={onNodesChangeInternal}
+          onEdgesChange={onEdgesChangeInternal}
           onConnect={onConnect}
+          onNodeClick={handleNodeClick}
+          onPaneClick={handlePaneClick}
           nodeTypes={nodeTypes}
           fitView
+          data-tour="workflow-canvas"
         >
           <Background />
           <Controls />
           <MiniMap />
         </ReactFlow>
       </div>
+      {selectedNode && (
+        <NodeEditorPanel
+          selectedNode={selectedNode}
+          onUpdate={handleNodeUpdate}
+          onClose={() => setSelectedNode(null)}
+        />
+      )}
     </div>
   );
 }

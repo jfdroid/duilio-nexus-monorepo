@@ -21,6 +21,7 @@ export default function WorkflowsPage() {
   const { user, loading: authLoading } = useAuth();
   const [workflows, setWorkflows] = useState<Workflow[]>([]);
   const [loading, setLoading] = useState(true);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!authLoading && user) {
@@ -39,6 +40,29 @@ export default function WorkflowsPage() {
     }
   };
 
+  const handleDelete = async (workflowId: string, workflowName: string) => {
+    const confirmed = window.confirm(
+      `⚠️ Tem certeza que deseja deletar o workflow "${workflowName}"?\n\n` +
+      `Esta ação não pode ser desfeita e todas as execuções relacionadas serão mantidas no histórico.`
+    );
+
+    if (!confirmed) return;
+
+    setDeletingId(workflowId);
+    try {
+      await api.delete(`/api/workflows/${workflowId}`);
+      // Remove from list immediately for better UX
+      setWorkflows(workflows.filter(w => w.id !== workflowId));
+      alert('✅ Workflow deletado com sucesso!');
+    } catch (error: any) {
+      console.error('Error deleting workflow:', error);
+      const errorMsg = error.response?.data?.error || 'Erro ao deletar workflow';
+      alert(`❌ Erro ao deletar workflow: ${errorMsg}`);
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
   if (authLoading || loading) {
     return (
       <div className="container mx-auto p-8">
@@ -50,9 +74,16 @@ export default function WorkflowsPage() {
   return (
     <div className="container mx-auto p-8">
       <div className="flex justify-between items-center mb-8">
-        <h1 className="text-3xl font-bold">Workflows</h1>
+        <div>
+          <h1 className="text-3xl font-bold">Workflows</h1>
+          <p className="text-muted-foreground mt-1">
+            Gerencie seus workflows de automação
+          </p>
+        </div>
         <Link href="/workflows/new">
-          <Button>Create Workflow</Button>
+          <Button className="bg-blue-600 hover:bg-blue-700">
+            ➕ Criar Workflow
+          </Button>
         </Link>
       </div>
 
@@ -72,13 +103,24 @@ export default function WorkflowsPage() {
                   Runs: {workflow.runCount}
                 </p>
                 <div className="flex gap-2 mt-4">
-                  <Link href={`/workflows/${workflow.id}`}>
-                    <Button variant="outline" size="sm">
-                      Edit
+                  <Link href={`/workflows/${workflow.id}`} className="flex-1">
+                    <Button variant="outline" size="sm" className="w-full">
+                      ✏️ Editar
                     </Button>
                   </Link>
-                  <Button variant="outline" size="sm">
-                    {workflow.isActive ? 'Deactivate' : 'Activate'}
+                  <Link href={`/executions?workflow=${workflow.id}`}>
+                    <Button variant="outline" size="sm">
+                      📊 Execuções
+                    </Button>
+                  </Link>
+                  <Button
+                    variant="destructive"
+                    size="sm"
+                    onClick={() => handleDelete(workflow.id, workflow.name)}
+                    disabled={deletingId === workflow.id}
+                    className="px-3"
+                  >
+                    {deletingId === workflow.id ? '🗑️...' : '🗑️'}
                   </Button>
                 </div>
               </div>

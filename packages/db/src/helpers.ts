@@ -121,6 +121,11 @@ export async function updateExecutionStatus(
   errorMessage?: string,
   errorStack?: string
 ) {
+  // Validate executionId
+  if (!executionId || typeof executionId !== 'string') {
+    throw new Error(`Invalid executionId: ${executionId} (type: ${typeof executionId})`);
+  }
+
   const updateData: {
     status: ExecutionStatus;
     errorMessage?: string;

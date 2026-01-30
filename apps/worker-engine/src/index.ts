@@ -11,23 +11,85 @@ import { processWorkflowJob } from './processors/workflow-processor';
 // Load environment variables
 dotenv.config();
 
+const redisHost = process.env.REDIS_HOST || 'localhost';
+const redisPort = parseInt(process.env.REDIS_PORT || '6379');
+const redisPassword = process.env.REDIS_PASSWORD;
+
+console.log('🔌 Connecting to Redis...');
+console.log(`   Host: ${redisHost}`);
+console.log(`   Port: ${redisPort}`);
+console.log(`   Password: ${redisPassword ? '***' : 'none'}`);
+
 const redis = new Redis({
-  host: process.env.REDIS_HOST || 'localhost',
-  port: parseInt(process.env.REDIS_PORT || '6379'),
-  password: process.env.REDIS_PASSWORD,
+  host: redisHost,
+  port: redisPort,
+  password: redisPassword,
+  retryStrategy: (times) => {
+    const delay = Math.min(times * 50, 2000);
+    console.log(`   Retrying Redis connection (attempt ${times})...`);
+    return delay;
+  },
+});
+
+redis.on('connect', () => {
+  console.log('✅ Redis connected');
+});
+
+redis.on('error', (err) => {
+  console.error('❌ Redis error:', err.message);
 });
 
 const worker = new Worker(
   'workflow-execution',
   async (job) => {
-    console.log(`Processing job ${job.id}...`);
-    return await processWorkflowJob(job.data);
+    const startTime = Date.now();
+    console.log(`\n${'='.repeat(80)}`);
+    console.log(`📦 JOB RECEIVED - ID: ${job.id}`);
+    console.log(`   Execution ID: ${job.data?.executionId || 'MISSING'}`);
+    console.log(`   Workflow ID: ${job.data?.workflowId || 'MISSING'}`);
+    console.log(`   Job Name: ${job.name || 'N/A'}`);
+    console.log(`   Job Data:`, JSON.stringify(job.data, null, 2));
+    console.log(`   Timestamp: ${new Date().toISOString()}`);
+    console.log(`${'='.repeat(80)}`);
+    
+    // Validate job data
+    if (!job.data?.executionId) {
+      throw new Error('Job data missing executionId');
+    }
+    if (!job.data?.workflowId) {
+      throw new Error('Job data missing workflowId');
+    }
+    
+    try {
+      console.log(`\n🚀 Starting processWorkflowJob...`);
+      const result = await processWorkflowJob(job.data);
+      const duration = Date.now() - startTime;
+      console.log(`\n${'='.repeat(80)}`);
+      console.log(`✅ JOB COMPLETED - ID: ${job.id}`);
+      console.log(`   Duration: ${duration}ms (${(duration / 1000).toFixed(2)}s)`);
+      console.log(`   Result:`, JSON.stringify(result, null, 2));
+      console.log(`${'='.repeat(80)}\n`);
+      return result;
+    } catch (error) {
+      const duration = Date.now() - startTime;
+      const errorMsg = error instanceof Error ? error.message : 'Unknown error';
+      const errorStack = error instanceof Error ? error.stack : undefined;
+      console.error(`\n${'='.repeat(80)}`);
+      console.error(`❌ JOB FAILED - ID: ${job.id}`);
+      console.error(`   Duration: ${duration}ms (${(duration / 1000).toFixed(2)}s)`);
+      console.error(`   Error: ${errorMsg}`);
+      if (errorStack) {
+        console.error(`   Stack:\n${errorStack}`);
+      }
+      console.error(`${'='.repeat(80)}\n`);
+      throw error;
+    }
   },
   {
     connection: {
-      host: process.env.REDIS_HOST || 'localhost',
-      port: parseInt(process.env.REDIS_PORT || '6379'),
-      password: process.env.REDIS_PASSWORD,
+      host: redisHost,
+      port: redisPort,
+      password: redisPassword,
     },
     concurrency: parseInt(process.env.WORKER_CONCURRENCY || '5'),
     removeOnComplete: {
@@ -45,15 +107,42 @@ worker.on('completed', (job) => {
 });
 
 worker.on('failed', (job, err) => {
-  console.error(`❌ Job ${job?.id} failed:`, err);
+  console.error(`❌ Job ${job?.id} failed:`, err.message);
+  if (err.stack) {
+    console.error('Stack:', err.stack);
+  }
 });
 
 worker.on('error', (err) => {
-  console.error('Worker error:', err);
+  console.error('❌ Worker error:', err.message);
+  if (err.stack) {
+    console.error('Stack:', err.stack);
+  }
 });
 
-console.log('🚀 Worker Engine started');
-console.log(`Concurrency: ${process.env.WORKER_CONCURRENCY || '5'}`);
+worker.on('active', (job) => {
+  console.log(`\n🔄 JOB ACTIVE - ID: ${job.id}`);
+  console.log(`   Data:`, JSON.stringify(job.data, null, 2));
+  console.log(`   Timestamp: ${new Date().toISOString()}\n`);
+});
+
+worker.on('stalled', (jobId) => {
+  console.warn(`\n⚠️  JOB STALLED - ID: ${jobId}`);
+  console.warn(`   Timestamp: ${new Date().toISOString()}\n`);
+});
+
+worker.on('progress', (job, progress) => {
+  console.log(`📊 Job ${job.id} progress:`, progress);
+});
+
+worker.on('waiting', (jobId) => {
+  console.log(`⏳ Job ${jobId} is waiting`);
+});
+
+console.log('\n🚀 Worker Engine started');
+console.log(`   Queue: workflow-execution`);
+console.log(`   Concurrency: ${process.env.WORKER_CONCURRENCY || '5'}`);
+console.log(`   Waiting for jobs...\n`);
 
 // Graceful shutdown
 process.on('SIGTERM', async () => {

@@ -6,12 +6,21 @@ import type { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 import { prisma } from '@nexus/db';
 import { Queue } from 'bullmq';
 
+const redisHost = process.env.REDIS_HOST || 'localhost';
+const redisPort = parseInt(process.env.REDIS_PORT || '6379');
+const redisPassword = process.env.REDIS_PASSWORD || undefined;
+
+const redisConnection: any = {
+  host: redisHost,
+  port: redisPort,
+};
+
+if (redisPassword && redisPassword.trim() !== '') {
+  redisConnection.password = redisPassword;
+}
+
 const workflowQueue = new Queue('workflow-execution', {
-  connection: {
-    host: process.env.REDIS_HOST || 'localhost',
-    port: parseInt(process.env.REDIS_PORT || '6379'),
-    password: process.env.REDIS_PASSWORD,
-  },
+  connection: redisConnection,
 });
 
 export async function webhookRoutes(fastify: FastifyInstance) {

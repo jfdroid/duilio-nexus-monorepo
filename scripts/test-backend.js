@@ -165,19 +165,26 @@ async function testExecuteWorkflow(token, workflowId) {
       { inputData: { test: 'data' } },
       {
         headers: { Authorization: `Bearer ${token}` },
+        timeout: 10000, // 10 second timeout
       }
     );
 
     if (response.data.execution?.id) {
       log(`   ✅ Execution started. ID: ${response.data.execution.id}`, 'green');
       log(`   📊 Status: ${response.data.execution.status}`, 'blue');
+      log(`   ⚠️  Note: Worker must be running to process this execution`, 'yellow');
+      log(`   💡 Start worker: cd apps/worker-engine && pnpm dev`, 'yellow');
       return response.data.execution;
     }
     throw new Error('No execution ID in response');
   } catch (error) {
-    log(`   ❌ Execution failed: ${error.response?.data?.error || error.message}`, 'red');
-    if (error.response?.data) {
-      log(`   Response: ${JSON.stringify(error.response.data, null, 2)}`, 'yellow');
+    if (error.code === 'ECONNABORTED') {
+      log(`   ❌ Request timeout - API Gateway may be slow or unresponsive`, 'red');
+    } else {
+      log(`   ❌ Execution failed: ${error.response?.data?.error || error.message}`, 'red');
+      if (error.response?.data) {
+        log(`   Response: ${JSON.stringify(error.response.data, null, 2)}`, 'yellow');
+      }
     }
     return null;
   }
@@ -282,6 +289,11 @@ async function runTests() {
     process.exit(1);
   }
   log('   ✅ API Gateway is running', 'green');
+  
+  // Warning about worker
+  log('\n⚠️  IMPORTANT: Worker Engine must be running for workflow execution tests!', 'yellow');
+  log('   Start worker: cd apps/worker-engine && pnpm dev', 'yellow');
+  log('   (Tests will continue but execution may not complete without worker)', 'yellow');
 
   // Test 1: Health Check
   const healthOk = await testHealthCheck();
@@ -311,10 +323,14 @@ async function runTests() {
   const execution = await testExecuteWorkflow(token, workflow.id);
   if (!execution) {
     log('\n❌ Workflow execution failed. Cannot continue tests.', 'red');
+    log('\n💡 Make sure:', 'yellow');
+    log('   1. Worker Engine is running: cd apps/worker-engine && pnpm dev', 'yellow');
+    log('   2. Redis is running: docker-compose up redis', 'yellow');
     process.exit(1);
   }
 
   // Test 6: Check Execution Status
+  log('\n⚠️  Checking execution status (worker must be running)...', 'yellow');
   await testCheckExecution(token, execution.id);
 
   // Test 7: List Executions
