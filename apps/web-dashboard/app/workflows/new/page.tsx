@@ -210,7 +210,7 @@ export default function NewWorkflowPage() {
         onComplete={() => setShowOnboarding(false)}
       />
       {/* Header fixo - não scrolla */}
-      <div className="border-b p-4 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-950 dark:to-indigo-950 flex-shrink-0 z-40">
+      <div className="border-b p-4 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-950 dark:to-indigo-950 flex-shrink-0 z-40" style={{ position: 'sticky', top: '57px' }}>
         <div className="flex items-center justify-between mb-2">
           <div className="flex-1">
             <label className="text-sm font-medium text-muted-foreground block mb-1">
