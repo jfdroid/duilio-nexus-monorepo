@@ -21,10 +21,14 @@ export default function EditWorkflowPage() {
   const [configPanelOpen, setConfigPanelOpen] = useState(false);
 
   useEffect(() => {
-    if (workflowId) {
+    if (workflowId && workflowId !== 'undefined') {
       fetchWorkflow();
+    } else if (workflowId === 'undefined') {
+      console.error('Workflow ID is undefined');
+      alert('Erro: ID do workflow não encontrado');
+      router.push('/workflows');
     }
-  }, [workflowId]);
+  }, [workflowId, router]);
 
   const fetchWorkflow = async () => {
     try {
