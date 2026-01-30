@@ -19,6 +19,21 @@ export default function NewWorkflowPage() {
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [showChat, setShowChat] = useState(false);
   
+  // Listen for workflow import from chat
+  useEffect(() => {
+    const handleImport = (event: CustomEvent<WorkflowGraph>) => {
+      setNodes(event.detail.nodes);
+      setEdges(event.detail.edges);
+      setShowChat(false);
+      alert('✅ Workflow importado! Agora você pode editar e salvar.');
+    };
+
+    window.addEventListener('import-workflow', handleImport as EventListener);
+    return () => {
+      window.removeEventListener('import-workflow', handleImport as EventListener);
+    };
+  }, []);
+
   // Only show onboarding after component mounts (client-side only)
   useEffect(() => {
     if (shouldShowOnboarding) {
