@@ -44,7 +44,41 @@ export async function executionRoutes(fastify: FastifyInstance) {
       take: 100, // Increased limit for dashboard
     });
 
-    return { executions };
+    // Extract metadata from currentState for each execution
+    const executionsWithMetadata = executions.map((execution) => {
+      const currentState = execution.currentState as any;
+      const metadata = currentState?.metadata || {};
+      
+      // Extract error from currentState or use execution-level error
+      let error: { message: string; nodeId?: string } | undefined;
+      if (currentState?.error) {
+        error = {
+          message: currentState.error.message || execution.errorMessage || 'Erro desconhecido',
+          nodeId: currentState.error.nodeId,
+        };
+      } else if (execution.errorMessage) {
+        error = {
+          message: execution.errorMessage,
+          nodeId: undefined,
+        };
+      }
+
+      return {
+        id: execution.id,
+        status: execution.status,
+        startedAt: execution.startedAt,
+        finishedAt: execution.finishedAt,
+        durationMs: execution.durationMs,
+        workflow: execution.workflow,
+        metadata: {
+          visitedNodes: metadata.visitedNodes || [],
+          currentNodeId: metadata.currentNodeId || currentState?.currentNodeId,
+        },
+        error,
+      };
+    });
+
+    return { executions: executionsWithMetadata };
   });
 
   // Get execution by ID
