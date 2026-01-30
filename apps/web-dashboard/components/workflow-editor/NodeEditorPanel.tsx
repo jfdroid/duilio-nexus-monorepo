@@ -6,18 +6,24 @@ import type { WorkflowNode } from '@nexus/shared-types';
 import Link from 'next/link';
 import { NodeDocumentation } from './NodeDocumentation';
 import { api } from '@/lib/api';
+import { VariableSelector } from './VariableSelector';
+import type { WorkflowEdge } from '@nexus/shared-types';
 
 interface NodeEditorPanelProps {
   selectedNode: WorkflowNode | null;
   onUpdate: (node: WorkflowNode) => void;
   onClose: () => void;
+  allNodes?: WorkflowNode[];
+  allEdges?: WorkflowEdge[];
 }
 
-export function NodeEditorPanel({ selectedNode, onUpdate, onClose }: NodeEditorPanelProps) {
+export function NodeEditorPanel({ selectedNode, onUpdate, onClose, allNodes = [], allEdges = [] }: NodeEditorPanelProps) {
   const [nodeData, setNodeData] = useState<any>({});
   const [availableModels, setAvailableModels] = useState<string[]>([]);
   const [defaultModel, setDefaultModel] = useState<string | null>(null);
   const [loadingModels, setLoadingModels] = useState(false);
+  const [showVariableSelector, setShowVariableSelector] = useState(false);
+  const [variableSelectorTarget, setVariableSelectorTarget] = useState<{ field: string; textarea: HTMLTextAreaElement | null } | null>(null);
 
   useEffect(() => {
     if (selectedNode) {
@@ -79,6 +85,27 @@ export function NodeEditorPanel({ selectedNode, onUpdate, onClose }: NodeEditorP
       data: nodeData,
     });
     onClose();
+  };
+
+  const handleInsertVariable = (field: string) => {
+    setVariableSelectorTarget({ field, textarea: null });
+    setShowVariableSelector(true);
+  };
+
+  const handleVariableSelected = (variable: string) => {
+    if (!variableSelectorTarget) return;
+    
+    const field = variableSelectorTarget.field;
+    const currentValue = nodeData[field] || '';
+    
+    // Insere a variável no campo
+    setNodeData({
+      ...nodeData,
+      [field]: currentValue + (currentValue ? ' ' : '') + variable,
+    });
+    
+    setShowVariableSelector(false);
+    setVariableSelectorTarget(null);
   };
 
   const renderEditor = () => {
@@ -439,7 +466,18 @@ export function NodeEditorPanel({ selectedNode, onUpdate, onClose }: NodeEditorP
               </p>
             </div>
             <div>
-              <Label htmlFor="telegram-message">Mensagem</Label>
+              <div className="flex items-center justify-between mb-1">
+                <Label htmlFor="telegram-message">Mensagem</Label>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handleInsertVariable('message')}
+                  className="text-xs"
+                >
+                  + Inserir Variável
+                </Button>
+              </div>
               <textarea
                 id="telegram-message"
                 placeholder="Olá {{input.name}}!"
@@ -449,7 +487,7 @@ export function NodeEditorPanel({ selectedNode, onUpdate, onClose }: NodeEditorP
                 rows={4}
               />
               <p className="text-xs text-muted-foreground mt-1">
-                Use {'{{'}variable{'}}'} para interpolar valores
+                Use {'{{'}variable{'}}'} para interpolar valores ou clique em "Inserir Variável"
               </p>
             </div>
             <div>
@@ -509,7 +547,18 @@ export function NodeEditorPanel({ selectedNode, onUpdate, onClose }: NodeEditorP
               </p>
             </div>
             <div>
-              <Label htmlFor="whatsapp-message">Mensagem</Label>
+              <div className="flex items-center justify-between mb-1">
+                <Label htmlFor="whatsapp-message">Mensagem</Label>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handleInsertVariable('message')}
+                  className="text-xs"
+                >
+                  + Inserir Variável
+                </Button>
+              </div>
               <textarea
                 id="whatsapp-message"
                 placeholder="Olá {{input.name}}!"
@@ -518,6 +567,9 @@ export function NodeEditorPanel({ selectedNode, onUpdate, onClose }: NodeEditorP
                 className="w-full mt-1 px-3 py-2 border rounded-md"
                 rows={4}
               />
+              <p className="text-xs text-muted-foreground mt-1">
+                Use {'{{'}variable{'}}'} para interpolar valores ou clique em "Inserir Variável"
+              </p>
             </div>
           </div>
         );
@@ -607,7 +659,18 @@ export function NodeEditorPanel({ selectedNode, onUpdate, onClose }: NodeEditorP
               />
             </div>
             <div>
-              <Label htmlFor="email-body">Corpo do Email</Label>
+              <div className="flex items-center justify-between mb-1">
+                <Label htmlFor="email-body">Corpo do Email</Label>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handleInsertVariable('body')}
+                  className="text-xs"
+                >
+                  + Inserir Variável
+                </Button>
+              </div>
               <textarea
                 id="email-body"
                 placeholder="Conteúdo do email..."
@@ -616,6 +679,9 @@ export function NodeEditorPanel({ selectedNode, onUpdate, onClose }: NodeEditorP
                 className="w-full mt-1 px-3 py-2 border rounded-md"
                 rows={6}
               />
+              <p className="text-xs text-muted-foreground mt-1">
+                Use {'{{'}variable{'}}'} para interpolar valores ou clique em "Inserir Variável"
+              </p>
             </div>
             <div>
               <label className="flex items-center gap-2">
@@ -648,7 +714,18 @@ export function NodeEditorPanel({ selectedNode, onUpdate, onClose }: NodeEditorP
               </p>
             </div>
             <div>
-              <Label htmlFor="discord-content">Mensagem</Label>
+              <div className="flex items-center justify-between mb-1">
+                <Label htmlFor="discord-content">Mensagem</Label>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handleInsertVariable('content')}
+                  className="text-xs"
+                >
+                  + Inserir Variável
+                </Button>
+              </div>
               <textarea
                 id="discord-content"
                 placeholder="Mensagem para o Discord..."
@@ -657,6 +734,9 @@ export function NodeEditorPanel({ selectedNode, onUpdate, onClose }: NodeEditorP
                 className="w-full mt-1 px-3 py-2 border rounded-md"
                 rows={4}
               />
+              <p className="text-xs text-muted-foreground mt-1">
+                Use {'{{'}variable{'}}'} para interpolar valores ou clique em "Inserir Variável"
+              </p>
             </div>
             <div>
               <Label htmlFor="discord-username">Nome do Bot (opcional)</Label>
@@ -690,7 +770,18 @@ export function NodeEditorPanel({ selectedNode, onUpdate, onClose }: NodeEditorP
               </p>
             </div>
             <div>
-              <Label htmlFor="slack-text">Mensagem</Label>
+              <div className="flex items-center justify-between mb-1">
+                <Label htmlFor="slack-text">Mensagem</Label>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handleInsertVariable('text')}
+                  className="text-xs"
+                >
+                  + Inserir Variável
+                </Button>
+              </div>
               <textarea
                 id="slack-text"
                 placeholder="Mensagem para o Slack..."
@@ -699,6 +790,9 @@ export function NodeEditorPanel({ selectedNode, onUpdate, onClose }: NodeEditorP
                 className="w-full mt-1 px-3 py-2 border rounded-md"
                 rows={4}
               />
+              <p className="text-xs text-muted-foreground mt-1">
+                Use {'{{'}variable{'}}'} para interpolar valores ou clique em "Inserir Variável"
+              </p>
             </div>
             <div>
               <Label htmlFor="slack-channel">Canal (opcional)</Label>
@@ -1051,6 +1145,19 @@ export function NodeEditorPanel({ selectedNode, onUpdate, onClose }: NodeEditorP
             Cancelar
           </Button>
         </div>
+      )}
+
+      {showVariableSelector && selectedNode && (
+        <VariableSelector
+          nodes={allNodes}
+          edges={allEdges}
+          currentNodeId={selectedNode.id}
+          onSelect={handleVariableSelected}
+          onClose={() => {
+            setShowVariableSelector(false);
+            setVariableSelectorTarget(null);
+          }}
+        />
       )}
     </div>
   );

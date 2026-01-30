@@ -245,6 +245,8 @@ export function WorkflowEditor({
             selectedNode={selectedNode}
             onUpdate={handleNodeUpdate}
             onClose={() => setSelectedNode(null)}
+            allNodes={convertToWorkflowNodes(nodes)}
+            allEdges={convertToWorkflowEdges(edges)}
           />
         </div>
       )}
