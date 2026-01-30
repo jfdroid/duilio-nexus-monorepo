@@ -4,7 +4,33 @@
 
 import axios from 'axios';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
+// Get API URL from environment or use default
+// In browser, we can also check window.location for dynamic port detection
+const getApiUrl = () => {
+  // Check if we have an explicit environment variable
+  if (typeof window !== 'undefined' && process.env.NEXT_PUBLIC_API_URL) {
+    return process.env.NEXT_PUBLIC_API_URL;
+  }
+  
+  // Try to detect API Gateway port from current window location
+  // If dashboard is on 3001, API Gateway should be on 3000
+  if (typeof window !== 'undefined') {
+    const currentPort = window.location.port;
+    if (currentPort === '3001') {
+      return 'http://localhost:3000';
+    }
+    // If on different port, try to infer API port (usually -1 from dashboard port)
+    const apiPort = parseInt(currentPort) - 1;
+    if (apiPort > 0) {
+      return `http://localhost:${apiPort}`;
+    }
+  }
+  
+  // Fallback to default
+  return 'http://localhost:3000';
+};
+
+const API_URL = getApiUrl();
 
 export const api = axios.create({
   baseURL: API_URL,

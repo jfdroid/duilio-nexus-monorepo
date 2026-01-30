@@ -20,6 +20,7 @@ interface OllamaHealth {
   version?: string;
   url: string;
   error?: string;
+  apiUrl?: string; // API Gateway URL for debugging
 }
 
 export default function ModelsPage() {
@@ -48,7 +49,7 @@ export default function ModelsPage() {
       return () => clearInterval(interval);
     }
     return undefined;
-  }, [health?.available]);
+  }, [health?.available]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleModelSelect = (modelName: string) => {
     setSelectedModel(modelName);
@@ -75,10 +76,12 @@ export default function ModelsPage() {
         errorMessage = error.response.data.error;
       }
       
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
       setHealth({
         available: false,
         url: 'http://localhost:11434',
         error: errorMessage,
+        apiUrl, // Include API URL in error for debugging
       });
     }
   };
@@ -166,9 +169,17 @@ export default function ModelsPage() {
         </div>
         <Button
           variant="outline"
-          onClick={() => {
-            fetchHealth();
-            fetchModels();
+          onClick={async () => {
+            console.log('🔄 Botão Atualizar clicado');
+            setLoading(true);
+            try {
+              await fetchHealth();
+              await fetchModels();
+            } catch (error) {
+              console.error('Erro ao atualizar:', error);
+            } finally {
+              setLoading(false);
+            }
           }}
           disabled={loading}
         >
@@ -217,12 +228,22 @@ export default function ModelsPage() {
                 </div>
                 <div>1. Verifique se o Ollama está rodando: <code className="bg-muted px-1 rounded">docker compose ps ollama</code></div>
                 <div>2. Verifique se a API Gateway está rodando: <code className="bg-muted px-1 rounded">cd apps/api-gateway && pnpm dev</code></div>
-                <div>3. Verifique se a porta 3000 está livre: <code className="bg-muted px-1 rounded">lsof -ti:3000</code></div>
+                <div>3. Verifique se a porta está livre: <code className="bg-muted px-1 rounded">lsof -ti:3000</code></div>
+                {health?.apiUrl && (
+                  <div className="text-xs text-muted-foreground mt-1">
+                    API Gateway esperado em: <code className="bg-muted px-1 rounded">{health.apiUrl}</code>
+                  </div>
+                )}
                 {health?.error?.includes('API Gateway') && (
                   <div className="mt-2 p-2 bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-800 rounded">
                     <strong>⚠️ API Gateway não está respondendo!</strong>
                     <br />
-                    Execute: <code className="bg-muted px-1 rounded">cd apps/api-gateway && pnpm dev</code>
+                    <div className="mt-1">
+                      URL esperada: <code className="bg-muted px-1 rounded">{health.apiUrl || 'http://localhost:3000'}</code>
+                    </div>
+                    <div className="mt-1">
+                      Execute: <code className="bg-muted px-1 rounded">cd apps/api-gateway && pnpm dev</code>
+                    </div>
                   </div>
                 )}
               </div>
