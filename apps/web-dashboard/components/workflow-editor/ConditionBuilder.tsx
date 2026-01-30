@@ -168,7 +168,7 @@ export function ConditionBuilder({
 
         <div className="p-3 bg-blue-50 dark:bg-blue-950 rounded-md border border-blue-200 dark:border-blue-800">
           <p className="text-xs text-blue-800 dark:text-blue-200">
-            💡 <strong>Como funciona:</strong> Se a condição for verdadeira, o workflow seguirá pelo caminho "Sim". Se for falsa, seguirá pelo caminho "Não".
+            💡 <strong>Como funciona:</strong> Se a condição for verdadeira, o workflow seguirá pelo caminho &quot;Sim&quot;. Se for falsa, seguirá pelo caminho &quot;Não&quot;.
           </p>
         </div>
       </div>
