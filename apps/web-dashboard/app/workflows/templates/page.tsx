@@ -50,7 +50,7 @@ export default function TemplatesPage() {
   const filteredCategories = Array.from(new Set(filteredTemplates.map(t => t.category)));
 
   return (
-    <div className="container mx-auto p-8 space-y-8">
+    <div className="container mx-auto p-8 space-y-8" style={{ marginTop: '57px', paddingTop: '2rem' }}>
       <div>
         <h1 className="text-3xl font-bold">📋 Templates de Workflows</h1>
         <p className="text-muted-foreground mt-2">

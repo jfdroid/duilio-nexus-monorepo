@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { api } from '@/lib/api';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@nexus/ui';
 import Link from 'next/link';
@@ -32,13 +32,7 @@ export default function ExecutionsDashboardPage() {
   const [timeRange, setTimeRange] = useState<'24h' | '7d' | '30d'>('7d');
   const [timelineData, setTimelineData] = useState<Array<{ date: string; completed: number; failed: number; total: number }>>([]);
 
-  useEffect(() => {
-    if (!authLoading && user) {
-      fetchStats();
-    }
-  }, [authLoading, user, timeRange]);
-
-  const fetchStats = async () => {
+  const fetchStats = useCallback(async () => {
     try {
       setLoading(true);
       
@@ -72,14 +66,19 @@ export default function ExecutionsDashboardPage() {
       // Group by date for timeline chart
       const executionsByDate = new Map<string, { date: string; completed: number; failed: number; total: number }>();
       executions.forEach((exec: any) => {
-        const date = new Date(exec.startedAt).toLocaleDateString('pt-BR');
-        if (!executionsByDate.has(date)) {
-          executionsByDate.set(date, { date, completed: 0, failed: 0, total: 0 });
+        if (!exec.startedAt) return; // Skip if no start date
+        try {
+          const date = new Date(exec.startedAt).toLocaleDateString('pt-BR');
+          if (!executionsByDate.has(date)) {
+            executionsByDate.set(date, { date, completed: 0, failed: 0, total: 0 });
+          }
+          const dayData = executionsByDate.get(date)!;
+          dayData.total++;
+          if (exec.status === 'COMPLETED') dayData.completed++;
+          if (exec.status === 'FAILED') dayData.failed++;
+        } catch (error) {
+          console.error('Error processing execution date:', error, exec);
         }
-        const dayData = executionsByDate.get(date)!;
-        dayData.total++;
-        if (exec.status === 'COMPLETED') dayData.completed++;
-        if (exec.status === 'FAILED') dayData.failed++;
       });
       
       const timelineDataArray = Array.from(executionsByDate.values())
@@ -101,11 +100,11 @@ export default function ExecutionsDashboardPage() {
       const workflowMap = new Map<string, { name: string; executions: any[] }>();
       
       executions.forEach((exec: any) => {
-        if (exec.workflow) {
+        if (exec.workflow && exec.workflowId) {
           const workflowId = exec.workflowId;
           if (!workflowMap.has(workflowId)) {
             workflowMap.set(workflowId, {
-              name: exec.workflow.name || 'Unknown',
+              name: exec.workflow?.name || 'Unknown',
               executions: [],
             });
           }
@@ -141,18 +140,29 @@ export default function ExecutionsDashboardPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [timeRange]);
+
+  useEffect(() => {
+    if (!authLoading) {
+      if (user) {
+        fetchStats();
+      } else {
+        // Se não houver usuário, ainda assim para de carregar
+        setLoading(false);
+      }
+    }
+  }, [authLoading, user, fetchStats]);
 
   if (authLoading || loading) {
     return (
-      <div className="container mx-auto p-8">
+      <div className="container mx-auto p-8" style={{ marginTop: '57px', paddingTop: '2rem' }}>
         <p>Carregando...</p>
       </div>
     );
   }
 
   return (
-    <div className="container mx-auto p-8 space-y-8">
+    <div className="container mx-auto p-8 space-y-8" style={{ marginTop: '57px', paddingTop: '2rem' }}>
       <div className="flex justify-between items-center">
         <div>
           <h1 className="text-3xl font-bold">📊 Dashboard de Execuções</h1>

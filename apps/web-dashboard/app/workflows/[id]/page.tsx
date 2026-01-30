@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { api } from '@/lib/api';
 import { WorkflowEditor } from '@/components/workflow-editor/WorkflowEditor';
@@ -20,17 +20,7 @@ export default function EditWorkflowPage() {
   const [graph, setGraph] = useState<WorkflowGraph>({ nodes: [], edges: [] });
   const [configPanelOpen, setConfigPanelOpen] = useState(false);
 
-  useEffect(() => {
-    if (workflowId && workflowId !== 'undefined') {
-      fetchWorkflow();
-    } else if (workflowId === 'undefined') {
-      console.error('Workflow ID is undefined');
-      alert('Erro: ID do workflow não encontrado');
-      router.push('/workflows');
-    }
-  }, [workflowId, router]);
-
-  const fetchWorkflow = async () => {
+  const fetchWorkflow = useCallback(async () => {
     if (!workflowId || workflowId === 'undefined') {
       console.error('Invalid workflow ID:', workflowId);
       setLoading(false);
@@ -64,7 +54,17 @@ export default function EditWorkflowPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [workflowId, router]);
+
+  useEffect(() => {
+    if (workflowId && workflowId !== 'undefined') {
+      fetchWorkflow();
+    } else if (workflowId === 'undefined') {
+      console.error('Workflow ID is undefined');
+      alert('Erro: ID do workflow não encontrado');
+      router.push('/workflows');
+    }
+  }, [workflowId, router, fetchWorkflow]);
 
   const validateWorkflow = (): { valid: boolean; errors: string[] } => {
     const errors: string[] = [];

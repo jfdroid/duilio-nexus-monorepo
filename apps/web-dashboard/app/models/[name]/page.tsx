@@ -78,7 +78,7 @@ export default function ModelDetailPage() {
 
   if (loading) {
     return (
-      <div className="container mx-auto p-8">
+      <div className="container mx-auto p-8" style={{ marginTop: '57px', paddingTop: '2rem' }}>
         <div className="flex items-center gap-2">
           <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600"></div>
           <p>Carregando modelo...</p>
@@ -89,7 +89,7 @@ export default function ModelDetailPage() {
 
   if (!model) {
     return (
-      <div className="container mx-auto p-8">
+      <div className="container mx-auto p-8" style={{ marginTop: '57px', paddingTop: '2rem' }}>
         <Card>
           <CardContent className="py-12 text-center">
             <p className="text-destructive mb-4">Modelo não encontrado</p>
@@ -103,7 +103,7 @@ export default function ModelDetailPage() {
   }
 
   return (
-    <div className="container mx-auto p-8 space-y-6">
+    <div className="container mx-auto p-8 space-y-6" style={{ marginTop: '57px', paddingTop: '2rem' }}>
       <div className="flex items-center justify-between">
         <div>
           <Link href="/models">

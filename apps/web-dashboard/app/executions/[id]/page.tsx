@@ -108,7 +108,7 @@ export default function ExecutionDetailPage() {
 
   if (loading && !execution) {
     return (
-      <div className="container mx-auto p-8">
+      <div className="container mx-auto p-8" style={{ marginTop: '57px', paddingTop: '2rem' }}>
         <div className="flex items-center gap-2">
           <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600"></div>
           <p>Carregando execução...</p>
@@ -119,7 +119,7 @@ export default function ExecutionDetailPage() {
 
   if (!execution) {
     return (
-      <div className="container mx-auto p-8">
+      <div className="container mx-auto p-8" style={{ marginTop: '57px', paddingTop: '2rem' }}>
         <div className="bg-destructive/10 border border-destructive rounded-lg p-4">
           <h2 className="text-lg font-semibold text-destructive mb-2">Execução não encontrada</h2>
           <p className="text-sm text-muted-foreground">
@@ -131,7 +131,7 @@ export default function ExecutionDetailPage() {
   }
 
   return (
-    <div className="container mx-auto p-6 space-y-6 max-w-7xl">
+    <div className="container mx-auto p-6 space-y-6 max-w-7xl" style={{ marginTop: '57px', paddingTop: '2rem' }}>
       {/* Header Melhorado */}
       <div className="flex items-start justify-between gap-4 pb-4 border-b">
         <div className="flex-1">
