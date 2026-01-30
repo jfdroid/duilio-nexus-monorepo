@@ -263,6 +263,40 @@ const NODE_DOCUMENTATION: Record<string, NodeDoc> = {
       'Use para ações que não podem ser revertidas',
     ],
   },
+  loop: {
+    name: 'Loop / Iterar',
+    description: 'Repete a execução para cada item de um array.',
+    icon: '🔁',
+    useCases: [
+      'Processar múltiplos itens',
+      'Enviar emails em lote',
+      'Processar lista de leads',
+      'Iterar sobre resultados de banco de dados',
+    ],
+    requiredFields: [
+      { field: 'arraySource', description: 'Caminho para o array (ex: database-1.rows ou input.items)' },
+      { field: 'itemVariable', description: 'Nome da variável para o item atual (ex: item, lead)' },
+    ],
+    optionalFields: [
+      { field: 'indexVariable', description: 'Nome da variável para o índice atual (ex: index)' },
+    ],
+    examples: [
+      {
+        title: 'Processar leads',
+        code: 'Origem: database-1.rows\nVariável do item: lead\nVariável do índice: index',
+      },
+      {
+        title: 'Enviar emails em lote',
+        code: 'Origem: input.contacts\nVariável do item: contact\nUse {{contact.email}} no nó Email',
+      },
+    ],
+    tips: [
+      'O array pode vir de um nó anterior (ex: database-1.rows) ou do input (ex: input.items)',
+      'Use {{item}} nos nós seguintes para acessar o item atual do loop',
+      'Cada nó após o loop será executado uma vez para cada item',
+      'Se o array estiver vazio, o loop não executa nada',
+    ],
+  },
 };
 
 interface NodeDocumentationProps {

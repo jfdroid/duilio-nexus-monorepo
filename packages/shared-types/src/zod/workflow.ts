@@ -186,6 +186,16 @@ export const FileNodeSchema = BaseNodeSchema.omit({ data: true }).extend({
   }),
 });
 
+export const LoopNodeSchema = BaseNodeSchema.omit({ data: true }).extend({
+  type: z.literal('loop'),
+  data: z.object({
+    label: z.string(),
+    arraySource: z.string(), // e.g., "database-1.rows" or "input.items"
+    itemVariable: z.string(), // Variable name for current item, e.g., "item"
+    indexVariable: z.string().optional(), // Variable name for current index, e.g., "index"
+  }),
+});
+
 export const WorkflowNodeSchema = z.discriminatedUnion('type', [
   StartNodeSchema,
   LLMNodeSchema,
@@ -202,6 +212,7 @@ export const WorkflowNodeSchema = z.discriminatedUnion('type', [
   JsonTransformNodeSchema,
   DatabaseNodeSchema,
   FileNodeSchema,
+  LoopNodeSchema,
   BaseNodeSchema,
 ]);
 

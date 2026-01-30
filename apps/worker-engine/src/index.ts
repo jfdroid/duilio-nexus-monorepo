@@ -7,6 +7,7 @@ import { Worker } from 'bullmq';
 import { Redis } from 'ioredis';
 import dotenv from 'dotenv';
 import { processWorkflowJob } from './processors/workflow-processor';
+import { WorkflowScheduler } from './scheduler';
 
 // Load environment variables
 dotenv.config();
@@ -172,6 +173,12 @@ worker.on('waiting', (jobId) => {
   console.log(`⏳ Job ${jobId} is waiting`);
 });
 
+// Initialize scheduler
+const scheduler = new WorkflowScheduler();
+scheduler.start().catch((err) => {
+  console.error('❌ Failed to start scheduler:', err);
+});
+
 console.log('\n🚀 Worker Engine started');
 console.log(`   Queue: workflow-execution`);
 console.log(`   Concurrency: ${process.env.WORKER_CONCURRENCY || '5'}`);
@@ -180,6 +187,7 @@ console.log(`   Waiting for jobs...\n`);
 // Graceful shutdown
 process.on('SIGTERM', async () => {
   console.log('SIGTERM received, closing worker...');
+  scheduler.stop();
   await worker.close();
   await redis.quit();
   process.exit(0);
@@ -187,6 +195,7 @@ process.on('SIGTERM', async () => {
 
 process.on('SIGINT', async () => {
   console.log('SIGINT received, closing worker...');
+  scheduler.stop();
   await worker.close();
   await redis.quit();
   process.exit(0);

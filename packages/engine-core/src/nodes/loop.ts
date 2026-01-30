@@ -1,0 +1,134 @@
+/**
+ * Loop Node - Iterate over arrays and execute sub-workflow for each item
+ */
+
+import { BaseNode } from './base';
+import type { NodeContext, NodeResult } from '../state/types';
+import { interpolateTemplate } from '../utils/template';
+
+export interface LoopNodeData {
+  label: string;
+  arraySource: string; // Path to array, e.g., "database-1.rows" or "input.items"
+  itemVariable: string; // Variable name for current item, e.g., "item" or "lead"
+  indexVariable?: string; // Variable name for current index, e.g., "index"
+}
+
+export class LoopNode extends BaseNode {
+  async execute(context: NodeContext): Promise<NodeResult> {
+    const nodeData = this.getNodeData<LoopNodeData>(context);
+    
+    try {
+      // Get array from previous results or input
+      const arrayPath = nodeData.arraySource.split('.');
+      let array: unknown[] = [];
+      
+      if (arrayPath[0] === 'input') {
+        // Get from input
+        const input = context.state.input as Record<string, unknown>;
+        let current: unknown = input;
+        
+        for (let i = 1; i < arrayPath.length; i++) {
+          if (current && typeof current === 'object' && arrayPath[i] in current) {
+            current = (current as Record<string, unknown>)[arrayPath[i]];
+          } else {
+            throw new Error(`Path ${nodeData.arraySource} not found in input`);
+          }
+        }
+        
+        if (Array.isArray(current)) {
+          array = current;
+        } else {
+          throw new Error(`Value at ${nodeData.arraySource} is not an array`);
+        }
+      } else {
+        // Get from previous results
+        const nodeId = arrayPath[0];
+        const result = context.previousResults[nodeId];
+        
+        if (!result || !result.success) {
+          throw new Error(`Node ${nodeId} result not found or failed`);
+        }
+        
+        let current: unknown = result.output;
+        
+        for (let i = 1; i < arrayPath.length; i++) {
+          if (current && typeof current === 'object' && arrayPath[i] in current) {
+            current = (current as Record<string, unknown>)[arrayPath[i]];
+          } else {
+            throw new Error(`Path ${nodeData.arraySource} not found in node ${nodeId} result`);
+          }
+        }
+        
+        if (Array.isArray(current)) {
+          array = current;
+        } else {
+          throw new Error(`Value at ${nodeData.arraySource} is not an array`);
+        }
+      }
+      
+      if (array.length === 0) {
+        return this.createSuccessResult({
+          itemsProcessed: 0,
+          results: [],
+          message: 'Array is empty, no items to process',
+        });
+      }
+      
+      // Process each item
+      const results: unknown[] = [];
+      const errors: Array<{ index: number; item: unknown; error: string }> = [];
+      
+      for (let i = 0; i < array.length; i++) {
+        const item = array[i];
+        
+        try {
+          // Create context for this iteration
+          const itemContext = {
+            ...context.state.input,
+            [nodeData.itemVariable]: item,
+            ...(nodeData.indexVariable ? { [nodeData.indexVariable]: i } : {}),
+          };
+          
+          // Store item in state for next nodes to access
+          context.state.nodeResults[`${context.node.id}_item_${i}`] = {
+            item,
+            index: i,
+            itemContext,
+          };
+          
+          results.push({
+            index: i,
+            item,
+            success: true,
+          });
+        } catch (error) {
+          const errorMsg = error instanceof Error ? error.message : 'Unknown error';
+          errors.push({
+            index: i,
+            item,
+            error: errorMsg,
+          });
+          results.push({
+            index: i,
+            item,
+            success: false,
+            error: errorMsg,
+          });
+        }
+      }
+      
+      return this.createSuccessResult({
+        itemsProcessed: array.length,
+        successful: results.filter(r => (r as any).success).length,
+        failed: errors.length,
+        results,
+        errors: errors.length > 0 ? errors : undefined,
+      });
+    } catch (error) {
+      return this.createErrorResult(
+        `Loop execution error: ${error instanceof Error ? error.message : 'Unknown error'}`,
+        error instanceof Error ? error.stack : undefined
+      );
+    }
+  }
+}

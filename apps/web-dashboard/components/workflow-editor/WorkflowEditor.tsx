@@ -23,6 +23,7 @@ import { HttpNode } from './custom-nodes/HttpNode';
 import { LLMNode } from './custom-nodes/LLMNode';
 import { ApprovalNode } from './custom-nodes/ApprovalNode';
 import { ConditionNode } from './custom-nodes/ConditionNode';
+import { LoopNode } from './custom-nodes/LoopNode';
 
 const nodeTypes = {
   start: StartNode,
@@ -30,6 +31,7 @@ const nodeTypes = {
   llm: LLMNode,
   approval: ApprovalNode,
   condition: ConditionNode,
+  loop: LoopNode,
 };
 
 import { NodePanel } from './NodePanel';

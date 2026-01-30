@@ -188,6 +188,18 @@ export function NodePanel({ onAddNode }: NodePanelProps) {
           },
         };
         break;
+      case 'loop':
+        node = {
+          ...baseNode,
+          type: 'loop',
+          data: {
+            label: 'Loop / Iterar',
+            arraySource: 'database-1.rows',
+            itemVariable: 'item',
+            indexVariable: 'index',
+          },
+        };
+        break;
       default:
         return;
     }
@@ -354,6 +366,17 @@ export function NodePanel({ onAddNode }: NodePanelProps) {
           <div className="flex flex-col items-start">
             <span className="font-medium">Transformar JSON</span>
             <span className="text-xs text-muted-foreground">Processar dados</span>
+          </div>
+        </Button>
+        <Button
+          variant="outline"
+          className="w-full justify-start"
+          onClick={() => handleAddNode('loop')}
+        >
+          <span className="mr-2">🔁</span>
+          <div className="flex flex-col items-start">
+            <span className="font-medium">Loop / Iterar</span>
+            <span className="text-xs text-muted-foreground">Repetir para cada item</span>
           </div>
         </Button>
       </div>

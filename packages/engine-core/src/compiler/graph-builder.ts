@@ -21,6 +21,7 @@ import {
   JsonTransformNode,
   DatabaseNode,
   FileNode,
+  LoopNode,
 } from '../nodes';
 
 export interface CompiledGraph {
@@ -71,7 +72,7 @@ export class GraphBuilder {
     this.nodes.forEach((node) => {
       let instance: StartNode | HttpNode | LLMNode | ApprovalNode | ConditionNode | 
                     TelegramNode | WhatsAppNode | EmailNode | DiscordNode | SlackNode |
-                    DelayNode | SetVariableNode | JsonTransformNode | DatabaseNode | FileNode;
+                    DelayNode | SetVariableNode | JsonTransformNode | DatabaseNode | FileNode | LoopNode;
 
       switch (node.type) {
         case 'start':
@@ -116,11 +117,14 @@ export class GraphBuilder {
         case 'database':
           instance = new DatabaseNode();
           break;
-        case 'file':
-          instance = new FileNode();
-          break;
-        default:
-          throw new Error(`Unknown node type: ${node.type}`);
+      case 'file':
+        instance = new FileNode();
+        break;
+      case 'loop':
+        instance = new LoopNode();
+        break;
+      default:
+        throw new Error(`Unknown node type: ${node.type}`);
       }
 
       this.nodeInstances.set(node.id, instance);

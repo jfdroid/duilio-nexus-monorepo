@@ -1157,4 +1157,150 @@ Requisitos:
       ],
     },
   },
+  // ========== TEMPLATES COM LOOP ==========
+  {
+    id: 'email-em-lote',
+    name: 'Enviar Emails em Lote',
+    description: 'Envia emails personalizados para uma lista de contatos usando loop',
+    category: 'Marketing',
+    icon: '📬',
+    workflow: {
+      nodes: [
+        {
+          id: 'start-1',
+          type: 'start',
+          position: { x: 100, y: 100 },
+          data: { label: 'Início' },
+        },
+        {
+          id: 'database-1',
+          type: 'database',
+          position: { x: 300, y: 100 },
+          data: {
+            label: 'Buscar Contatos',
+            connectionString: 'postgresql://user:pass@host:5432/crm',
+            query: "SELECT email, name FROM contacts WHERE subscribed = true;",
+            operation: 'select',
+          },
+        },
+        {
+          id: 'loop-1',
+          type: 'loop',
+          position: { x: 500, y: 100 },
+          data: {
+            label: 'Iterar Contatos',
+            arraySource: 'database-1.rows',
+            itemVariable: 'contact',
+            indexVariable: 'index',
+          },
+        },
+        {
+          id: 'email-1',
+          type: 'email',
+          position: { x: 700, y: 100 },
+          data: {
+            label: 'Enviar Email',
+            smtpHost: 'smtp.gmail.com',
+            smtpPort: 587,
+            smtpUser: 'marketing@empresa.com',
+            smtpPassword: 'sua_senha',
+            from: 'marketing@empresa.com',
+            to: '{{contact.email}}',
+            subject: 'Olá {{contact.name}}, temos novidades!',
+            body: 'Olá {{contact.name}},\n\nTemos novidades especiais para você!\n\nAtenciosamente,\nEquipe de Marketing',
+            isHtml: false,
+          },
+        },
+        {
+          id: 'delay-1',
+          type: 'delay',
+          position: { x: 900, y: 100 },
+          data: {
+            label: 'Aguardar 2s',
+            delayType: 'seconds',
+            amount: 2,
+          },
+        },
+      ],
+      edges: [
+        { id: 'e1', source: 'start-1', target: 'database-1' },
+        { id: 'e2', source: 'database-1', target: 'loop-1' },
+        { id: 'e3', source: 'loop-1', target: 'email-1' },
+        { id: 'e4', source: 'email-1', target: 'delay-1' },
+      ],
+    },
+  },
+  {
+    id: 'processar-leads',
+    name: 'Processar Múltiplos Leads',
+    description: 'Qualifica múltiplos leads usando IA em loop',
+    category: 'Vendas',
+    icon: '🎯',
+    workflow: {
+      nodes: [
+        {
+          id: 'start-1',
+          type: 'start',
+          position: { x: 100, y: 100 },
+          data: { label: 'Início' },
+        },
+        {
+          id: 'database-1',
+          type: 'database',
+          position: { x: 300, y: 100 },
+          data: {
+            label: 'Buscar Leads',
+            connectionString: 'postgresql://user:pass@host:5432/crm',
+            query: "SELECT * FROM leads WHERE status = 'new' LIMIT 10;",
+            operation: 'select',
+          },
+        },
+        {
+          id: 'loop-1',
+          type: 'loop',
+          position: { x: 500, y: 100 },
+          data: {
+            label: 'Iterar Leads',
+            arraySource: 'database-1.rows',
+            itemVariable: 'lead',
+          },
+        },
+        {
+          id: 'llm-1',
+          type: 'llm',
+          position: { x: 700, y: 100 },
+          data: {
+            label: 'Qualificar Lead',
+            model: 'llama2',
+            prompt: `Analise o seguinte lead e determine um score de 0-100:
+
+Nome: {{lead.name}}
+Email: {{lead.email}}
+Empresa: {{lead.company}}
+Interesse: {{lead.interest}}
+
+Retorne apenas o número do score.`,
+            temperature: 0.3,
+          },
+        },
+        {
+          id: 'database-2',
+          type: 'database',
+          position: { x: 900, y: 100 },
+          data: {
+            label: 'Atualizar Score',
+            connectionString: 'postgresql://user:pass@host:5432/crm',
+            query: "UPDATE leads SET score = {{llm-1}}, qualified_at = NOW() WHERE id = '{{lead.id}}';",
+            operation: 'update',
+          },
+        },
+      ],
+      edges: [
+        { id: 'e1', source: 'start-1', target: 'database-1' },
+        { id: 'e2', source: 'database-1', target: 'loop-1' },
+        { id: 'e3', source: 'loop-1', target: 'llm-1' },
+        { id: 'e4', source: 'llm-1', target: 'database-2' },
+      ],
+    },
+  },
 ];

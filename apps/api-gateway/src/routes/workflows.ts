@@ -225,6 +225,10 @@ export async function workflowRoutes(fastify: FastifyInstance) {
         where: { id },
       });
 
+      // If schedule changed, notify worker to reload (via Redis pub/sub or queue message)
+      // For now, we'll rely on worker polling or manual reload
+      // TODO: Implement Redis pub/sub for real-time scheduler updates
+
       return { workflow: updated };
     }
   );

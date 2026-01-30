@@ -777,6 +777,67 @@ export function NodeEditorPanel({ selectedNode, onUpdate, onClose }: NodeEditorP
           </div>
         );
 
+      case 'loop':
+        return (
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="loop-array-source">Origem do Array</Label>
+              <input
+                id="loop-array-source"
+                type="text"
+                placeholder="database-1.rows ou input.items"
+                value={nodeData.arraySource || ''}
+                onChange={(e) => setNodeData({ ...nodeData, arraySource: e.target.value })}
+                className="mt-1 w-full px-3 py-2 border rounded-md font-mono text-sm"
+              />
+              <p className="text-xs text-muted-foreground mt-1">
+                Caminho para o array: nodeId.propriedade ou input.propriedade
+                <br />
+                Exemplos: database-1.rows, http-1.data.items, input.contacts
+              </p>
+            </div>
+            <div>
+              <Label htmlFor="loop-item-variable">Nome da Variável do Item</Label>
+              <input
+                id="loop-item-variable"
+                type="text"
+                placeholder="item"
+                value={nodeData.itemVariable || ''}
+                onChange={(e) => setNodeData({ ...nodeData, itemVariable: e.target.value })}
+                className="mt-1 w-full px-3 py-2 border rounded-md"
+              />
+              <p className="text-xs text-muted-foreground mt-1">
+                Nome da variável que conterá o item atual (ex: item, lead, contact)
+                <br />
+                Use {"{{"}}item{"}}"} nos próximos nós para acessar o item atual
+              </p>
+            </div>
+            <div>
+              <Label htmlFor="loop-index-variable">Nome da Variável do Índice (opcional)</Label>
+              <input
+                id="loop-index-variable"
+                type="text"
+                placeholder="index"
+                value={nodeData.indexVariable || ''}
+                onChange={(e) => setNodeData({ ...nodeData, indexVariable: e.target.value || undefined })}
+                className="mt-1 w-full px-3 py-2 border rounded-md"
+              />
+              <p className="text-xs text-muted-foreground mt-1">
+                Nome da variável que conterá o índice atual (0, 1, 2...)
+              </p>
+            </div>
+            <div className="bg-muted p-3 rounded text-sm">
+              <p className="font-medium mb-1">💡 Como usar:</p>
+              <ul className="list-disc list-inside space-y-1 text-xs">
+                <li>O loop processa cada item do array</li>
+                <li>Use {"{{"}}item{"}}"} nos nós seguintes para acessar o item atual</li>
+                <li>Use {"{{"}}index{"}}"} para acessar a posição (se configurado)</li>
+                <li>Os nós após o loop serão executados para cada item</li>
+              </ul>
+            </div>
+          </div>
+        );
+
       default:
         return (
           <div>

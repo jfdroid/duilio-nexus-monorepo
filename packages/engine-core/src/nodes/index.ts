@@ -4,6 +4,7 @@
 
 export { BaseNode } from './base';
 export { StartNode } from './start';
+export { LoopNode } from './loop';
 export { HttpNode } from './http';
 export { LLMNode } from './llm';
 export { ApprovalNode } from './approval';
