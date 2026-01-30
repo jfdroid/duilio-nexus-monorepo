@@ -61,10 +61,24 @@ export default function ModelsPage() {
       const response = await api.get('/api/ollama/health');
       setHealth(response.data);
     } catch (error: any) {
+      console.error('Error fetching Ollama health:', error);
+      
+      // Determine error type
+      let errorMessage = 'Erro ao verificar saúde do Ollama';
+      if (error.code === 'ECONNREFUSED' || error.message?.includes('Network Error')) {
+        errorMessage = 'API Gateway não está respondendo. Verifique se está rodando na porta 3000.';
+      } else if (error.response?.status === 401) {
+        errorMessage = 'Não autorizado. Faça login novamente.';
+      } else if (error.response?.status === 503) {
+        errorMessage = error.response?.data?.error || 'Ollama não está disponível';
+      } else if (error.response?.data?.error) {
+        errorMessage = error.response.data.error;
+      }
+      
       setHealth({
         available: false,
         url: 'http://localhost:11434',
-        error: error.response?.data?.error || 'Erro ao verificar saúde do Ollama',
+        error: errorMessage,
       });
     }
   };
@@ -93,12 +107,20 @@ export default function ModelsPage() {
     } catch (error: any) {
       console.error('Error fetching models:', error);
       setModels([]);
+      
       // Update health if models fetch fails
-      if (error.response?.status === 503 || error.code === 'ECONNREFUSED') {
+      if (error.response?.status === 503 || error.code === 'ECONNREFUSED' || error.message?.includes('Network Error')) {
+        let errorMessage = 'Ollama não está respondendo';
+        if (error.code === 'ECONNREFUSED' || error.message?.includes('Network Error')) {
+          errorMessage = 'API Gateway não está respondendo. Verifique se está rodando na porta 3000.';
+        } else if (error.response?.data?.error) {
+          errorMessage = error.response.data.error;
+        }
+        
         setHealth({
           available: false,
           url: 'http://localhost:11434',
-          error: 'Ollama não está respondendo',
+          error: errorMessage,
         });
       }
     } finally {
@@ -182,13 +204,27 @@ export default function ModelsPage() {
               </div>
             </div>
           ) : (
-            <div className="flex items-center gap-4">
-              <Badge variant="destructive">❌ Offline</Badge>
-              <div className="text-sm text-destructive">
-                {health?.error || 'Ollama não está disponível'}
+            <div className="space-y-2">
+              <div className="flex items-center gap-4">
+                <Badge variant="destructive">❌ Offline</Badge>
+                <div className="text-sm text-destructive font-medium">
+                  {health?.error || 'Ollama não está disponível'}
+                </div>
               </div>
-              <div className="text-xs text-muted-foreground">
-                Verifique se o Ollama está rodando: <code>docker compose ps ollama</code>
+              <div className="text-xs text-muted-foreground space-y-1">
+                <div>
+                  <strong>Soluções possíveis:</strong>
+                </div>
+                <div>1. Verifique se o Ollama está rodando: <code className="bg-muted px-1 rounded">docker compose ps ollama</code></div>
+                <div>2. Verifique se a API Gateway está rodando: <code className="bg-muted px-1 rounded">cd apps/api-gateway && pnpm dev</code></div>
+                <div>3. Verifique se a porta 3000 está livre: <code className="bg-muted px-1 rounded">lsof -ti:3000</code></div>
+                {health?.error?.includes('API Gateway') && (
+                  <div className="mt-2 p-2 bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-800 rounded">
+                    <strong>⚠️ API Gateway não está respondendo!</strong>
+                    <br />
+                    Execute: <code className="bg-muted px-1 rounded">cd apps/api-gateway && pnpm dev</code>
+                  </div>
+                )}
               </div>
             </div>
           )}
