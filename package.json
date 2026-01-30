@@ -14,7 +14,8 @@
     "db:generate": "turbo run db:generate",
     "db:migrate": "turbo run db:migrate",
     "db:studio": "turbo run db:studio",
-    "test:backend": "node scripts/test-backend.js"
+    "test:backend": "node scripts/test-backend.js",
+    "test:backend:auto": "node scripts/test-with-server.js"
   },
   "devDependencies": {
     "@types/node": "^20.11.0",

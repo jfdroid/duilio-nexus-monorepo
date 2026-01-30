@@ -252,12 +252,36 @@ async function testListExecutions(token) {
   }
 }
 
+async function checkServerRunning() {
+  try {
+    await axios.get(`${API_URL}/health`, { timeout: 2000 });
+    return true;
+  } catch (error) {
+    return false;
+  }
+}
+
 async function runTests() {
   log('\n🧪 Starting Backend Tests', 'cyan');
   log('='.repeat(50), 'cyan');
   log(`API URL: ${API_URL}`, 'blue');
   log(`Test Email: ${EMAIL}`, 'blue');
   log('='.repeat(50), 'cyan');
+  
+  // Check if server is running
+  log('\n🔍 Checking if API Gateway is running...', 'cyan');
+  const isRunning = await checkServerRunning();
+  if (!isRunning) {
+    log('\n❌ API Gateway is not running!', 'red');
+    log('\n📝 To start the API Gateway:', 'yellow');
+    log('   1. Open a new terminal', 'yellow');
+    log('   2. Run: cd apps/api-gateway && pnpm dev', 'yellow');
+    log('   3. Wait for: "🚀 API Gateway running on http://localhost:3000"', 'yellow');
+    log('   4. Then run this test again: pnpm test:backend', 'yellow');
+    log('\n💡 Or start all services with: ./scripts/start-all.sh', 'yellow');
+    process.exit(1);
+  }
+  log('   ✅ API Gateway is running', 'green');
 
   // Test 1: Health Check
   const healthOk = await testHealthCheck();

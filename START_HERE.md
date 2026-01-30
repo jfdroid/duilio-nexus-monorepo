@@ -48,9 +48,18 @@ pnpm dev
 
 ### Teste Backend
 
+**IMPORTANTE:** O API Gateway precisa estar rodando primeiro!
+
+**Opção 1 - Teste Manual (API Gateway já rodando):**
 ```bash
-# Em um novo terminal
+# Em um novo terminal (após iniciar API Gateway)
 pnpm test:backend
+```
+
+**Opção 2 - Teste Automático (inicia o servidor automaticamente):**
+```bash
+# Este comando inicia o API Gateway e roda os testes
+pnpm test:backend:auto
 ```
 
 Se o teste passar, você verá:
