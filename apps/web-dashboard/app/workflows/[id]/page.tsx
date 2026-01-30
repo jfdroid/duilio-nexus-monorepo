@@ -246,13 +246,14 @@ export default function EditWorkflowPage() {
         {/* Sidebar de Configurações - Fixa durante scroll */}
         {configPanelOpen && (
           <div 
-            className="fixed left-0 top-16 bottom-16 w-80 border-r bg-background flex flex-col shadow-2xl z-50"
+            className="fixed left-0 w-80 border-r bg-background flex flex-col shadow-2xl z-50"
             style={{ 
               width: '320px',
               maxWidth: '320px',
               minWidth: '320px',
-              top: '64px', // Altura do header
-              bottom: '40px' // Altura do footer
+              top: '0px', // Começa do topo da viewport
+              height: '100vh', // Altura total da viewport
+              overflowY: 'auto' // Scroll interno se necessário
             }}
           >
             <div className="border-b p-3 flex items-center justify-between bg-muted/50 flex-shrink-0">
