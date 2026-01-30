@@ -211,11 +211,11 @@ export default function EditWorkflowPage() {
   }
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden" style={{ marginTop: '57px', height: 'calc(100vh - 57px)' }}>
+    <div className="flex flex-col overflow-hidden" style={{ marginTop: '57px', height: 'calc(100vh - 57px)' }}>
       {/* Header fixo - sempre visível, não scrolla - abaixo do Navbar */}
       <div 
         className="border-b bg-background p-4 flex items-center justify-between flex-shrink-0 z-40"
-        style={{ position: 'sticky', top: 0 }}
+        style={{ position: 'sticky', top: '57px' }}
       >
         <div>
           <h1 className="text-2xl font-bold">{workflow.name}</h1>

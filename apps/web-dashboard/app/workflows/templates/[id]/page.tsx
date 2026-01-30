@@ -64,8 +64,8 @@ export default function TemplatePreviewPage() {
   }
 
   return (
-    <div className="h-screen flex flex-col">
-      <div className="border-b bg-background p-4 flex items-center justify-between">
+    <div className="flex flex-col overflow-hidden" style={{ marginTop: '57px', height: 'calc(100vh - 57px)' }}>
+      <div className="border-b bg-background p-4 flex items-center justify-between flex-shrink-0" style={{ position: 'sticky', top: '57px', zIndex: 40 }}>
         <div>
           <h1 className="text-2xl font-bold flex items-center gap-2">
             <span className="text-2xl">{template.icon}</span>

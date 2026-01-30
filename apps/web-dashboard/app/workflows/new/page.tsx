@@ -204,7 +204,7 @@ export default function NewWorkflowPage() {
   };
 
   return (
-    <div className="flex flex-col h-screen overflow-hidden">
+    <div className="flex flex-col overflow-hidden" style={{ marginTop: '57px', height: 'calc(100vh - 57px)' }}>
       <WorkflowOnboarding
         run={showOnboarding}
         onComplete={() => setShowOnboarding(false)}
