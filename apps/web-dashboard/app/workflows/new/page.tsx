@@ -29,7 +29,7 @@ export default function NewWorkflowPage() {
     return undefined;
   }, [shouldShowOnboarding]);
 
-  const validateWorkflow = async (): Promise<{ valid: boolean; errors: string[] }> => {
+  const validateWorkflow = (): { valid: boolean; errors: string[] } => {
     const errors: string[] = [];
 
     // 1. Check if workflow has nodes
@@ -49,45 +49,12 @@ export default function NewWorkflowPage() {
       errors.push('Os blocos precisam estar conectados. Conecte os blocos arrastando das saídas para as entradas.');
     }
 
-    // 4. Check LLM nodes for model availability
+    // 4. Check LLM nodes for model configuration (async check removed for sync validation)
     const llmNodes = nodes.filter(n => n.type === 'llm');
-    if (llmNodes.length > 0) {
-      try {
-        // Check Ollama health
-        const healthResponse = await api.get('/api/ollama/health');
-        if (!healthResponse.data.available) {
-          errors.push('Ollama não está disponível. Verifique se está rodando.');
-          return { valid: false, errors };
-        }
-
-        // Check if models are installed
-        const modelsResponse = await api.get('/api/ollama/models');
-        const installedModels = (modelsResponse.data.models || []).map((m: any) => m.name);
-
-        for (const llmNode of llmNodes) {
-          const modelName = (llmNode.data as any)?.model;
-          if (!modelName) {
-            errors.push(`Bloco LLM "${(llmNode.data as any)?.label || llmNode.id}" não tem modelo configurado.`);
-            continue;
-          }
-
-          // Check if model is installed (fuzzy match)
-          const isInstalled = installedModels.some(
-            (installed: string) => 
-              installed.includes(modelName) || 
-              modelName.includes(installed.split(':')[0])
-          );
-
-          if (!isInstalled) {
-            errors.push(
-              `Modelo "${modelName}" não está instalado. ` +
-              `Instale em: /models ou use um dos modelos disponíveis: ${installedModels.join(', ') || 'nenhum'}`
-            );
-          }
-        }
-      } catch (error: any) {
-        // Don't block save if validation fails, just warn
-        console.warn('Erro ao validar modelos:', error);
+    for (const llmNode of llmNodes) {
+      const modelName = (llmNode.data as any)?.model;
+      if (!modelName) {
+        errors.push(`Bloco LLM "${(llmNode.data as any)?.label || llmNode.id}" não tem modelo configurado.`);
       }
     }
 

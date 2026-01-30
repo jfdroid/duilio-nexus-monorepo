@@ -47,9 +47,54 @@ export default function EditWorkflowPage() {
     }
   };
 
+  const validateWorkflow = (): { valid: boolean; errors: string[] } => {
+    const errors: string[] = [];
+    
+    // Check if there's at least one start node
+    const startNodes = graph.nodes.filter(n => n.type === 'start');
+    if (startNodes.length === 0) {
+      errors.push('Workflow deve ter pelo menos um nó de início');
+    }
+    if (startNodes.length > 1) {
+      errors.push('Workflow deve ter apenas um nó de início');
+    }
+    
+    // Check if all edges reference existing nodes
+    const nodeIds = new Set(graph.nodes.map(n => n.id));
+    for (const edge of graph.edges) {
+      if (!nodeIds.has(edge.source)) {
+        errors.push(`Aresta ${edge.id} referencia nó inexistente: ${edge.source}`);
+      }
+      if (!nodeIds.has(edge.target)) {
+        errors.push(`Aresta ${edge.id} referencia nó inexistente: ${edge.target}`);
+      }
+    }
+    
+    // Check for orphaned nodes (nodes with no connections)
+    const connectedNodes = new Set<string>();
+    graph.edges.forEach(edge => {
+      connectedNodes.add(edge.source);
+      connectedNodes.add(edge.target);
+    });
+    const orphanedNodes = graph.nodes.filter(n => n.type !== 'start' && !connectedNodes.has(n.id));
+    if (orphanedNodes.length > 0) {
+      errors.push(`${orphanedNodes.length} nó(s) desconectado(s) do workflow`);
+    }
+    
+    return { valid: errors.length === 0, errors };
+  };
+
   const handleSave = async () => {
     try {
       setSaving(true);
+      
+      // Validate workflow before saving
+      const validation = validateWorkflow();
+      if (!validation.valid) {
+        alert(`❌ Erros de validação:\n\n${validation.errors.join('\n')}`);
+        return;
+      }
+      
       await api.patch(`/api/workflows/${workflowId}`, {
         name: workflow.name,
         nodesJson: graph.nodes,

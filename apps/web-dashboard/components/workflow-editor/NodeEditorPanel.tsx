@@ -1,9 +1,10 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Button, Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@nexus/ui';
+import { Button, Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Card, CardContent, CardHeader, CardTitle, Badge } from '@nexus/ui';
 import type { WorkflowNode } from '@nexus/shared-types';
 import Link from 'next/link';
+import { NodeDocumentation } from './NodeDocumentation';
 
 interface NodeEditorPanelProps {
   selectedNode: WorkflowNode | null;
@@ -792,36 +793,53 @@ export function NodeEditorPanel({ selectedNode, onUpdate, onClose }: NodeEditorP
     }
   };
 
+  const [showDocs, setShowDocs] = useState(false);
+
   return (
-    <div className="w-80 border-l bg-background p-4 overflow-y-auto">
-      <div className="flex items-center justify-between mb-4">
+    <div className="w-96 border-l bg-background flex flex-col h-full">
+      <div className="p-4 border-b flex items-center justify-between">
         <h3 className="font-semibold text-lg">Configurar Bloco</h3>
-        <Button variant="outline" size="sm" onClick={onClose}>
-          ✕
-        </Button>
-      </div>
-
-      <div className="mb-4">
-        <div className="text-sm text-muted-foreground">
-          Tipo: <span className="font-medium">{selectedNode.type}</span>
-        </div>
-        <div className="text-sm text-muted-foreground">
-          ID: <span className="font-mono text-xs">{selectedNode.id}</span>
+        <div className="flex gap-2">
+          <Button variant="outline" size="sm" onClick={() => setShowDocs(!showDocs)}>
+            {showDocs ? '📝 Config' : '📚 Docs'}
+          </Button>
+          <Button variant="outline" size="sm" onClick={onClose}>
+            ✕
+          </Button>
         </div>
       </div>
 
-      <div className="space-y-4 mb-4">
-        {renderEditor()}
+      <div className="flex-1 overflow-y-auto p-4">
+        {showDocs ? (
+          <NodeDocumentation nodeType={selectedNode.type} />
+        ) : (
+          <>
+            <div className="mb-4">
+              <div className="text-sm text-muted-foreground">
+                Tipo: <span className="font-medium">{selectedNode.type}</span>
+              </div>
+              <div className="text-sm text-muted-foreground">
+                ID: <span className="font-mono text-xs">{selectedNode.id}</span>
+              </div>
+            </div>
+
+            <div className="space-y-4">
+              {renderEditor()}
+            </div>
+          </>
+        )}
       </div>
 
-      <div className="flex gap-2">
-        <Button onClick={handleSave} className="flex-1">
-          Salvar
-        </Button>
-        <Button variant="outline" onClick={onClose}>
-          Cancelar
-        </Button>
-      </div>
+      {!showDocs && (
+        <div className="p-4 border-t flex gap-2">
+          <Button onClick={handleSave} className="flex-1">
+            Salvar
+          </Button>
+          <Button variant="outline" onClick={onClose}>
+            Cancelar
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

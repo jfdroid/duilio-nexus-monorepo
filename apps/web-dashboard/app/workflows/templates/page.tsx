@@ -9,6 +9,8 @@ import { TEMPLATES, type Template } from './templates-data';
 export default function TemplatesPage() {
   const router = useRouter();
   const [importing, setImporting] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
 
   const handleImport = async (template: Template) => {
     setImporting(template.id);
@@ -35,6 +37,18 @@ export default function TemplatesPage() {
 
   const categories = Array.from(new Set(TEMPLATES.map(t => t.category)));
 
+  // Filter templates
+  const filteredTemplates = TEMPLATES.filter(template => {
+    const matchesSearch = 
+      template.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      template.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      template.category.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesCategory = !selectedCategory || template.category === selectedCategory;
+    return matchesSearch && matchesCategory;
+  });
+
+  const filteredCategories = Array.from(new Set(filteredTemplates.map(t => t.category)));
+
   return (
     <div className="container mx-auto p-8 space-y-8">
       <div>
@@ -44,11 +58,41 @@ export default function TemplatesPage() {
         </p>
       </div>
 
-      {categories.map((category) => (
+      {/* Search and Filter */}
+      <div className="flex gap-4 items-center">
+        <div className="flex-1">
+          <input
+            type="text"
+            placeholder="🔍 Buscar templates..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full px-4 py-2 border rounded-md"
+          />
+        </div>
+        <select
+          value={selectedCategory || ''}
+          onChange={(e) => setSelectedCategory(e.target.value || null)}
+          className="px-4 py-2 border rounded-md"
+        >
+          <option value="">Todas as categorias</option>
+          {categories.map(cat => (
+            <option key={cat} value={cat}>{cat}</option>
+          ))}
+        </select>
+      </div>
+
+      {filteredTemplates.length === 0 && (
+        <div className="text-center py-12 text-muted-foreground">
+          <p className="text-lg">Nenhum template encontrado</p>
+          <p className="text-sm mt-2">Tente ajustar sua busca ou filtro</p>
+        </div>
+      )}
+
+      {filteredCategories.map((category) => (
         <div key={category} className="space-y-4">
           <h2 className="text-xl font-semibold">{category}</h2>
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {TEMPLATES.filter(t => t.category === category).map((template) => (
+            {filteredTemplates.filter(t => t.category === category).map((template) => (
               <Card key={template.id} className="relative">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
