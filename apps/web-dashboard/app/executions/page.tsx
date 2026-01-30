@@ -105,116 +105,159 @@ export default function ExecutionsPage() {
 
   if (loading) {
     return (
-      <div className="container mx-auto p-8">
-        <p>Loading executions...</p>
+      <div className="min-h-screen" style={{ marginTop: '57px', paddingTop: '2rem' }}>
+        <div className="container mx-auto px-4 py-6">
+          <p>Carregando execuções...</p>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="container mx-auto p-8">
-      <div className="flex items-center justify-between mb-8">
-        <h1 className="text-3xl font-bold">Execuções</h1>
-        <Badge variant="outline">{executions.length} execução(ões)</Badge>
-      </div>
-
-      <div className="space-y-3">
-        {executions.map((execution) => (
-          <Link key={execution.id} href={`/executions/${execution.id}`}>
-            <Card className="hover:bg-accent cursor-pointer transition-colors">
-              <CardContent className="p-4">
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-3 mb-2">
-                      <CardTitle className="text-lg mb-0 truncate">
-                        {execution.workflow.name}
-                      </CardTitle>
-                      <Badge variant={getStatusColor(execution.status)} className="shrink-0">
-                        {getStatusLabel(execution.status)}
-                      </Badge>
-                    </div>
-                    
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
-                      <div>
-                        <span className="text-muted-foreground">Iniciado:</span>
-                        <div className="font-medium">
-                          {formatRelativeTime(execution.startedAt)}
-                        </div>
-                        <div className="text-xs text-muted-foreground">
-                          {new Date(execution.startedAt).toLocaleString('pt-BR')}
-                        </div>
-                      </div>
-                      
-                      <div>
-                        <span className="text-muted-foreground">Duração:</span>
-                        <div className="font-medium">
-                          {formatDuration(execution.durationMs)}
-                        </div>
-                        {execution.status === 'RUNNING' && (
-                          <div className="text-xs text-blue-600 dark:text-blue-400">
-                            Em andamento...
-                          </div>
-                        )}
-                      </div>
-                      
-                      <div>
-                        <span className="text-muted-foreground">Blocos executados:</span>
-                        <div className="font-medium">
-                          {execution.metadata?.visitedNodes?.length || 0}
-                        </div>
-                        {execution.metadata?.currentNodeId && (
-                          <div className="text-xs text-muted-foreground truncate">
-                            Atual: {execution.metadata.currentNodeId.substring(0, 20)}...
-                          </div>
-                        )}
-                      </div>
-                      
-                      <div>
-                        <span className="text-muted-foreground">ID:</span>
-                        <div className="font-mono text-xs truncate">
-                          {execution.id.substring(0, 8)}...
-                        </div>
-                        {execution.error && (
-                          <div className="text-xs text-destructive mt-1 truncate" title={execution.error.message}>
-                            ⚠️ {execution.error.message.substring(0, 30)}...
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                    
-                    {execution.error && (
-                      <div className="mt-3 p-2 bg-destructive/10 border border-destructive/20 rounded text-sm">
-                        <div className="font-medium text-destructive">Erro:</div>
-                        <div className="text-destructive/80">{execution.error.message}</div>
-                        {execution.error.nodeId && (
-                          <div className="text-xs text-muted-foreground mt-1">
-                            No bloco: {execution.error.nodeId}
-                          </div>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                  
-                  <div className="shrink-0">
-                    <div className="text-xs text-muted-foreground">→</div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </Link>
-        ))}
-      </div>
-
-      {executions.length === 0 && (
-        <Card>
-          <CardContent className="py-12 text-center">
-            <p className="text-muted-foreground">Nenhuma execução ainda.</p>
-            <p className="text-sm text-muted-foreground mt-2">
-              Execute um workflow para ver as execuções aqui.
+    <div className="min-h-screen" style={{ marginTop: '57px', paddingTop: '2rem' }}>
+      <div className="container mx-auto px-4 py-6">
+        <div className="flex items-center justify-between mb-8">
+          <div>
+            <h1 className="text-3xl font-bold">Execuções</h1>
+            <p className="text-muted-foreground mt-1">
+              Histórico e status de todas as execuções de workflows
             </p>
-          </CardContent>
-        </Card>
-      )}
+          </div>
+          <Badge variant="outline" className="text-base px-3 py-1">
+            {executions.length} execução(ões)
+          </Badge>
+        </div>
+
+        <div className="space-y-4">
+          {executions.map((execution) => (
+            <Link key={execution.id} href={`/executions/${execution.id}`}>
+              <Card className="hover:shadow-lg cursor-pointer transition-all border-l-4 border-l-transparent hover:border-l-primary">
+                <CardContent className="p-6">
+                  <div className="flex items-start justify-between gap-6">
+                    <div className="flex-1 min-w-0 space-y-4">
+                      <div className="flex items-center gap-3 flex-wrap">
+                        <CardTitle className="text-xl break-words">
+                          {execution.workflow.name}
+                        </CardTitle>
+                        <Badge variant={getStatusColor(execution.status)} className="shrink-0 text-sm px-3 py-1">
+                          {getStatusLabel(execution.status)}
+                        </Badge>
+                      </div>
+                      
+                      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 text-sm">
+                        <div className="space-y-1">
+                          <div className="text-muted-foreground text-xs font-medium">Iniciado</div>
+                          <div className="font-semibold">
+                            {formatRelativeTime(execution.startedAt)}
+                          </div>
+                          <div className="text-xs text-muted-foreground">
+                            {new Date(execution.startedAt).toLocaleString('pt-BR', {
+                              day: '2-digit',
+                              month: '2-digit',
+                              year: 'numeric',
+                              hour: '2-digit',
+                              minute: '2-digit',
+                              second: '2-digit',
+                            })}
+                          </div>
+                        </div>
+                        
+                        {execution.finishedAt && (
+                          <div className="space-y-1">
+                            <div className="text-muted-foreground text-xs font-medium">Finalizado</div>
+                            <div className="font-semibold">
+                              {formatRelativeTime(execution.finishedAt)}
+                            </div>
+                            <div className="text-xs text-muted-foreground">
+                              {new Date(execution.finishedAt).toLocaleString('pt-BR', {
+                                day: '2-digit',
+                                month: '2-digit',
+                                year: 'numeric',
+                                hour: '2-digit',
+                                minute: '2-digit',
+                                second: '2-digit',
+                              })}
+                            </div>
+                          </div>
+                        )}
+                        
+                        <div className="space-y-1">
+                          <div className="text-muted-foreground text-xs font-medium">Duração</div>
+                          <div className="font-semibold text-lg">
+                            {formatDuration(execution.durationMs)}
+                          </div>
+                          {execution.status === 'RUNNING' && (
+                            <div className="text-xs text-blue-600 dark:text-blue-400 font-medium">
+                              ⚡ Em andamento...
+                            </div>
+                          )}
+                        </div>
+                        
+                        <div className="space-y-1">
+                          <div className="text-muted-foreground text-xs font-medium">Blocos Executados</div>
+                          <div className="font-semibold text-lg">
+                            {execution.metadata?.visitedNodes?.length || 0}
+                          </div>
+                          {execution.metadata?.currentNodeId && (
+                            <div className="text-xs text-muted-foreground break-all">
+                              <span className="font-medium">Atual:</span> {execution.metadata.currentNodeId}
+                            </div>
+                          )}
+                          {execution.metadata?.visitedNodes && execution.metadata.visitedNodes.length > 0 && (
+                            <div className="text-xs text-muted-foreground">
+                              {execution.metadata.visitedNodes.slice(0, 3).join(', ')}
+                              {execution.metadata.visitedNodes.length > 3 && ` +${execution.metadata.visitedNodes.length - 3} mais`}
+                            </div>
+                          )}
+                        </div>
+                        
+                        <div className="space-y-1">
+                          <div className="text-muted-foreground text-xs font-medium">ID da Execução</div>
+                          <div className="font-mono text-xs break-all bg-muted p-2 rounded">
+                            {execution.id}
+                          </div>
+                        </div>
+                      </div>
+                      
+                      {execution.error && (
+                        <div className="mt-4 p-4 bg-destructive/10 border border-destructive/30 rounded-lg">
+                          <div className="flex items-start gap-2">
+                            <span className="text-destructive text-xl">⚠️</span>
+                            <div className="flex-1">
+                              <div className="font-semibold text-destructive mb-1">Erro na Execução</div>
+                              <div className="text-destructive/90 text-sm break-words">{execution.error.message}</div>
+                              {execution.error.nodeId && (
+                                <div className="text-xs text-muted-foreground mt-2">
+                                  <span className="font-medium">Bloco com erro:</span> {execution.error.nodeId}
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                    
+                    <div className="shrink-0 flex items-center text-muted-foreground">
+                      <span className="text-2xl">→</span>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </Link>
+          ))}
+        </div>
+
+        {executions.length === 0 && (
+          <Card>
+            <CardContent className="py-12 text-center">
+              <p className="text-muted-foreground text-lg">Nenhuma execução ainda.</p>
+              <p className="text-sm text-muted-foreground mt-2">
+                Execute um workflow para ver as execuções aqui.
+              </p>
+            </CardContent>
+          </Card>
+        )}
+      </div>
     </div>
   );
 }
