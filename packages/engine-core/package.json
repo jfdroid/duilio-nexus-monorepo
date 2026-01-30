@@ -1,0 +1,23 @@
+{
+  "name": "@nexus/engine-core",
+  "version": "0.1.0",
+  "private": true,
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "scripts": {
+    "type-check": "tsc --noEmit",
+    "build": "tsc"
+  },
+  "dependencies": {
+    "@langchain/langgraph": "^0.0.20",
+    "@langchain/core": "^0.1.30",
+    "@langchain/community": "^0.0.28",
+    "@nexus/shared-types": "workspace:*",
+    "axios": "^1.6.5",
+    "zod": "^3.22.4"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "typescript": "^5.3.3"
+  }
+}

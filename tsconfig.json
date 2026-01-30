@@ -1,0 +1,34 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "allowJs": true,
+    "checkJs": false,
+    "outDir": "./dist",
+    "rootDir": ".",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "composite": false,
+    "incremental": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "baseUrl": ".",
+    "paths": {
+      "@nexus/db": ["./packages/db/src"],
+      "@nexus/shared-types": ["./packages/shared-types/src"],
+      "@nexus/ui": ["./packages/ui/src"],
+      "@nexus/engine-core": ["./packages/engine-core/src"]
+    }
+  },
+  "exclude": ["node_modules", "dist", "build", ".next", "**/*.test.ts", "**/*.spec.ts"]
+}

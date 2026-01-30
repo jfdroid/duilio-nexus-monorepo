@@ -1,0 +1,25 @@
+{
+  "name": "@nexus/worker-engine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@nexus/db": "workspace:*",
+    "@nexus/engine-core": "workspace:*",
+    "@nexus/shared-types": "workspace:*",
+    "bullmq": "^5.3.0",
+    "dotenv": "^16.4.1",
+    "ioredis": "^5.3.2"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "tsx": "^4.7.1",
+    "typescript": "^5.3.3"
+  }
+}
