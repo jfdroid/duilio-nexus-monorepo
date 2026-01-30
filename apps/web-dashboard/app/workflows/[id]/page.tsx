@@ -243,14 +243,16 @@ export default function EditWorkflowPage() {
       
       {/* Área principal - Editor + Sidebar */}
       <div className="flex gap-4 flex-1 overflow-hidden min-h-0 relative">
-        {/* Sidebar de Configurações - Colapsável com posição e tamanho fixos */}
+        {/* Sidebar de Configurações - Fixa durante scroll */}
         {configPanelOpen && (
           <div 
-            className="absolute left-0 top-0 bottom-0 w-80 border-r bg-background flex flex-col shadow-2xl z-50"
+            className="fixed left-0 top-16 bottom-16 w-80 border-r bg-background flex flex-col shadow-2xl z-50"
             style={{ 
               width: '320px',
               maxWidth: '320px',
-              minWidth: '320px'
+              minWidth: '320px',
+              top: '64px', // Altura do header
+              bottom: '40px' // Altura do footer
             }}
           >
             <div className="border-b p-3 flex items-center justify-between bg-muted/50 flex-shrink-0">
