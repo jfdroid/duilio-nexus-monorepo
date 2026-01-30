@@ -243,20 +243,27 @@ export default function EditWorkflowPage() {
       
       {/* Área principal - Editor + Sidebar */}
       <div className="flex gap-4 flex-1 overflow-hidden min-h-0 relative">
-        {/* Sidebar de Configurações - Colapsável */}
+        {/* Sidebar de Configurações - Colapsável com posição e tamanho fixos */}
         {configPanelOpen && (
-          <div className="w-80 border-r bg-background flex flex-col flex-shrink-0 shadow-lg z-30">
-            <div className="border-b p-3 flex items-center justify-between bg-muted/50">
+          <div 
+            className="absolute left-0 top-0 bottom-0 w-80 border-r bg-background flex flex-col shadow-2xl z-50"
+            style={{ 
+              width: '320px',
+              maxWidth: '320px',
+              minWidth: '320px'
+            }}
+          >
+            <div className="border-b p-3 flex items-center justify-between bg-muted/50 flex-shrink-0">
               <h3 className="font-semibold text-sm">⚙️ Configurações</h3>
               <button
                 onClick={() => setConfigPanelOpen(false)}
-                className="text-muted-foreground hover:text-foreground text-lg leading-none"
+                className="text-muted-foreground hover:text-foreground text-lg leading-none w-6 h-6 flex items-center justify-center rounded hover:bg-muted transition-colors"
                 aria-label="Fechar configurações"
               >
                 ✕
               </button>
             </div>
-            <div className="flex-1 overflow-y-auto p-4">
+            <div className="flex-1 overflow-y-auto p-4 min-h-0">
               <ScheduleConfig
                 triggerType={workflow?.triggerType || 'manual'}
                 scheduleCron={workflow?.scheduleCron || null}
@@ -267,7 +274,13 @@ export default function EditWorkflowPage() {
           </div>
         )}
         
-        <div className="flex-1 overflow-hidden min-w-0">
+        {/* Container do editor com margem quando sidebar está aberta */}
+        <div 
+          className="flex-1 overflow-hidden min-w-0 transition-all duration-200"
+          style={{ 
+            marginLeft: configPanelOpen ? '336px' : '0' // 320px + 16px gap
+          }}
+        >
           <WorkflowEditor
           key={workflowId} // Force remount only when workflow ID changes
           initialNodes={graph.nodes}
