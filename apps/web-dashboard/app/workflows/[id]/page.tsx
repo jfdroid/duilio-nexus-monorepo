@@ -18,6 +18,7 @@ export default function EditWorkflowPage() {
   const [saving, setSaving] = useState(false);
   const [executing, setExecuting] = useState(false);
   const [graph, setGraph] = useState<WorkflowGraph>({ nodes: [], edges: [] });
+  const [configPanelOpen, setConfigPanelOpen] = useState(false);
 
   useEffect(() => {
     if (workflowId) {
@@ -218,6 +219,13 @@ export default function EditWorkflowPage() {
           <p className="text-sm text-muted-foreground">Editando workflow</p>
         </div>
         <div className="flex gap-2">
+          <Button 
+            variant="outline" 
+            onClick={() => setConfigPanelOpen(!configPanelOpen)}
+            className={configPanelOpen ? 'bg-muted' : ''}
+          >
+            {configPanelOpen ? '⚙️ Ocultar Config' : '⚙️ Configurações'}
+          </Button>
           <Button variant="outline" onClick={handleImport}>
             📥 Importar JSON
           </Button>
@@ -234,17 +242,30 @@ export default function EditWorkflowPage() {
       </div>
       
       {/* Área principal - Editor + Sidebar */}
-      <div className="flex gap-4 flex-1 overflow-hidden min-h-0">
-        <div className="w-80 border-r bg-background flex flex-col flex-shrink-0">
-          <div className="flex-1 overflow-y-auto p-4">
-            <ScheduleConfig
-              triggerType={workflow?.triggerType || 'manual'}
-              scheduleCron={workflow?.scheduleCron || null}
-              isActive={workflow?.isActive || false}
-              onUpdate={handleScheduleUpdate}
-            />
+      <div className="flex gap-4 flex-1 overflow-hidden min-h-0 relative">
+        {/* Sidebar de Configurações - Colapsável */}
+        {configPanelOpen && (
+          <div className="w-80 border-r bg-background flex flex-col flex-shrink-0 shadow-lg z-30">
+            <div className="border-b p-3 flex items-center justify-between bg-muted/50">
+              <h3 className="font-semibold text-sm">⚙️ Configurações</h3>
+              <button
+                onClick={() => setConfigPanelOpen(false)}
+                className="text-muted-foreground hover:text-foreground text-lg leading-none"
+                aria-label="Fechar configurações"
+              >
+                ✕
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto p-4">
+              <ScheduleConfig
+                triggerType={workflow?.triggerType || 'manual'}
+                scheduleCron={workflow?.scheduleCron || null}
+                isActive={workflow?.isActive || false}
+                onUpdate={handleScheduleUpdate}
+              />
+            </div>
           </div>
-        </div>
+        )}
         
         <div className="flex-1 overflow-hidden min-w-0">
           <WorkflowEditor

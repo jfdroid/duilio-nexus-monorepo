@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, Button, Label, Input } from '@nexus/ui';
+import { Button, Label, Input } from '@nexus/ui';
 
 interface ScheduleConfigProps {
   triggerType: string;
@@ -90,12 +90,7 @@ export function ScheduleConfig({ triggerType, scheduleCron, isActive, onUpdate }
   const cronValidation = cronExpression ? validateCron(cronExpression) : { valid: true };
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>⚙️ Configurações do Workflow</CardTitle>
-        <CardDescription>Configure quando e como o workflow será executado</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
+    <div className="space-y-4">
         <div>
           <Label htmlFor="trigger-type">Tipo de Trigger</Label>
           <select
@@ -206,7 +201,6 @@ export function ScheduleConfig({ triggerType, scheduleCron, isActive, onUpdate }
             💾 Salvar Configurações
           </Button>
         </div>
-      </CardContent>
-    </Card>
+    </div>
   );
 }
