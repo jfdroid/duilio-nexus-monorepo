@@ -16,10 +16,15 @@ const redis = new Redis({
 });
 
 export async function websocketRoutes(fastify: FastifyInstance) {
-  // Add authentication hook
-  fastify.addHook('preValidation', authenticate);
+  fastify.get('/ws', { websocket: true }, async (connection, req) => {
+    // Authenticate manually for WebSocket
+    try {
+      await authenticate(req as any, {} as any);
+    } catch (error) {
+      connection.socket.close(1008, 'Unauthorized');
+      return;
+    }
 
-  fastify.get('/ws', { websocket: true }, (connection, req) => {
     const userId = (req as any).user?.userId;
     
     if (!userId) {
