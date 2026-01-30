@@ -78,18 +78,31 @@ export class LoopNode extends BaseNode {
       const results: unknown[] = [];
       const errors: Array<{ index: number; item: unknown; error: string }> = [];
       
+      // Store array info in state for reference
+      context.state.nodeResults[context.node.id] = {
+        arrayLength: array.length,
+        arraySource: nodeData.arraySource,
+      };
+      
       for (let i = 0; i < array.length; i++) {
         const item = array[i];
         
         try {
-          // Create context for this iteration
+          // Create context for this iteration - this will be available to next nodes
           const itemContext = {
             ...context.state.input,
             [nodeData.itemVariable]: item,
             ...(nodeData.indexVariable ? { [nodeData.indexVariable]: i } : {}),
           };
           
-          // Store item in state for next nodes to access
+          // Store item in state for next nodes to access via template interpolation
+          // This allows nodes after loop to use {{item}}, {{index}}, etc.
+          context.state.nodeResults[nodeData.itemVariable] = item;
+          if (nodeData.indexVariable) {
+            context.state.nodeResults[nodeData.indexVariable] = i;
+          }
+          
+          // Also store in a loop-specific key for reference
           context.state.nodeResults[`${context.node.id}_item_${i}`] = {
             item,
             index: i,

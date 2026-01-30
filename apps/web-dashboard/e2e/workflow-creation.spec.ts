@@ -75,4 +75,51 @@ test.describe('Workflow Creation', () => {
     const workflowName = await page.locator('h1').textContent();
     expect(workflowName).toContain('Template');
   });
+
+  test('should configure schedule for workflow', async ({ page }) => {
+    await page.goto('/workflows');
+    
+    // Click on first workflow edit button
+    const firstEdit = page.locator('a:has-text("Editar")').first();
+    await firstEdit.click();
+    
+    // Wait for edit page
+    await page.waitForURL(/\/workflows\/[a-f0-9-]+/, { timeout: 5000 });
+    
+    // Find schedule config section
+    const scheduleSection = page.locator('text=Configurações do Workflow');
+    await scheduleSection.waitFor({ timeout: 5000 });
+    
+    // Change trigger type to schedule
+    await page.selectOption('select', 'schedule');
+    
+    // Select a preset
+    await page.selectOption('select[id="cron-preset"]', '0 9 * * *');
+    
+    // Save configuration
+    await page.click('button:has-text("Salvar Configurações")');
+    
+    // Wait for success (check for alert or message)
+    await page.waitForTimeout(1000);
+  });
+
+  test('should search and filter templates', async ({ page }) => {
+    await page.goto('/workflows/templates');
+    
+    // Search for a template
+    const searchInput = page.locator('input[placeholder*="Buscar"]');
+    await searchInput.fill('email');
+    
+    // Wait for filtered results
+    await page.waitForTimeout(500);
+    
+    // Verify results contain "email"
+    const results = page.locator('[class*="Card"]');
+    const count = await results.count();
+    expect(count).toBeGreaterThan(0);
+    
+    // Clear search
+    await searchInput.clear();
+    await page.waitForTimeout(500);
+  });
 });

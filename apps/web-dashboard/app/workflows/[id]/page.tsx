@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { api } from '@/lib/api';
 import { WorkflowEditor } from '@/components/workflow-editor/WorkflowEditor';
+import { ScheduleConfig } from '@/components/workflow-editor/ScheduleConfig';
 import { Button } from '@nexus/ui';
 import type { WorkflowGraph } from '@nexus/shared-types';
 
@@ -212,8 +213,18 @@ export default function EditWorkflowPage() {
         </div>
       </div>
       
-      <div className="flex-1 overflow-hidden">
-        <WorkflowEditor
+      <div className="flex gap-4 flex-1 overflow-hidden">
+        <div className="w-80 border-r bg-background p-4 overflow-y-auto">
+          <ScheduleConfig
+            triggerType={workflow?.triggerType || 'manual'}
+            scheduleCron={workflow?.scheduleCron || null}
+            isActive={workflow?.isActive || false}
+            onUpdate={handleScheduleUpdate}
+          />
+        </div>
+        
+        <div className="flex-1 overflow-hidden">
+          <WorkflowEditor
           key={workflowId} // Force remount only when workflow ID changes
           initialNodes={graph.nodes}
           initialEdges={graph.edges}
@@ -242,6 +253,7 @@ export default function EditWorkflowPage() {
             });
           }}
         />
+        </div>
       </div>
     </div>
   );
