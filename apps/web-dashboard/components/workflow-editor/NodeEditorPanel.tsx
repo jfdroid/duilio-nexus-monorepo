@@ -7,6 +7,8 @@ import Link from 'next/link';
 import { NodeDocumentation } from './NodeDocumentation';
 import { api } from '@/lib/api';
 import { VariableSelector } from './VariableSelector';
+import { KeyValueEditor } from './KeyValueEditor';
+import { ConditionBuilder } from './ConditionBuilder';
 import type { WorkflowEdge } from '@nexus/shared-types';
 
 interface NodeEditorPanelProps {
@@ -145,38 +147,148 @@ export function NodeEditorPanel({ selectedNode, onUpdate, onClose, allNodes = []
             </div>
 
             <div>
-              <Label htmlFor="http-headers">Headers (JSON)</Label>
-              <textarea
-                id="http-headers"
-                placeholder='{"Authorization": "Bearer token", "Content-Type": "application/json"}'
-                value={nodeData.headers ? JSON.stringify(nodeData.headers, null, 2) : ''}
-                onChange={(e) => {
-                  try {
-                    const headers = e.target.value ? JSON.parse(e.target.value) : {};
-                    setNodeData({ ...nodeData, headers });
-                  } catch {
-                    // Invalid JSON, keep as is
-                  }
-                }}
-                className="w-full mt-1 px-3 py-2 border rounded-md font-mono text-sm"
-                rows={4}
-              />
-              <p className="text-xs text-muted-foreground mt-1">
-                Formato JSON. Para GitHub: {"{"}"Authorization": "Bearer seu_token"{"}"}
-              </p>
+              <div className="flex items-center justify-between mb-1">
+                <Label htmlFor="http-headers">Headers HTTP</Label>
+                <div className="flex gap-2">
+                  <Button
+                    type="button"
+                    variant={httpHeadersMode === 'visual' ? 'default' : 'outline'}
+                    size="sm"
+                    onClick={() => setHttpHeadersMode('visual')}
+                    className="text-xs"
+                  >
+                    Visual
+                  </Button>
+                  <Button
+                    type="button"
+                    variant={httpHeadersMode === 'json' ? 'default' : 'outline'}
+                    size="sm"
+                    onClick={() => setHttpHeadersMode('json')}
+                    className="text-xs"
+                  >
+                    JSON
+                  </Button>
+                </div>
+              </div>
+              
+              {httpHeadersMode === 'visual' ? (
+                <div className="space-y-2">
+                  <KeyValueEditor
+                    pairs={(() => {
+                      const headers = nodeData.headers || {};
+                      const pairs = Object.entries(headers).map(([key, value]) => ({
+                        key,
+                        value: String(value),
+                      }));
+                      return pairs.length > 0 ? pairs : [{ key: '', value: '' }];
+                    })()}
+                    onChange={(pairs) => {
+                      const headers: Record<string, string> = {};
+                      pairs.forEach((pair) => {
+                        if (pair.key.trim()) {
+                          headers[pair.key.trim()] = pair.value;
+                        }
+                      });
+                      setNodeData({ ...nodeData, headers });
+                    }}
+                    keyPlaceholder="Ex: Authorization"
+                    valuePlaceholder="Ex: Bearer token123"
+                    addButtonLabel="+ Adicionar Header"
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    💡 Adicione headers como Authorization, Content-Type, etc.
+                  </p>
+                </div>
+              ) : (
+                <textarea
+                  id="http-headers"
+                  placeholder='{"Authorization": "Bearer token", "Content-Type": "application/json"}'
+                  value={nodeData.headers ? JSON.stringify(nodeData.headers, null, 2) : ''}
+                  onChange={(e) => {
+                    try {
+                      const headers = e.target.value ? JSON.parse(e.target.value) : {};
+                      setNodeData({ ...nodeData, headers });
+                    } catch {
+                      // Invalid JSON, keep as is
+                    }
+                  }}
+                  className="w-full mt-1 px-3 py-2 border rounded-md font-mono text-sm"
+                  rows={4}
+                />
+              )}
             </div>
 
             {['POST', 'PUT', 'PATCH'].includes(nodeData.method || 'GET') && (
               <div>
-                <Label htmlFor="http-body">Body (JSON ou texto)</Label>
-                <textarea
-                  id="http-body"
-                  placeholder='{"key": "value"}'
-                  value={nodeData.body || ''}
-                  onChange={(e) => setNodeData({ ...nodeData, body: e.target.value })}
-                  className="w-full mt-1 px-3 py-2 border rounded-md font-mono text-sm"
-                  rows={4}
-                />
+                <div className="flex items-center justify-between mb-1">
+                  <Label htmlFor="http-body">Body (Corpo da Requisição)</Label>
+                  <div className="flex gap-2">
+                    <Button
+                      type="button"
+                      variant={httpBodyMode === 'visual' ? 'default' : 'outline'}
+                      size="sm"
+                      onClick={() => setHttpBodyMode('visual')}
+                      className="text-xs"
+                    >
+                      Visual
+                    </Button>
+                    <Button
+                      type="button"
+                      variant={httpBodyMode === 'json' ? 'default' : 'outline'}
+                      size="sm"
+                      onClick={() => setHttpBodyMode('json')}
+                      className="text-xs"
+                    >
+                      JSON
+                    </Button>
+                  </div>
+                </div>
+                
+                {httpBodyMode === 'visual' ? (
+                  <div className="space-y-2">
+                    <KeyValueEditor
+                      pairs={(() => {
+                        try {
+                          const body = typeof nodeData.body === 'string' 
+                            ? (nodeData.body.trim() ? JSON.parse(nodeData.body) : {})
+                            : (nodeData.body || {});
+                          if (typeof body === 'object' && !Array.isArray(body)) {
+                            const pairs = Object.entries(body).map(([key, value]) => ({
+                              key,
+                              value: String(value),
+                            }));
+                            return pairs.length > 0 ? pairs : [{ key: '', value: '' }];
+                          }
+                        } catch {}
+                        return [{ key: '', value: '' }];
+                      })()}
+                      onChange={(pairs) => {
+                        const body: Record<string, string> = {};
+                        pairs.forEach((pair) => {
+                          if (pair.key.trim()) {
+                            body[pair.key.trim()] = pair.value;
+                          }
+                        });
+                        setNodeData({ ...nodeData, body: JSON.stringify(body, null, 2) });
+                      }}
+                      keyPlaceholder="Ex: name"
+                      valuePlaceholder="Ex: João"
+                      addButtonLabel="+ Adicionar Campo"
+                    />
+                    <p className="text-xs text-muted-foreground">
+                      💡 Adicione campos do JSON que serão enviados na requisição.
+                    </p>
+                  </div>
+                ) : (
+                  <textarea
+                    id="http-body"
+                    placeholder='{"key": "value"}'
+                    value={nodeData.body || ''}
+                    onChange={(e) => setNodeData({ ...nodeData, body: e.target.value })}
+                    className="w-full mt-1 px-3 py-2 border rounded-md font-mono text-sm"
+                    rows={4}
+                  />
+                )}
               </div>
             )}
 
@@ -418,18 +530,29 @@ export function NodeEditorPanel({ selectedNode, onUpdate, onClose, allNodes = []
         return (
           <div className="space-y-4">
             <div>
-              <Label htmlFor="condition-expression">Expressão de Condição</Label>
-              <textarea
-                id="condition-expression"
-                placeholder="true"
+              <div className="flex items-center justify-between mb-1">
+                <Label htmlFor="condition-expression">Condição (Se/Então)</Label>
+                <div className="flex gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      // Switch to JSON mode - for now just show builder
+                    }}
+                    className="text-xs"
+                  >
+                    Modo Avançado
+                  </Button>
+                </div>
+              </div>
+              <ConditionBuilder
                 value={nodeData.condition || ''}
-                onChange={(e) => setNodeData({ ...nodeData, condition: e.target.value })}
-                className="w-full mt-1 px-3 py-2 border rounded-md font-mono"
-                rows={4}
+                onChange={(condition) => setNodeData({ ...nodeData, condition })}
+                allNodes={allNodes}
+                allEdges={allEdges}
+                currentNodeId={selectedNode.id}
               />
-              <p className="text-xs text-muted-foreground mt-1">
-                Expressão JavaScript que retorna true/false
-              </p>
             </div>
           </div>
         );
