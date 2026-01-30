@@ -31,10 +31,22 @@ export default function EditWorkflowPage() {
   }, [workflowId, router]);
 
   const fetchWorkflow = async () => {
+    if (!workflowId || workflowId === 'undefined') {
+      console.error('Invalid workflow ID:', workflowId);
+      setLoading(false);
+      router.push('/workflows');
+      return;
+    }
+
     try {
       setLoading(true);
       const response = await api.get(`/api/workflows/${workflowId}`);
       const wf = response.data.workflow;
+      
+      if (!wf) {
+        throw new Error('Workflow not found');
+      }
+      
       setWorkflow(wf);
       
       // Load graph from JSON
@@ -46,7 +58,8 @@ export default function EditWorkflowPage() {
       }
     } catch (error: any) {
       console.error('Error fetching workflow:', error);
-      alert(`Erro ao carregar workflow: ${error.response?.data?.error || error.message}`);
+      const errorMsg = error.response?.data?.error || error.message || 'Erro desconhecido';
+      alert(`Erro ao carregar workflow: ${errorMsg}`);
       router.push('/workflows');
     } finally {
       setLoading(false);
