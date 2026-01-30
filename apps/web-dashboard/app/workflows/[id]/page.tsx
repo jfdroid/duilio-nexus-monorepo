@@ -210,10 +210,6 @@ export default function EditWorkflowPage() {
     );
   }
 
-  // Calcular altura do header e footer para sidebars
-  const headerHeight = 80; // Aproximadamente altura do header
-  const footerHeight = 40; // Aproximadamente altura do footer
-
   return (
     <div className="h-screen flex flex-col overflow-hidden">
       {/* Header fixo - sempre visível, não scrolla */}
