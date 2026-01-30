@@ -30,7 +30,7 @@ describe('EmailNode', () => {
     const node = new EmailNode();
     const context: NodeContext = {
       node: {
-        id: 'email-1',
+        id: 'email1',
         type: 'email',
         position: { x: 0, y: 0 },
         data: {
@@ -71,7 +71,7 @@ describe('EmailNode', () => {
     const node = new EmailNode();
     const context: NodeContext = {
       node: {
-        id: 'email-1',
+        id: 'email1',
         type: 'email',
         position: { x: 0, y: 0 },
         data: {
@@ -116,7 +116,7 @@ describe('EmailNode', () => {
     const node = new EmailNode();
     const context: NodeContext = {
       node: {
-        id: 'email-1',
+        id: 'email1',
         type: 'email',
         position: { x: 0, y: 0 },
         data: {
@@ -157,7 +157,7 @@ describe('EmailNode', () => {
     const node = new EmailNode();
     const context: NodeContext = {
       node: {
-        id: 'email-1',
+        id: 'email1',
         type: 'email',
         position: { x: 0, y: 0 },
         data: {

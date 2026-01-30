@@ -7,12 +7,12 @@ describe('LoopNode', () => {
     const node = new LoopNode();
     const context: NodeContext = {
       node: {
-        id: 'loop-1',
+        id: 'loop1',
         type: 'loop',
         position: { x: 0, y: 0 },
         data: {
           label: 'Process Items',
-          arraySource: 'database-1.rows',
+          arraySource: 'database1.rows',
           itemVariable: 'item',
           indexVariable: 'index',
         },
@@ -22,7 +22,7 @@ describe('LoopNode', () => {
         nodeResults: {},
       },
       previousResults: {
-        'database-1': {
+        database1: {
           success: true,
           output: {
             rows: [
@@ -47,7 +47,7 @@ describe('LoopNode', () => {
     const node = new LoopNode();
     const context: NodeContext = {
       node: {
-        id: 'loop-1',
+        id: 'loop1',
         type: 'loop',
         position: { x: 0, y: 0 },
         data: {
@@ -78,7 +78,7 @@ describe('LoopNode', () => {
     const node = new LoopNode();
     const context: NodeContext = {
       node: {
-        id: 'loop-1',
+        id: 'loop1',
         type: 'loop',
         position: { x: 0, y: 0 },
         data: {
@@ -107,7 +107,7 @@ describe('LoopNode', () => {
     const node = new LoopNode();
     const context: NodeContext = {
       node: {
-        id: 'loop-1',
+        id: 'loop1',
         type: 'loop',
         position: { x: 0, y: 0 },
         data: {
@@ -133,12 +133,12 @@ describe('LoopNode', () => {
     const node = new LoopNode();
     const context: NodeContext = {
       node: {
-        id: 'loop-1',
+        id: 'loop1',
         type: 'loop',
         position: { x: 0, y: 0 },
         data: {
           label: 'Process Items',
-          arraySource: 'database-1.data',
+          arraySource: 'database1.data',
           itemVariable: 'item',
         },
       },
@@ -147,7 +147,7 @@ describe('LoopNode', () => {
         nodeResults: {},
       },
       previousResults: {
-        'database-1': {
+        database1: {
           success: true,
           output: {
             data: { notAnArray: true },

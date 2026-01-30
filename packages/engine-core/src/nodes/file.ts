@@ -3,7 +3,7 @@
  */
 
 import * as fs from 'fs/promises';
-import * as path from 'path';
+// import * as path from 'path'; // Not used currently
 import { BaseNode } from './base';
 import type { NodeContext, NodeResult } from '../state/types';
 import type { FileNode as FileNodeType } from '@nexus/shared-types';

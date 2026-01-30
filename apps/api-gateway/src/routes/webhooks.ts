@@ -16,7 +16,7 @@ const redisConnection: any = {
 };
 
 if (redisPassword && redisPassword.trim() !== '') {
-  redisConnection.password = redisPassword;
+  redisConnection.password = redisPassword.trim();
 }
 
 const workflowQueue = new Queue('workflow-execution', {

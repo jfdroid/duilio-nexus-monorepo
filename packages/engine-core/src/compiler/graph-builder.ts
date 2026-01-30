@@ -22,6 +22,8 @@ import {
   DatabaseNode,
   FileNode,
   LoopNode,
+  GoogleSheetsNode,
+  EvolutionApiNode,
 } from '../nodes';
 
 export interface CompiledGraph {
@@ -72,7 +74,7 @@ export class GraphBuilder {
     this.nodes.forEach((node) => {
       let instance: StartNode | HttpNode | LLMNode | ApprovalNode | ConditionNode | 
                     TelegramNode | WhatsAppNode | EmailNode | DiscordNode | SlackNode |
-                    DelayNode | SetVariableNode | JsonTransformNode | DatabaseNode | FileNode | LoopNode;
+                    DelayNode | SetVariableNode | JsonTransformNode | DatabaseNode | FileNode | LoopNode | GoogleSheetsNode | EvolutionApiNode;
 
       switch (node.type) {
         case 'start':
@@ -108,23 +110,31 @@ export class GraphBuilder {
         case 'delay':
           instance = new DelayNode();
           break;
-        case 'set-variable':
+        case 'setVariable':
           instance = new SetVariableNode();
           break;
-        case 'json-transform':
+        case 'jsonTransform':
           instance = new JsonTransformNode();
           break;
         case 'database':
           instance = new DatabaseNode();
           break;
-      case 'file':
-        instance = new FileNode();
-        break;
-      case 'loop':
-        instance = new LoopNode();
-        break;
-      default:
-        throw new Error(`Unknown node type: ${node.type}`);
+        case 'file':
+          instance = new FileNode();
+          break;
+        case 'loop':
+          instance = new LoopNode();
+          break;
+        case 'googleSheets':
+          instance = new GoogleSheetsNode();
+          break;
+        case 'evolutionApi':
+          instance = new EvolutionApiNode();
+          break;
+        default: {
+          const unknownType = (node as { type: string }).type;
+          throw new Error(`Unknown node type: ${unknownType}`);
+        }
       }
 
       this.nodeInstances.set(node.id, instance);
@@ -371,10 +381,11 @@ export class GraphBuilder {
           }
           
           // Restore original state (but keep loop results)
+          const loopNodeResult = originalNodeResults[currentNodeId] || {};
           state.nodeResults = {
             ...originalNodeResults,
             [currentNodeId]: {
-              ...result.output,
+              ...(typeof loopNodeResult === 'object' && loopNodeResult !== null ? loopNodeResult : {}),
               loopResults,
               loopErrors: loopErrors.length > 0 ? loopErrors : undefined,
             },
@@ -465,7 +476,8 @@ export class GraphBuilder {
       } else {
         // Multiple edges - handle condition node
         if (node.type === 'condition') {
-          const conditionResult = result.output as { result?: boolean } | undefined;
+          const nodeResult = state.nodeResults[currentNodeId] as { result?: boolean } | undefined;
+          const conditionResult = nodeResult as { result?: boolean } | undefined;
           const selectedPath = conditionResult?.result === true ? nextNodes[0] : nextNodes[1] || nextNodes[0];
           console.log(`         🔀 Condition result: ${conditionResult?.result}, selected path: ${selectedPath}`);
           currentNodeId = selectedPath;

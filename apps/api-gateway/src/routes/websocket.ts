@@ -12,7 +12,7 @@ const redisPassword = process.env.REDIS_PASSWORD || undefined;
 const redis = new Redis({
   host: redisHost,
   port: redisPort,
-  password: redisPassword,
+  password: redisPassword || undefined,
 });
 
 export async function websocketRoutes(fastify: FastifyInstance) {
@@ -36,6 +36,10 @@ export async function websocketRoutes(fastify: FastifyInstance) {
 
     // Subscribe to execution updates for this user
     const subscriber = redis.duplicate();
+    // Ensure subscriber has password if Redis requires it
+    if (redisPassword) {
+      subscriber.options.password = redisPassword;
+    }
     const channel = `execution:updates:${userId}`;
 
     subscriber.subscribe(channel, (err) => {

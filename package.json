@@ -18,7 +18,10 @@
     "test:ollama": "tsx scripts/test-ollama.js",
     "test:ollama:models": "node scripts/test-ollama-models.js",
     "test:backend": "node scripts/test-backend.js",
-    "test:backend:auto": "node scripts/test-with-server.js"
+    "test:backend:auto": "node scripts/test-with-server.js",
+    "test:interactions": "node scripts/test-user-interactions.js",
+    "test:templates": "node scripts/test-templates.js",
+    "test:execution": "node scripts/test-workflow-execution.js"
   },
   "devDependencies": {
     "@types/node": "^20.11.0",

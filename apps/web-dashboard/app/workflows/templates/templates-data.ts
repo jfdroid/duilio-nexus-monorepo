@@ -17,7 +17,7 @@ export interface Template {
 
 export const TEMPLATES: Template[] = [
   {
-    id: 'telegram-notification',
+    id: 'telegramNotification',
     name: 'Notificação Telegram',
     description: 'Envia notificação via Telegram quando um evento ocorre',
     category: 'Mensagens',
@@ -25,13 +25,13 @@ export const TEMPLATES: Template[] = [
     workflow: {
       nodes: [
         {
-          id: 'start-1',
+          id: 'start1',
           type: 'start',
           position: { x: 100, y: 100 },
           data: { label: 'Início' },
         },
         {
-          id: 'http-1',
+          id: 'httpRequest1',
           type: 'http',
           position: { x: 300, y: 100 },
           data: {
@@ -41,26 +41,26 @@ export const TEMPLATES: Template[] = [
           },
         },
         {
-          id: 'telegram-1',
+          id: 'telegram1',
           type: 'telegram',
           position: { x: 500, y: 100 },
           data: {
             label: 'Enviar Telegram',
             botToken: 'SEU_BOT_TOKEN',
             chatId: 'SEU_CHAT_ID',
-            message: 'Novo evento detectado: {{http-1.data.title}}',
+            message: 'Novo evento detectado: {{httpRequest1.data.title}}',
             parseMode: 'HTML',
           },
         },
       ],
       edges: [
-        { id: 'e1', source: 'start-1', target: 'http-1' },
-        { id: 'e2', source: 'http-1', target: 'telegram-1' },
+        { id: 'e1', source: 'start1', target: 'httpRequest1' },
+        { id: 'e2', source: 'httpRequest1', target: 'telegram1' },
       ],
     },
   },
   {
-    id: 'email-report',
+    id: 'emailReport',
     name: 'Relatório por Email',
     description: 'Gera e envia relatório diário por email',
     category: 'Mensagens',
@@ -68,13 +68,13 @@ export const TEMPLATES: Template[] = [
     workflow: {
       nodes: [
         {
-          id: 'start-1',
+          id: 'start1',
           type: 'start',
           position: { x: 100, y: 100 },
           data: { label: 'Início' },
         },
         {
-          id: 'database-1',
+          id: 'database1',
           type: 'database',
           position: { x: 300, y: 100 },
           data: {
@@ -85,13 +85,13 @@ export const TEMPLATES: Template[] = [
           },
         },
         {
-          id: 'json-transform-1',
-          type: 'json-transform',
+          id: 'jsonTransform1',
+          type: 'jsonTransform',
           position: { x: 500, y: 100 },
           data: {
             label: 'Formatar Relatório',
             transformCode: `
-              const data = previousResults['database-1'];
+              const data = previousResults['database1'];
               return {
                 subject: 'Relatório Diário',
                 body: \`Total de registros: \${data.rows.length}\`
@@ -100,7 +100,7 @@ export const TEMPLATES: Template[] = [
           },
         },
         {
-          id: 'email-1',
+          id: 'email1',
           type: 'email',
           position: { x: 700, y: 100 },
           data: {
@@ -111,21 +111,21 @@ export const TEMPLATES: Template[] = [
             smtpPassword: 'sua_senha',
             from: 'seu@email.com',
             to: 'destino@email.com',
-            subject: '{{json-transform-1.subject}}',
-            body: '{{json-transform-1.body}}',
+            subject: '{{jsonTransform1.subject}}',
+            body: '{{jsonTransform1.body}}',
             isHtml: false,
           },
         },
       ],
       edges: [
-        { id: 'e1', source: 'start-1', target: 'database-1' },
-        { id: 'e2', source: 'database-1', target: 'json-transform-1' },
-        { id: 'e3', source: 'json-transform-1', target: 'email-1' },
+        { id: 'e1', source: 'start1', target: 'database1' },
+        { id: 'e2', source: 'database1', target: 'jsonTransform1' },
+        { id: 'e3', source: 'jsonTransform1', target: 'email1' },
       ],
     },
   },
   {
-    id: 'slack-alert',
+    id: 'slackAlert',
     name: 'Alerta Slack',
     description: 'Envia alerta para canal do Slack quando condição é atendida',
     category: 'Mensagens',
@@ -133,13 +133,13 @@ export const TEMPLATES: Template[] = [
     workflow: {
       nodes: [
         {
-          id: 'start-1',
+          id: 'start1',
           type: 'start',
           position: { x: 100, y: 100 },
           data: { label: 'Início' },
         },
         {
-          id: 'http-1',
+          id: 'httpRequest1',
           type: 'http',
           position: { x: 300, y: 100 },
           data: {
@@ -149,16 +149,16 @@ export const TEMPLATES: Template[] = [
           },
         },
         {
-          id: 'condition-1',
+          id: 'condition1',
           type: 'condition',
           position: { x: 500, y: 100 },
           data: {
             label: 'Status Crítico?',
-            condition: "previousResults['http-1'].data.status === 'critical'",
+            condition: "previousResults['httpRequest1'].data.status === 'critical'",
           },
         },
         {
-          id: 'slack-1',
+          id: 'slack1',
           type: 'slack',
           position: { x: 700, y: 50 },
           data: {
@@ -170,14 +170,14 @@ export const TEMPLATES: Template[] = [
         },
       ],
       edges: [
-        { id: 'e1', source: 'start-1', target: 'http-1' },
-        { id: 'e2', source: 'http-1', target: 'condition-1' },
-        { id: 'e3', source: 'condition-1', target: 'slack-1' },
+        { id: 'e1', source: 'start1', target: 'httpRequest1' },
+        { id: 'e2', source: 'httpRequest1', target: 'condition1' },
+        { id: 'e3', source: 'condition1', target: 'slack1' },
       ],
     },
   },
   {
-    id: 'approval-workflow',
+    id: 'approvalWorkflow',
     name: 'Workflow com Aprovação',
     description: 'Solicita aprovação manual antes de executar ação crítica',
     category: 'Aprovações',
@@ -185,13 +185,13 @@ export const TEMPLATES: Template[] = [
     workflow: {
       nodes: [
         {
-          id: 'start-1',
+          id: 'start1',
           type: 'start',
           position: { x: 100, y: 100 },
           data: { label: 'Início' },
         },
         {
-          id: 'http-1',
+          id: 'httpRequest1',
           type: 'http',
           position: { x: 300, y: 100 },
           data: {
@@ -201,7 +201,7 @@ export const TEMPLATES: Template[] = [
           },
         },
         {
-          id: 'approval-1',
+          id: 'approval1',
           type: 'approval',
           position: { x: 500, y: 100 },
           data: {
@@ -210,26 +210,26 @@ export const TEMPLATES: Template[] = [
           },
         },
         {
-          id: 'http-2',
+          id: 'httpRequest2',
           type: 'http',
           position: { x: 700, y: 100 },
           data: {
             label: 'Executar Ação',
             method: 'POST',
             url: 'https://api.example.com/execute',
-            body: '{{http-1.data}}',
+            body: '{{httpRequest1.data}}',
           },
         },
       ],
       edges: [
-        { id: 'e1', source: 'start-1', target: 'http-1' },
-        { id: 'e2', source: 'http-1', target: 'approval-1' },
-        { id: 'e3', source: 'approval-1', target: 'http-2' },
+        { id: 'e1', source: 'start1', target: 'httpRequest1' },
+        { id: 'e2', source: 'httpRequest1', target: 'approval1' },
+        { id: 'e3', source: 'approval1', target: 'httpRequest2' },
       ],
     },
   },
   {
-    id: 'ai-summary',
+    id: 'aiSummary',
     name: 'Resumo com IA',
     description: 'Gera resumo de texto usando IA',
     category: 'IA',
@@ -237,13 +237,13 @@ export const TEMPLATES: Template[] = [
     workflow: {
       nodes: [
         {
-          id: 'start-1',
+          id: 'start1',
           type: 'start',
           position: { x: 100, y: 100 },
           data: { label: 'Início' },
         },
         {
-          id: 'http-1',
+          id: 'httpRequest1',
           type: 'http',
           position: { x: 300, y: 100 },
           data: {
@@ -253,38 +253,38 @@ export const TEMPLATES: Template[] = [
           },
         },
         {
-          id: 'llm-1',
+          id: 'llm1',
           type: 'llm',
           position: { x: 500, y: 100 },
           data: {
             label: 'Gerar Resumo',
             model: 'llama2',
-            prompt: 'Resuma o seguinte artigo de forma concisa em 3-4 frases:\n\nTítulo: {{http-1.data.title}}\n\nConteúdo: {{http-1.data.body}}',
+            prompt: 'Resuma o seguinte artigo de forma concisa em 3-4 frases:\n\nTítulo: {{httpRequest1.data.title}}\n\nConteúdo: {{httpRequest1.data.body}}',
             temperature: 0.7,
             maxTokens: 200,
           },
         },
         {
-          id: 'telegram-1',
+          id: 'telegram1',
           type: 'telegram',
           position: { x: 700, y: 100 },
           data: {
             label: 'Enviar Resumo',
             botToken: '8247210626:AAHtDum5PnRANA5rQXlXhO76hbxE4FFCsEY',
             chatId: '1096616877',
-            message: '📝 Resumo Gerado:\n\n{{llm-1}}',
+            message: '📝 Resumo Gerado:\n\n{{llm1}}',
           },
         },
       ],
       edges: [
-        { id: 'e1', source: 'start-1', target: 'http-1' },
-        { id: 'e2', source: 'http-1', target: 'llm-1' },
-        { id: 'e3', source: 'llm-1', target: 'telegram-1' },
+        { id: 'e1', source: 'start1', target: 'httpRequest1' },
+        { id: 'e2', source: 'httpRequest1', target: 'llm1' },
+        { id: 'e3', source: 'llm1', target: 'telegram1' },
       ],
     },
   },
   {
-    id: 'backup-automatico',
+    id: 'backupAutomatico',
     name: 'Backup Automático',
     description: 'Faz backup de dados e envia por email',
     category: 'Automação',
@@ -292,13 +292,13 @@ export const TEMPLATES: Template[] = [
     workflow: {
       nodes: [
         {
-          id: 'start-1',
+          id: 'start1',
           type: 'start',
           position: { x: 100, y: 100 },
           data: { label: 'Início' },
         },
         {
-          id: 'database-1',
+          id: 'database1',
           type: 'database',
           position: { x: 300, y: 100 },
           data: {
@@ -309,31 +309,31 @@ export const TEMPLATES: Template[] = [
           },
         },
         {
-          id: 'json-transform-1',
-          type: 'json-transform',
+          id: 'jsonTransform1',
+          type: 'jsonTransform',
           position: { x: 500, y: 100 },
           data: {
             label: 'Formatar Backup',
             transformCode: `
-              const data = previousResults['database-1'];
+              const data = previousResults['database1'];
               return JSON.stringify(data.rows, null, 2);
             `,
           },
         },
         {
-          id: 'file-1',
+          id: 'file1',
           type: 'file',
           position: { x: 700, y: 100 },
           data: {
             label: 'Salvar Arquivo',
             operation: 'write',
             filePath: '/backups/backup-{{input.date}}.json',
-            content: '{{json-transform-1}}',
+            content: '{{jsonTransform1}}',
             encoding: 'utf8',
           },
         },
         {
-          id: 'email-1',
+          id: 'email1',
           type: 'email',
           position: { x: 900, y: 100 },
           data: {
@@ -351,15 +351,15 @@ export const TEMPLATES: Template[] = [
         },
       ],
       edges: [
-        { id: 'e1', source: 'start-1', target: 'database-1' },
-        { id: 'e2', source: 'database-1', target: 'json-transform-1' },
-        { id: 'e3', source: 'json-transform-1', target: 'file-1' },
-        { id: 'e4', source: 'file-1', target: 'email-1' },
+        { id: 'e1', source: 'start1', target: 'database1' },
+        { id: 'e2', source: 'database1', target: 'jsonTransform1' },
+        { id: 'e3', source: 'jsonTransform1', target: 'file1' },
+        { id: 'e4', source: 'file1', target: 'email1' },
       ],
     },
   },
   {
-    id: 'monitor-api',
+    id: 'monitorApi',
     name: 'Monitoramento de API',
     description: 'Monitora status de API e envia alertas',
     category: 'Monitoramento',
@@ -367,13 +367,13 @@ export const TEMPLATES: Template[] = [
     workflow: {
       nodes: [
         {
-          id: 'start-1',
+          id: 'start1',
           type: 'start',
           position: { x: 100, y: 100 },
           data: { label: 'Início' },
         },
         {
-          id: 'http-1',
+          id: 'httpRequest1',
           type: 'http',
           position: { x: 300, y: 100 },
           data: {
@@ -384,16 +384,16 @@ export const TEMPLATES: Template[] = [
           },
         },
         {
-          id: 'condition-1',
+          id: 'condition1',
           type: 'condition',
           position: { x: 500, y: 100 },
           data: {
             label: 'API Online?',
-            condition: "previousResults['http-1'].status === 200",
+            condition: "previousResults['httpRequest1'].status === 200",
           },
         },
         {
-          id: 'delay-1',
+          id: 'delay1',
           type: 'delay',
           position: { x: 700, y: 50 },
           data: {
@@ -403,27 +403,27 @@ export const TEMPLATES: Template[] = [
           },
         },
         {
-          id: 'discord-1',
+          id: 'discord1',
           type: 'discord',
           position: { x: 700, y: 150 },
           data: {
             label: 'Alerta de Falha',
             webhookUrl: 'https://discord.com/api/webhooks/...',
-            content: '⚠️ API está offline! Status: {{http-1.status}}',
+            content: '⚠️ API está offline! Status: {{httpRequest1.status}}',
           },
         },
       ],
       edges: [
-        { id: 'e1', source: 'start-1', target: 'http-1' },
-        { id: 'e2', source: 'http-1', target: 'condition-1' },
-        { id: 'e3', source: 'condition-1', target: 'delay-1' },
-        { id: 'e4', source: 'condition-1', target: 'discord-1' },
+        { id: 'e1', source: 'start1', target: 'httpRequest1' },
+        { id: 'e2', source: 'httpRequest1', target: 'condition1' },
+        { id: 'e3', source: 'condition1', target: 'delay1' },
+        { id: 'e4', source: 'condition1', target: 'discord1' },
       ],
     },
   },
   // ========== VENDAS ==========
   {
-    id: 'follow-up-leads',
+    id: 'followUpLeads',
     name: 'Follow-up de Leads',
     description: 'Envia follow-up automático para novos leads via email',
     category: 'Vendas',
@@ -431,13 +431,13 @@ export const TEMPLATES: Template[] = [
     workflow: {
       nodes: [
         {
-          id: 'start-1',
+          id: 'start1',
           type: 'start',
           position: { x: 100, y: 100 },
           data: { label: 'Início' },
         },
         {
-          id: 'database-1',
+          id: 'database1',
           type: 'database',
           position: { x: 300, y: 100 },
           data: {
@@ -448,13 +448,13 @@ export const TEMPLATES: Template[] = [
           },
         },
         {
-          id: 'json-transform-1',
-          type: 'json-transform',
+          id: 'jsonTransform1',
+          type: 'jsonTransform',
           position: { x: 500, y: 100 },
           data: {
             label: 'Formatar Email',
             transformCode: `
-              const leads = previousResults['database-1'].rows;
+              const leads = previousResults['database1'].rows;
               return leads.map(lead => ({
                 to: lead.email,
                 subject: \`Olá \${lead.name}, obrigado pelo interesse!\`,
@@ -464,7 +464,7 @@ export const TEMPLATES: Template[] = [
           },
         },
         {
-          id: 'email-1',
+          id: 'email1',
           type: 'email',
           position: { x: 700, y: 100 },
           data: {
@@ -474,22 +474,22 @@ export const TEMPLATES: Template[] = [
             smtpUser: 'vendas@empresa.com',
             smtpPassword: 'sua_senha',
             from: 'vendas@empresa.com',
-            to: '{{json-transform-1.to}}',
-            subject: '{{json-transform-1.subject}}',
-            body: '{{json-transform-1.body}}',
+            to: '{{jsonTransform1.to}}',
+            subject: '{{jsonTransform1.subject}}',
+            body: '{{jsonTransform1.body}}',
             isHtml: false,
           },
         },
       ],
       edges: [
-        { id: 'e1', source: 'start-1', target: 'database-1' },
-        { id: 'e2', source: 'database-1', target: 'json-transform-1' },
-        { id: 'e3', source: 'json-transform-1', target: 'email-1' },
+        { id: 'e1', source: 'start1', target: 'database1' },
+        { id: 'e2', source: 'database1', target: 'jsonTransform1' },
+        { id: 'e3', source: 'jsonTransform1', target: 'email1' },
       ],
     },
   },
   {
-    id: 'qualificar-lead',
+    id: 'qualificarLead',
     name: 'Qualificação de Lead',
     description: 'Qualifica leads usando IA e atualiza CRM',
     category: 'Vendas',
@@ -497,13 +497,13 @@ export const TEMPLATES: Template[] = [
     workflow: {
       nodes: [
         {
-          id: 'start-1',
+          id: 'start1',
           type: 'start',
           position: { x: 100, y: 100 },
           data: { label: 'Início' },
         },
         {
-          id: 'http-1',
+          id: 'httpRequest1',
           type: 'http',
           position: { x: 300, y: 100 },
           data: {
@@ -514,7 +514,7 @@ export const TEMPLATES: Template[] = [
           },
         },
         {
-          id: 'llm-1',
+          id: 'llm1',
           type: 'llm',
           position: { x: 500, y: 100 },
           data: {
@@ -526,18 +526,18 @@ export const TEMPLATES: Template[] = [
 3. Próximos passos recomendados
 
 Dados do lead:
-{{http-1.data}}`,
+{{httpRequest1.data}}`,
             temperature: 0.3,
           },
         },
         {
-          id: 'json-transform-1',
-          type: 'json-transform',
+          id: 'jsonTransform1',
+          type: 'jsonTransform',
           position: { x: 700, y: 100 },
           data: {
             label: 'Extrair Score',
             transformCode: `
-              const llmResult = previousResults['llm-1'];
+              const llmResult = previousResults['llm1'];
               const scoreMatch = llmResult.match(/Score[\\s:]+(\\d+)/i);
               const score = scoreMatch ? parseInt(scoreMatch[1]) : 50;
               return { score, qualification: llmResult };
@@ -545,7 +545,7 @@ Dados do lead:
           },
         },
         {
-          id: 'http-2',
+          id: 'httpRequest2',
           type: 'http',
           position: { x: 900, y: 100 },
           data: {
@@ -553,20 +553,20 @@ Dados do lead:
             method: 'PATCH',
             url: 'https://api.crm.com/leads/{{input.leadId}}',
             headers: '{"Authorization": "Bearer {{input.token}}", "Content-Type": "application/json"}',
-            body: '{"score": {{json-transform-1.score}}, "qualification": "{{json-transform-1.qualification}}"}',
+            body: '{"score": {{jsonTransform1.score}}, "qualification": "{{jsonTransform1.qualification}}"}',
           },
         },
       ],
       edges: [
-        { id: 'e1', source: 'start-1', target: 'http-1' },
-        { id: 'e2', source: 'http-1', target: 'llm-1' },
-        { id: 'e3', source: 'llm-1', target: 'json-transform-1' },
-        { id: 'e4', source: 'json-transform-1', target: 'http-2' },
+        { id: 'e1', source: 'start1', target: 'httpRequest1' },
+        { id: 'e2', source: 'httpRequest1', target: 'llm1' },
+        { id: 'e3', source: 'llm1', target: 'jsonTransform1' },
+        { id: 'e4', source: 'jsonTransform1', target: 'httpRequest2' },
       ],
     },
   },
   {
-    id: 'relatorio-vendas',
+    id: 'relatorioVendas',
     name: 'Relatório de Vendas Diário',
     description: 'Gera e envia relatório diário de vendas por email',
     category: 'Vendas',
@@ -574,13 +574,13 @@ Dados do lead:
     workflow: {
       nodes: [
         {
-          id: 'start-1',
+          id: 'start1',
           type: 'start',
           position: { x: 100, y: 100 },
           data: { label: 'Início' },
         },
         {
-          id: 'database-1',
+          id: 'database1',
           type: 'database',
           position: { x: 300, y: 100 },
           data: {
@@ -591,13 +591,13 @@ Dados do lead:
           },
         },
         {
-          id: 'json-transform-1',
-          type: 'json-transform',
+          id: 'jsonTransform1',
+          type: 'jsonTransform',
           position: { x: 500, y: 100 },
           data: {
             label: 'Formatar Relatório',
             transformCode: `
-              const data = previousResults['database-1'].rows[0];
+              const data = previousResults['database1'].rows[0];
               return {
                 subject: \`Relatório de Vendas - \${new Date().toLocaleDateString('pt-BR')}\`,
                 body: \`
@@ -613,7 +613,7 @@ Dados do lead:
           },
         },
         {
-          id: 'email-1',
+          id: 'email1',
           type: 'email',
           position: { x: 700, y: 100 },
           data: {
@@ -624,22 +624,22 @@ Dados do lead:
             smtpPassword: 'sua_senha',
             from: 'vendas@empresa.com',
             to: 'gerencia@empresa.com',
-            subject: '{{json-transform-1.subject}}',
-            body: '{{json-transform-1.body}}',
+            subject: '{{jsonTransform1.subject}}',
+            body: '{{jsonTransform1.body}}',
             isHtml: false,
           },
         },
       ],
       edges: [
-        { id: 'e1', source: 'start-1', target: 'database-1' },
-        { id: 'e2', source: 'database-1', target: 'json-transform-1' },
-        { id: 'e3', source: 'json-transform-1', target: 'email-1' },
+        { id: 'e1', source: 'start1', target: 'database1' },
+        { id: 'e2', source: 'database1', target: 'jsonTransform1' },
+        { id: 'e3', source: 'jsonTransform1', target: 'email1' },
       ],
     },
   },
   // ========== MARKETING ==========
   {
-    id: 'campanha-email',
+    id: 'campanhaEmail',
     name: 'Campanha de Email Marketing',
     description: 'Envia campanha de email para lista de contatos',
     category: 'Marketing',
@@ -647,13 +647,13 @@ Dados do lead:
     workflow: {
       nodes: [
         {
-          id: 'start-1',
+          id: 'start1',
           type: 'start',
           position: { x: 100, y: 100 },
           data: { label: 'Início' },
         },
         {
-          id: 'database-1',
+          id: 'database1',
           type: 'database',
           position: { x: 300, y: 100 },
           data: {
@@ -664,13 +664,13 @@ Dados do lead:
           },
         },
         {
-          id: 'json-transform-1',
-          type: 'json-transform',
+          id: 'jsonTransform1',
+          type: 'jsonTransform',
           position: { x: 500, y: 100 },
           data: {
             label: 'Personalizar Emails',
             transformCode: `
-              const contacts = previousResults['database-1'].rows;
+              const contacts = previousResults['database1'].rows;
               return contacts.map(contact => ({
                 to: contact.email,
                 subject: \`Olá \${contact.name}, temos novidades para você!\`,
@@ -680,7 +680,7 @@ Dados do lead:
           },
         },
         {
-          id: 'delay-1',
+          id: 'delay1',
           type: 'delay',
           position: { x: 700, y: 100 },
           data: {
@@ -690,7 +690,7 @@ Dados do lead:
           },
         },
         {
-          id: 'email-1',
+          id: 'email1',
           type: 'email',
           position: { x: 900, y: 100 },
           data: {
@@ -700,23 +700,23 @@ Dados do lead:
             smtpUser: 'marketing@empresa.com',
             smtpPassword: 'sua_senha',
             from: 'marketing@empresa.com',
-            to: '{{json-transform-1.to}}',
-            subject: '{{json-transform-1.subject}}',
-            body: '{{json-transform-1.body}}',
+            to: '{{jsonTransform1.to}}',
+            subject: '{{jsonTransform1.subject}}',
+            body: '{{jsonTransform1.body}}',
             isHtml: true,
           },
         },
       ],
       edges: [
-        { id: 'e1', source: 'start-1', target: 'database-1' },
-        { id: 'e2', source: 'database-1', target: 'json-transform-1' },
-        { id: 'e3', source: 'json-transform-1', target: 'delay-1' },
-        { id: 'e4', source: 'delay-1', target: 'email-1' },
+        { id: 'e1', source: 'start1', target: 'database1' },
+        { id: 'e2', source: 'database1', target: 'jsonTransform1' },
+        { id: 'e3', source: 'jsonTransform1', target: 'delay1' },
+        { id: 'e4', source: 'delay1', target: 'email1' },
       ],
     },
   },
   {
-    id: 'analytics-social',
+    id: 'analyticsSocial',
     name: 'Analytics de Redes Sociais',
     description: 'Coleta métricas de redes sociais e envia relatório',
     category: 'Marketing',
@@ -724,13 +724,13 @@ Dados do lead:
     workflow: {
       nodes: [
         {
-          id: 'start-1',
+          id: 'start1',
           type: 'start',
           position: { x: 100, y: 100 },
           data: { label: 'Início' },
         },
         {
-          id: 'http-1',
+          id: 'httpRequest1',
           type: 'http',
           position: { x: 300, y: 100 },
           data: {
@@ -740,7 +740,7 @@ Dados do lead:
           },
         },
         {
-          id: 'http-2',
+          id: 'httpRequest2',
           type: 'http',
           position: { x: 500, y: 100 },
           data: {
@@ -750,14 +750,14 @@ Dados do lead:
           },
         },
         {
-          id: 'json-transform-1',
-          type: 'json-transform',
+          id: 'jsonTransform1',
+          type: 'jsonTransform',
           position: { x: 700, y: 100 },
           data: {
             label: 'Consolidar Métricas',
             transformCode: `
-              const instagram = previousResults['http-1'].data;
-              const facebook = previousResults['http-2'].data;
+              const instagram = previousResults['httpRequest1'].data;
+              const facebook = previousResults['httpRequest2'].data;
               return {
                 subject: 'Relatório de Analytics - Redes Sociais',
                 body: \`
@@ -777,7 +777,7 @@ Dados do lead:
           },
         },
         {
-          id: 'email-1',
+          id: 'email1',
           type: 'email',
           position: { x: 900, y: 100 },
           data: {
@@ -788,23 +788,23 @@ Dados do lead:
             smtpPassword: 'sua_senha',
             from: 'marketing@empresa.com',
             to: 'marketing@empresa.com',
-            subject: '{{json-transform-1.subject}}',
-            body: '{{json-transform-1.body}}',
+            subject: '{{jsonTransform1.subject}}',
+            body: '{{jsonTransform1.body}}',
             isHtml: false,
           },
         },
       ],
       edges: [
-        { id: 'e1', source: 'start-1', target: 'http-1' },
-        { id: 'e2', source: 'start-1', target: 'http-2' },
-        { id: 'e3', source: 'http-1', target: 'json-transform-1' },
-        { id: 'e4', source: 'http-2', target: 'json-transform-1' },
-        { id: 'e5', source: 'json-transform-1', target: 'email-1' },
+        { id: 'e1', source: 'start1', target: 'httpRequest1' },
+        { id: 'e2', source: 'start1', target: 'httpRequest2' },
+        { id: 'e3', source: 'httpRequest1', target: 'jsonTransform1' },
+        { id: 'e4', source: 'httpRequest2', target: 'jsonTransform1' },
+        { id: 'e5', source: 'jsonTransform1', target: 'email1' },
       ],
     },
   },
   {
-    id: 'post-automatico',
+    id: 'postAutomatico',
     name: 'Post Automático em Redes Sociais',
     description: 'Publica conteúdo automaticamente em múltiplas redes sociais',
     category: 'Marketing',
@@ -812,13 +812,13 @@ Dados do lead:
     workflow: {
       nodes: [
         {
-          id: 'start-1',
+          id: 'start1',
           type: 'start',
           position: { x: 100, y: 100 },
           data: { label: 'Início' },
         },
         {
-          id: 'llm-1',
+          id: 'llm1',
           type: 'llm',
           position: { x: 300, y: 100 },
           data: {
@@ -835,7 +835,7 @@ Requisitos:
           },
         },
         {
-          id: 'http-1',
+          id: 'httpRequest1',
           type: 'http',
           position: { x: 500, y: 50 },
           data: {
@@ -843,11 +843,11 @@ Requisitos:
             method: 'POST',
             url: 'https://api.twitter.com/2/tweets',
             headers: '{"Authorization": "Bearer {{input.twitterToken}}", "Content-Type": "application/json"}',
-            body: '{"text": "{{llm-1}}"}',
+            body: '{"text": "{{llm1}}"}',
           },
         },
         {
-          id: 'http-2',
+          id: 'httpRequest2',
           type: 'http',
           position: { x: 500, y: 150 },
           data: {
@@ -855,33 +855,33 @@ Requisitos:
             method: 'POST',
             url: 'https://api.linkedin.com/v2/ugcPosts',
             headers: '{"Authorization": "Bearer {{input.linkedinToken}}", "Content-Type": "application/json"}',
-            body: '{"text": {"text": "{{llm-1}}"}}',
+            body: '{"text": {"text": "{{llm1}}"}}',
           },
         },
         {
-          id: 'slack-1',
+          id: 'slack1',
           type: 'slack',
           position: { x: 700, y: 100 },
           data: {
             label: 'Notificar no Slack',
             webhookUrl: 'https://hooks.slack.com/services/...',
-            text: '✅ Post publicado automaticamente:\n{{llm-1}}',
+            text: '✅ Post publicado automaticamente:\n{{llm1}}',
             channel: '#marketing',
           },
         },
       ],
       edges: [
-        { id: 'e1', source: 'start-1', target: 'llm-1' },
-        { id: 'e2', source: 'llm-1', target: 'http-1' },
-        { id: 'e3', source: 'llm-1', target: 'http-2' },
-        { id: 'e4', source: 'http-1', target: 'slack-1' },
-        { id: 'e5', source: 'http-2', target: 'slack-1' },
+        { id: 'e1', source: 'start1', target: 'llm1' },
+        { id: 'e2', source: 'llm1', target: 'httpRequest1' },
+        { id: 'e3', source: 'llm1', target: 'httpRequest2' },
+        { id: 'e4', source: 'httpRequest1', target: 'slack1' },
+        { id: 'e5', source: 'httpRequest2', target: 'slack1' },
       ],
     },
   },
   // ========== CRIAÇÃO DE CONTEÚDO ==========
   {
-    id: 'gerar-artigo-ia',
+    id: 'gerarArtigoIa',
     name: 'Gerar Artigo com IA',
     description: 'Gera artigo completo usando IA e salva em arquivo',
     category: 'Criação de Conteúdo',
@@ -889,13 +889,13 @@ Requisitos:
     workflow: {
       nodes: [
         {
-          id: 'start-1',
+          id: 'start1',
           type: 'start',
           position: { x: 100, y: 100 },
           data: { label: 'Início' },
         },
         {
-          id: 'llm-1',
+          id: 'llm1',
           type: 'llm',
           position: { x: 300, y: 100 },
           data: {
@@ -915,7 +915,7 @@ Tom: profissional e informativo`,
           },
         },
         {
-          id: 'llm-2',
+          id: 'llm2',
           type: 'llm',
           position: { x: 500, y: 100 },
           data: {
@@ -923,7 +923,7 @@ Tom: profissional e informativo`,
             model: 'llama2',
             prompt: `Crie um título atraente e SEO-friendly para o seguinte artigo:
 
-{{llm-1}}
+{{llm1}}
 
 Requisitos:
 - Máximo 60 caracteres
@@ -934,42 +934,42 @@ Requisitos:
           },
         },
         {
-          id: 'json-transform-1',
-          type: 'json-transform',
+          id: 'jsonTransform1',
+          type: 'jsonTransform',
           position: { x: 700, y: 100 },
           data: {
             label: 'Formatar Markdown',
             transformCode: `
-              const title = previousResults['llm-2'];
-              const content = previousResults['llm-1'];
+              const title = previousResults['llm2'];
+              const content = previousResults['llm1'];
               return \`# \${title}\\n\\n\${content}\\n\\n---\\n\\n*Gerado automaticamente em \${new Date().toLocaleString('pt-BR')}*\`;
             `,
           },
         },
         {
-          id: 'file-1',
+          id: 'file1',
           type: 'file',
           position: { x: 900, y: 100 },
           data: {
             label: 'Salvar Artigo',
             operation: 'write',
             filePath: '/content/articles/{{input.topic}}-{{input.date}}.md',
-            content: '{{json-transform-1}}',
+            content: '{{jsonTransform1}}',
             encoding: 'utf8',
           },
         },
       ],
       edges: [
-        { id: 'e1', source: 'start-1', target: 'llm-1' },
-        { id: 'e2', source: 'llm-1', target: 'llm-2' },
-        { id: 'e3', source: 'llm-1', target: 'json-transform-1' },
-        { id: 'e4', source: 'llm-2', target: 'json-transform-1' },
-        { id: 'e5', source: 'json-transform-1', target: 'file-1' },
+        { id: 'e1', source: 'start1', target: 'llm1' },
+        { id: 'e2', source: 'llm1', target: 'llm2' },
+        { id: 'e3', source: 'llm1', target: 'jsonTransform1' },
+        { id: 'e4', source: 'llm2', target: 'jsonTransform1' },
+        { id: 'e5', source: 'jsonTransform1', target: 'file1' },
       ],
     },
   },
   {
-    id: 'resumir-conteudo',
+    id: 'resumirConteudo',
     name: 'Resumir Conteúdo com IA',
     description: 'Lê conteúdo de URL e gera resumo usando IA',
     category: 'Criação de Conteúdo',
@@ -977,13 +977,13 @@ Requisitos:
     workflow: {
       nodes: [
         {
-          id: 'start-1',
+          id: 'start1',
           type: 'start',
           position: { x: 100, y: 100 },
           data: { label: 'Início' },
         },
         {
-          id: 'http-1',
+          id: 'httpRequest1',
           type: 'http',
           position: { x: 300, y: 100 },
           data: {
@@ -993,13 +993,13 @@ Requisitos:
           },
         },
         {
-          id: 'json-transform-1',
-          type: 'json-transform',
+          id: 'jsonTransform1',
+          type: 'jsonTransform',
           position: { x: 500, y: 100 },
           data: {
             label: 'Extrair Texto',
             transformCode: `
-              const response = previousResults['http-1'];
+              const response = previousResults['httpRequest1'];
               // Extrair texto do HTML (simplificado)
               const text = response.data?.text || response.data?.content || JSON.stringify(response.data);
               return { text: text.substring(0, 5000) }; // Limitar tamanho
@@ -1007,7 +1007,7 @@ Requisitos:
           },
         },
         {
-          id: 'llm-1',
+          id: 'llm1',
           type: 'llm',
           position: { x: 700, y: 100 },
           data: {
@@ -1015,7 +1015,7 @@ Requisitos:
             model: 'llama2',
             prompt: `Resuma o seguinte conteúdo de forma concisa e objetiva:
 
-{{json-transform-1.text}}
+{{jsonTransform1.text}}
 
 Requisitos:
 - Máximo 200 palavras
@@ -1026,7 +1026,7 @@ Requisitos:
           },
         },
         {
-          id: 'email-1',
+          id: 'email1',
           type: 'email',
           position: { x: 900, y: 100 },
           data: {
@@ -1038,21 +1038,21 @@ Requisitos:
             from: 'conteudo@empresa.com',
             to: '{{input.email}}',
             subject: 'Resumo: {{input.url}}',
-            body: '{{llm-1}}',
+            body: '{{llm1}}',
             isHtml: false,
           },
         },
       ],
       edges: [
-        { id: 'e1', source: 'start-1', target: 'http-1' },
-        { id: 'e2', source: 'http-1', target: 'json-transform-1' },
-        { id: 'e3', source: 'json-transform-1', target: 'llm-1' },
-        { id: 'e4', source: 'llm-1', target: 'email-1' },
+        { id: 'e1', source: 'start1', target: 'httpRequest1' },
+        { id: 'e2', source: 'httpRequest1', target: 'jsonTransform1' },
+        { id: 'e3', source: 'jsonTransform1', target: 'llm1' },
+        { id: 'e4', source: 'llm1', target: 'email1' },
       ],
     },
   },
   {
-    id: 'gerar-posts-redes',
+    id: 'gerarPostsRedes',
     name: 'Gerar Posts para Redes Sociais',
     description: 'Gera múltiplos posts para diferentes redes sociais usando IA',
     category: 'Criação de Conteúdo',
@@ -1060,13 +1060,13 @@ Requisitos:
     workflow: {
       nodes: [
         {
-          id: 'start-1',
+          id: 'start1',
           type: 'start',
           position: { x: 100, y: 100 },
           data: { label: 'Início' },
         },
         {
-          id: 'llm-1',
+          id: 'llm1',
           type: 'llm',
           position: { x: 300, y: 50 },
           data: {
@@ -1082,7 +1082,7 @@ Requisitos:
           },
         },
         {
-          id: 'llm-2',
+          id: 'llm2',
           type: 'llm',
           position: { x: 300, y: 150 },
           data: {
@@ -1098,7 +1098,7 @@ Requisitos:
           },
         },
         {
-          id: 'llm-3',
+          id: 'llm3',
           type: 'llm',
           position: { x: 300, y: 250 },
           data: {
@@ -1115,15 +1115,15 @@ Requisitos:
           },
         },
         {
-          id: 'json-transform-1',
-          type: 'json-transform',
+          id: 'jsonTransform1',
+          type: 'jsonTransform',
           position: { x: 500, y: 150 },
           data: {
             label: 'Consolidar Posts',
             transformCode: `
-              const twitter = previousResults['llm-1'];
-              const linkedin = previousResults['llm-2'];
-              const instagram = previousResults['llm-3'];
+              const twitter = previousResults['llm1'];
+              const linkedin = previousResults['llm2'];
+              const instagram = previousResults['llm3'];
               return {
                 twitter,
                 linkedin,
@@ -1134,32 +1134,32 @@ Requisitos:
           },
         },
         {
-          id: 'file-1',
+          id: 'file1',
           type: 'file',
           position: { x: 700, y: 150 },
           data: {
             label: 'Salvar Posts',
             operation: 'write',
             filePath: '/content/posts/{{input.topic}}-{{input.date}}.json',
-            content: '{{json-transform-1}}',
+            content: '{{jsonTransform1}}',
             encoding: 'utf8',
           },
         },
       ],
       edges: [
-        { id: 'e1', source: 'start-1', target: 'llm-1' },
-        { id: 'e2', source: 'start-1', target: 'llm-2' },
-        { id: 'e3', source: 'start-1', target: 'llm-3' },
-        { id: 'e4', source: 'llm-1', target: 'json-transform-1' },
-        { id: 'e5', source: 'llm-2', target: 'json-transform-1' },
-        { id: 'e6', source: 'llm-3', target: 'json-transform-1' },
-        { id: 'e7', source: 'json-transform-1', target: 'file-1' },
+        { id: 'e1', source: 'start1', target: 'llm1' },
+        { id: 'e2', source: 'start1', target: 'llm2' },
+        { id: 'e3', source: 'start1', target: 'llm3' },
+        { id: 'e4', source: 'llm1', target: 'jsonTransform1' },
+        { id: 'e5', source: 'llm2', target: 'jsonTransform1' },
+        { id: 'e6', source: 'llm3', target: 'jsonTransform1' },
+        { id: 'e7', source: 'jsonTransform1', target: 'file1' },
       ],
     },
   },
   // ========== TEMPLATES COM LOOP ==========
   {
-    id: 'email-em-lote',
+    id: 'emailEmLote',
     name: 'Enviar Emails em Lote',
     description: 'Envia emails personalizados para uma lista de contatos usando loop',
     category: 'Marketing',
@@ -1167,13 +1167,13 @@ Requisitos:
     workflow: {
       nodes: [
         {
-          id: 'start-1',
+          id: 'start1',
           type: 'start',
           position: { x: 100, y: 100 },
           data: { label: 'Início' },
         },
         {
-          id: 'database-1',
+          id: 'database1',
           type: 'database',
           position: { x: 300, y: 100 },
           data: {
@@ -1184,18 +1184,18 @@ Requisitos:
           },
         },
         {
-          id: 'loop-1',
+          id: 'loop1',
           type: 'loop',
           position: { x: 500, y: 100 },
           data: {
             label: 'Iterar Contatos',
-            arraySource: 'database-1.rows',
+            arraySource: 'database1.rows',
             itemVariable: 'contact',
             indexVariable: 'index',
           },
         },
         {
-          id: 'email-1',
+          id: 'email1',
           type: 'email',
           position: { x: 700, y: 100 },
           data: {
@@ -1212,7 +1212,7 @@ Requisitos:
           },
         },
         {
-          id: 'delay-1',
+          id: 'delay1',
           type: 'delay',
           position: { x: 900, y: 100 },
           data: {
@@ -1223,15 +1223,15 @@ Requisitos:
         },
       ],
       edges: [
-        { id: 'e1', source: 'start-1', target: 'database-1' },
-        { id: 'e2', source: 'database-1', target: 'loop-1' },
-        { id: 'e3', source: 'loop-1', target: 'email-1' },
-        { id: 'e4', source: 'email-1', target: 'delay-1' },
+        { id: 'e1', source: 'start1', target: 'database1' },
+        { id: 'e2', source: 'database1', target: 'loop1' },
+        { id: 'e3', source: 'loop1', target: 'email1' },
+        { id: 'e4', source: 'email1', target: 'delay1' },
       ],
     },
   },
   {
-    id: 'processar-leads',
+    id: 'processarLeads',
     name: 'Processar Múltiplos Leads',
     description: 'Qualifica múltiplos leads usando IA em loop',
     category: 'Vendas',
@@ -1239,13 +1239,13 @@ Requisitos:
     workflow: {
       nodes: [
         {
-          id: 'start-1',
+          id: 'start1',
           type: 'start',
           position: { x: 100, y: 100 },
           data: { label: 'Início' },
         },
         {
-          id: 'database-1',
+          id: 'database1',
           type: 'database',
           position: { x: 300, y: 100 },
           data: {
@@ -1256,17 +1256,17 @@ Requisitos:
           },
         },
         {
-          id: 'loop-1',
+          id: 'loop1',
           type: 'loop',
           position: { x: 500, y: 100 },
           data: {
             label: 'Iterar Leads',
-            arraySource: 'database-1.rows',
+            arraySource: 'database1.rows',
             itemVariable: 'lead',
           },
         },
         {
-          id: 'llm-1',
+          id: 'llm1',
           type: 'llm',
           position: { x: 700, y: 100 },
           data: {
@@ -1284,27 +1284,27 @@ Retorne apenas o número do score.`,
           },
         },
         {
-          id: 'database-2',
+          id: 'database2',
           type: 'database',
           position: { x: 900, y: 100 },
           data: {
             label: 'Atualizar Score',
             connectionString: 'postgresql://user:pass@host:5432/crm',
-            query: "UPDATE leads SET score = {{llm-1}}, qualified_at = NOW() WHERE id = '{{lead.id}}';",
+            query: "UPDATE leads SET score = {{llm1}}, qualified_at = NOW() WHERE id = '{{lead.id}}';",
             operation: 'update',
           },
         },
       ],
       edges: [
-        { id: 'e1', source: 'start-1', target: 'database-1' },
-        { id: 'e2', source: 'database-1', target: 'loop-1' },
-        { id: 'e3', source: 'loop-1', target: 'llm-1' },
-        { id: 'e4', source: 'llm-1', target: 'database-2' },
+        { id: 'e1', source: 'start1', target: 'database1' },
+        { id: 'e2', source: 'database1', target: 'loop1' },
+        { id: 'e3', source: 'loop1', target: 'llm1' },
+        { id: 'e4', source: 'llm1', target: 'database2' },
       ],
     },
   },
   {
-    id: 'multi-model-pipeline',
+    id: 'multiModelPipeline',
     name: 'Pipeline com Múltiplos Modelos',
     description: 'Demonstra como usar diferentes modelos de IA de forma complementar no mesmo workflow',
     category: 'IA & Automação',
@@ -1312,13 +1312,13 @@ Retorne apenas o número do score.`,
     workflow: {
       nodes: [
         {
-          id: 'start-1',
+          id: 'start1',
           type: 'start',
           position: { x: 100, y: 200 },
           data: { label: 'Início' },
         },
         {
-          id: 'http-1',
+          id: 'httpRequest1',
           type: 'http',
           position: { x: 300, y: 200 },
           data: {
@@ -1329,7 +1329,7 @@ Retorne apenas o número do score.`,
           },
         },
         {
-          id: 'llm-1',
+          id: 'llm1',
           type: 'llm',
           position: { x: 500, y: 100 },
           data: {
@@ -1338,7 +1338,7 @@ Retorne apenas o número do score.`,
             prompt: `Analise o sentimento das seguintes avaliações e classifique cada uma como: POSITIVO, NEGATIVO ou NEUTRO.
 
 Avaliações:
-{{http-1.response}}
+{{httpRequest1.response}}
 
 Retorne um JSON com a análise:
 {
@@ -1352,7 +1352,7 @@ Retorne um JSON com a análise:
           },
         },
         {
-          id: 'llm-2',
+          id: 'llm2',
           type: 'llm',
           position: { x: 700, y: 200 },
           data: {
@@ -1361,7 +1361,7 @@ Retorne um JSON com a análise:
             prompt: `Com base na análise de sentimento abaixo, gere um relatório estruturado em Markdown:
 
 Análise:
-{{llm-1.response}}
+{{llm1.response}}
 
 O relatório deve incluir:
 1. Título
@@ -1372,7 +1372,7 @@ O relatório deve incluir:
           },
         },
         {
-          id: 'llm-3',
+          id: 'llm3',
           type: 'llm',
           position: { x: 900, y: 100 },
           data: {
@@ -1381,14 +1381,14 @@ O relatório deve incluir:
             prompt: `Revise e melhore a qualidade do seguinte relatório. Mantenha o formato Markdown e melhore a clareza e profissionalismo:
 
 Relatório:
-{{llm-2.response}}
+{{llm2.response}}
 
 Retorne o relatório revisado e melhorado.`,
             temperature: 0.4,
           },
         },
         {
-          id: 'email-1',
+          id: 'email1',
           type: 'email',
           position: { x: 1100, y: 200 },
           data: {
@@ -1399,7 +1399,7 @@ Retorne o relatório revisado e melhorado.`,
 
 Segue o relatório de análise de sentimento:
 
-{{llm-3.response}}
+{{llm3.response}}
 
 Atenciosamente,
 Sistema de Automação`,
@@ -1407,11 +1407,127 @@ Sistema de Automação`,
         },
       ],
       edges: [
-        { id: 'e1', source: 'start-1', target: 'http-1' },
-        { id: 'e2', source: 'http-1', target: 'llm-1' },
-        { id: 'e3', source: 'llm-1', target: 'llm-2' },
-        { id: 'e4', source: 'llm-2', target: 'llm-3' },
-        { id: 'e5', source: 'llm-3', target: 'email-1' },
+        { id: 'e1', source: 'start1', target: 'httpRequest1' },
+        { id: 'e2', source: 'httpRequest1', target: 'llm1' },
+        { id: 'e3', source: 'llm1', target: 'llm2' },
+        { id: 'e4', source: 'llm2', target: 'llm3' },
+        { id: 'e5', source: 'llm3', target: 'email1' },
+      ],
+    },
+  },
+  {
+    id: 'googleSheetsNotification',
+    name: 'Monitorar Google Sheets',
+    description: 'Monitora uma planilha do Google Sheets e envia notificação quando novos dados são adicionados',
+    category: 'Integração',
+    icon: '📊',
+    workflow: {
+      nodes: [
+        {
+          id: 'start1',
+          type: 'start',
+          position: { x: 100, y: 100 },
+          data: { label: 'Início' },
+        },
+        {
+          id: 'googleSheets1',
+          type: 'googleSheets',
+          position: { x: 300, y: 100 },
+          data: {
+            label: 'Ler Google Sheets',
+            spreadsheetUrl: 'COLE_AQUI_A_URL_DA_SUA_PLANILHA',
+            method: 'csv',
+            range: 'A:Z',
+          },
+        },
+        {
+          id: 'condition1',
+          type: 'condition',
+          position: { x: 500, y: 100 },
+          data: {
+            label: 'Tem Novos Dados?',
+            condition: '{{googleSheets1.hasNewData}} === true',
+          },
+        },
+        {
+          id: 'jsonTransform1',
+          type: 'jsonTransform',
+          position: { x: 700, y: 50 },
+          data: {
+            label: 'Formatar Mensagem',
+            transformCode: `
+              const sheetsData = previousResults['googleSheets1'];
+              const newRows = sheetsData.newRows || [];
+              
+              if (newRows.length === 0) {
+                return { message: 'Nenhum novo dado encontrado' };
+              }
+              
+              // Formatar cada nova linha
+              const formattedRows = newRows.map((row, index) => {
+                const rowData = Object.entries(row)
+                  .filter(([key]) => !key.startsWith('_'))
+                  .map(([key, value]) => \`\${key}: \${value}\`)
+                  .join('\\n');
+                return \`📊 Nova linha \${index + 1}:\\n\${rowData}\`;
+              }).join('\\n\\n---\\n\\n');
+              
+              return {
+                title: \`📊 \${newRows.length} novo(s) registro(s) na planilha!\`,
+                message: \`\${formattedRows}\`,
+                summary: \`Total de \${sheetsData.rowCount || 0} linhas na planilha\`
+              };
+            `,
+          },
+        },
+        {
+          id: 'telegram1',
+          type: 'telegram',
+          position: { x: 900, y: 50 },
+          data: {
+            label: 'Enviar Telegram',
+            botToken: 'SEU_BOT_TOKEN',
+            chatId: 'SEU_CHAT_ID',
+            message: '{{jsonTransform1.title}}\\n\\n{{jsonTransform1.message}}\\n\\n{{jsonTransform1.summary}}',
+            parseMode: 'HTML',
+          },
+        },
+        {
+          id: 'email1',
+          type: 'email',
+          position: { x: 900, y: 150 },
+          data: {
+            label: 'Enviar Email',
+            smtpHost: 'smtp.gmail.com',
+            smtpPort: 587,
+            smtpUser: 'SEU_EMAIL@gmail.com',
+            smtpPassword: 'SUA_SENHA_APP',
+            from: 'SEU_EMAIL@gmail.com',
+            to: 'DESTINATARIO@email.com',
+            subject: '{{jsonTransform1.title}}',
+            body: '{{jsonTransform1.message}}\\n\\n{{jsonTransform1.summary}}',
+          },
+        },
+        {
+          id: 'whatsapp1',
+          type: 'whatsapp',
+          position: { x: 900, y: 250 },
+          data: {
+            label: 'Enviar WhatsApp',
+            apiUrl: 'https://api.whatsapp.com',
+            apiKey: 'SUA_API_KEY',
+            phoneNumber: '5511999999999',
+            message: '{{jsonTransform1.title}}\\n\\n{{jsonTransform1.message}}',
+          },
+        },
+      ],
+      edges: [
+        { id: 'e1', source: 'start1', target: 'googleSheets1' },
+        { id: 'e2', source: 'googleSheets1', target: 'condition1' },
+        { id: 'e3', source: 'condition1', target: 'jsonTransform1', label: 'Sim' },
+        { id: 'e4', source: 'jsonTransform1', target: 'telegram1' },
+        { id: 'e5', source: 'jsonTransform1', target: 'email1' },
+        { id: 'e6', source: 'jsonTransform1', target: 'whatsapp1' },
       ],
     },
   },

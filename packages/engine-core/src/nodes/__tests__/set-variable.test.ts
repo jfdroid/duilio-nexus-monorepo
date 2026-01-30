@@ -7,8 +7,8 @@ describe('SetVariableNode', () => {
     const node = new SetVariableNode();
     const context: NodeContext = {
       node: {
-        id: 'set-var-1',
-        type: 'set-variable',
+        id: 'setVariable1',
+        type: 'setVariable',
         position: { x: 0, y: 0 },
         data: {
           label: 'Set Variables',
@@ -29,8 +29,11 @@ describe('SetVariableNode', () => {
 
     expect(result.success).toBe(true);
     expect(result.output).toEqual({
-      userName: 'John Doe',
-      count: '42',
+      variables: {
+        userName: 'John Doe',
+        count: '42',
+      },
+      set: true,
     });
   });
 
@@ -38,14 +41,14 @@ describe('SetVariableNode', () => {
     const node = new SetVariableNode();
     const context: NodeContext = {
       node: {
-        id: 'set-var-1',
-        type: 'set-variable',
+        id: 'setVariable1',
+        type: 'setVariable',
         position: { x: 0, y: 0 },
         data: {
           label: 'Set Variables',
           variables: [
             { name: 'fullName', value: '{{input.firstName}} {{input.lastName}}' },
-            { name: 'total', value: '{{http-1.data.total}}' },
+            { name: 'total', value: '{{httpRequest1.data.total}}' },
           ],
         },
       },
@@ -57,7 +60,7 @@ describe('SetVariableNode', () => {
         nodeResults: {},
       },
       previousResults: {
-        'http-1': {
+        httpRequest1: {
           success: true,
           output: {
             data: {
@@ -72,8 +75,11 @@ describe('SetVariableNode', () => {
 
     expect(result.success).toBe(true);
     expect(result.output).toEqual({
-      fullName: 'John Doe',
-      total: '100',
+      variables: {
+        fullName: 'John Doe',
+        total: '100',
+      },
+      set: true,
     });
   });
 
@@ -81,8 +87,8 @@ describe('SetVariableNode', () => {
     const node = new SetVariableNode();
     const context: NodeContext = {
       node: {
-        id: 'set-var-1',
-        type: 'set-variable',
+        id: 'setVariable1',
+        type: 'setVariable',
         position: { x: 0, y: 0 },
         data: {
           label: 'Set Variables',
@@ -99,6 +105,9 @@ describe('SetVariableNode', () => {
     const result = await node.execute(context);
 
     expect(result.success).toBe(true);
-    expect(result.output).toEqual({});
+    expect(result.output).toEqual({
+      variables: {},
+      set: true,
+    });
   });
 });

@@ -14,7 +14,8 @@
   },
   "scripts": {
     "type-check": "tsc --noEmit",
-    "build": "tsc"
+    "build": "tsc",
+    "test": "vitest run"
   },
   "dependencies": {
     "@langchain/langgraph": "^0.0.20",
