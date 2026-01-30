@@ -251,9 +251,10 @@ export default function EditWorkflowPage() {
               width: '320px',
               maxWidth: '320px',
               minWidth: '320px',
-              top: '0px', // Começa do topo da viewport
-              height: '100vh', // Altura total da viewport
-              overflowY: 'auto' // Scroll interno se necessário
+              top: '0px',
+              bottom: '0px',
+              height: '100vh',
+              maxHeight: '100vh'
             }}
           >
             <div className="border-b p-3 flex items-center justify-between bg-muted/50 flex-shrink-0">
@@ -266,7 +267,7 @@ export default function EditWorkflowPage() {
                 ✕
               </button>
             </div>
-            <div className="flex-1 overflow-y-auto p-4 min-h-0">
+            <div className="flex-1 overflow-y-auto p-4" style={{ maxHeight: 'calc(100vh - 60px)' }}>
               <ScheduleConfig
                 triggerType={workflow?.triggerType || 'manual'}
                 scheduleCron={workflow?.scheduleCron || null}
