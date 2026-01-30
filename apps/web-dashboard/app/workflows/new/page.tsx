@@ -4,9 +4,10 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { WorkflowEditor } from '@/components/workflow-editor/WorkflowEditor';
 import { WorkflowOnboarding, useWorkflowOnboarding } from '@/components/workflow-editor/WorkflowOnboarding';
+import { WorkflowChat } from '@/components/chat/WorkflowChat';
 import { api } from '@/lib/api';
 import { Button } from '@nexus/ui';
-import type { WorkflowNode, WorkflowEdge } from '@nexus/shared-types';
+import type { WorkflowNode, WorkflowEdge, WorkflowGraph } from '@nexus/shared-types';
 
 export default function NewWorkflowPage() {
   const router = useRouter();
@@ -193,6 +194,9 @@ export default function NewWorkflowPage() {
             />
           </div>
           <div className="flex gap-2">
+            <Button variant="outline" onClick={() => setShowChat(!showChat)}>
+              {showChat ? '📝 Editor' : '💬 Criar por Chat'}
+            </Button>
             <Button variant="outline" onClick={() => router.back()}>
               Cancelar
             </Button>
@@ -219,13 +223,20 @@ export default function NewWorkflowPage() {
           )}
         </div>
       </div>
-      <div className="flex-1">
-        <WorkflowEditor
-          initialNodes={nodes}
-          initialEdges={edges}
-          onNodesChange={setNodes}
-          onEdgesChange={setEdges}
-        />
+      <div className="flex-1 flex overflow-hidden">
+        {showChat && (
+          <div className="w-1/2 border-r overflow-hidden">
+            <WorkflowChat />
+          </div>
+        )}
+        <div className={showChat ? 'w-1/2' : 'w-full'}>
+          <WorkflowEditor
+            initialNodes={nodes}
+            initialEdges={edges}
+            onNodesChange={setNodes}
+            onEdgesChange={setEdges}
+          />
+        </div>
       </div>
     </div>
   );
