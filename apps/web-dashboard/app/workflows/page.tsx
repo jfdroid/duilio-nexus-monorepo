@@ -80,11 +80,16 @@ export default function WorkflowsPage() {
             Gerencie seus workflows de automação
           </p>
         </div>
-        <Link href="/workflows/new">
-          <Button className="bg-blue-600 hover:bg-blue-700">
-            ➕ Criar Workflow
-          </Button>
-        </Link>
+        <div className="flex gap-2">
+          <Link href="/workflows/templates">
+            <Button variant="outline">📋 Ver Templates</Button>
+          </Link>
+          <Link href="/workflows/new">
+            <Button className="bg-blue-600 hover:bg-blue-700">
+              ➕ Criar Workflow
+            </Button>
+          </Link>
+        </div>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">

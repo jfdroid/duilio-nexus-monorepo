@@ -41,6 +41,8 @@ export default function ExecutionDetailPage() {
   
   const [execution, setExecution] = useState<Execution | null>(null);
   const [loading, setLoading] = useState(true);
+  const [logFilter, setLogFilter] = useState<'all' | 'error' | 'warn' | 'info'>('all');
+  const [logSearch, setLogSearch] = useState('');
 
   const fetchExecution = useCallback(async () => {
     try {
@@ -383,17 +385,26 @@ export default function ExecutionDetailPage() {
                 </div>
               )}
               
-              {execution.approvalNodeId && (
-                <div className="bg-yellow-50 dark:bg-yellow-950 border border-yellow-200 dark:border-yellow-800 rounded p-3">
-                  <span className="text-xs font-semibold text-yellow-700 dark:text-yellow-300 uppercase">
-                    ⏸️ Aguardando Aprovação Manual
-                  </span>
-                  <p className="text-sm mt-1 font-semibold">Nó: <code className="bg-yellow-100 dark:bg-yellow-900 px-1 rounded">{execution.approvalNodeId}</code></p>
-                  {execution.approvalRequestedAt && (
-                    <p className="text-xs text-muted-foreground mt-1">
-                      Solicitado: {new Date(execution.approvalRequestedAt).toLocaleString('pt-BR')}
-                    </p>
-                  )}
+              {execution.approvalNodeId && execution.status === 'WAITING_APPROVAL' && (
+                <div className="bg-yellow-50 dark:bg-yellow-950 border-2 border-yellow-300 dark:border-yellow-700 rounded-lg p-4">
+                  <div className="flex items-start justify-between mb-3">
+                    <div className="flex-1">
+                      <span className="text-sm font-semibold text-yellow-800 dark:text-yellow-200 uppercase">
+                        ⏸️ Aguardando Aprovação Manual
+                      </span>
+                      <p className="text-sm mt-1 font-semibold">Nó: <code className="bg-yellow-100 dark:bg-yellow-900 px-1 rounded">{execution.approvalNodeId}</code></p>
+                      {execution.approvalRequestedAt && (
+                        <p className="text-xs text-muted-foreground mt-1">
+                          Solicitado: {new Date(execution.approvalRequestedAt).toLocaleString('pt-BR')}
+                        </p>
+                      )}
+                    </div>
+                    <Link href="/approvals">
+                      <Button size="sm" className="bg-yellow-600 hover:bg-yellow-700 text-white">
+                        📋 Ir para Aprovações
+                      </Button>
+                    </Link>
+                  </div>
                 </div>
               )}
 
@@ -528,17 +539,81 @@ export default function ExecutionDetailPage() {
       {/* Timeline de Execução - Visualização Melhorada */}
       <Card>
         <CardHeader>
-          <CardTitle>📋 Timeline de Execução</CardTitle>
-          <CardDescription>
-            {execution.logs.length} evento(s) registrado(s)
-            {execution.status === 'COMPLETED' && execution.durationMs && (
-              <span className="ml-2 text-green-600 dark:text-green-400">
-                • Concluído em {(execution.durationMs / 1000).toFixed(2)}s
-              </span>
-            )}
-          </CardDescription>
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle>📋 Timeline de Execução</CardTitle>
+              <CardDescription>
+                {execution.logs.length} evento(s) registrado(s)
+                {execution.status === 'COMPLETED' && execution.durationMs && (
+                  <span className="ml-2 text-green-600 dark:text-green-400">
+                    • Concluído em {(execution.durationMs / 1000).toFixed(2)}s
+                  </span>
+                )}
+              </CardDescription>
+            </div>
+          </div>
         </CardHeader>
         <CardContent>
+          {execution.logs.length > 0 && (
+            <div className="mb-4 space-y-3">
+              {/* Filtros e Busca */}
+              <div className="flex flex-col sm:flex-row gap-3">
+                {/* Busca por texto */}
+                <div className="flex-1">
+                  <input
+                    type="text"
+                    placeholder="🔍 Buscar nos logs..."
+                    value={logSearch}
+                    onChange={(e) => setLogSearch(e.target.value)}
+                    className="w-full px-3 py-2 text-sm border rounded-md bg-background"
+                  />
+                </div>
+                {/* Filtro por nível */}
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => setLogFilter('all')}
+                    className={`px-3 py-2 text-xs rounded-md border transition-colors ${
+                      logFilter === 'all'
+                        ? 'bg-primary text-primary-foreground border-primary'
+                        : 'bg-background hover:bg-muted'
+                    }`}
+                  >
+                    Todos
+                  </button>
+                  <button
+                    onClick={() => setLogFilter('error')}
+                    className={`px-3 py-2 text-xs rounded-md border transition-colors ${
+                      logFilter === 'error'
+                        ? 'bg-destructive text-destructive-foreground border-destructive'
+                        : 'bg-background hover:bg-muted'
+                    }`}
+                  >
+                    Erros
+                  </button>
+                  <button
+                    onClick={() => setLogFilter('warn')}
+                    className={`px-3 py-2 text-xs rounded-md border transition-colors ${
+                      logFilter === 'warn'
+                        ? 'bg-yellow-500 text-yellow-900 border-yellow-500'
+                        : 'bg-background hover:bg-muted'
+                    }`}
+                  >
+                    Avisos
+                  </button>
+                  <button
+                    onClick={() => setLogFilter('info')}
+                    className={`px-3 py-2 text-xs rounded-md border transition-colors ${
+                      logFilter === 'info'
+                        ? 'bg-blue-500 text-blue-900 border-blue-500'
+                        : 'bg-background hover:bg-muted'
+                    }`}
+                  >
+                    Info
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
           {execution.logs.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground">
               <p className="text-sm">Nenhum log disponível ainda.</p>
@@ -560,7 +635,25 @@ export default function ExecutionDetailPage() {
               <div className="absolute left-4 top-0 bottom-0 w-0.5 bg-border"></div>
               
               <div className="space-y-4">
-                {execution.logs.map((log, index) => {
+                {execution.logs
+                  .filter((log) => {
+                    // Filtro por nível
+                    if (logFilter !== 'all' && log.level !== logFilter) {
+                      return false;
+                    }
+                    // Busca por texto
+                    if (logSearch.trim()) {
+                      const searchLower = logSearch.toLowerCase();
+                      const messageMatch = log.message.toLowerCase().includes(searchLower);
+                      const nodeMatch = log.nodeId?.toLowerCase().includes(searchLower);
+                      const metadataMatch = JSON.stringify(log.metadata || {}).toLowerCase().includes(searchLower);
+                      if (!messageMatch && !nodeMatch && !metadataMatch) {
+                        return false;
+                      }
+                    }
+                    return true;
+                  })
+                  .map((log, index) => {
                   const node = execution.workflow.nodesJson?.find((n: any) => n.id === log.nodeId);
                   const nodeLabel = node?.data?.label || log.nodeId || 'Sistema';
                   

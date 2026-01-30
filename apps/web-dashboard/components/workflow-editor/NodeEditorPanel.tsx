@@ -1,8 +1,9 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Button, Label } from '@nexus/ui';
+import { Button, Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@nexus/ui';
 import type { WorkflowNode } from '@nexus/shared-types';
+import Link from 'next/link';
 
 interface NodeEditorPanelProps {
   selectedNode: WorkflowNode | null;
@@ -12,10 +13,39 @@ interface NodeEditorPanelProps {
 
 export function NodeEditorPanel({ selectedNode, onUpdate, onClose }: NodeEditorPanelProps) {
   const [nodeData, setNodeData] = useState<any>({});
+  const [availableModels, setAvailableModels] = useState<string[]>([]);
+  const [defaultModel, setDefaultModel] = useState<string | null>(null);
 
   useEffect(() => {
     if (selectedNode) {
-      setNodeData(selectedNode.data || {});
+      const data = selectedNode.data || {};
+      // Load default model from localStorage if not set
+      if (selectedNode.type === 'llm' && !data.model) {
+        const saved = localStorage.getItem('selectedOllamaModel');
+        if (saved) {
+          setDefaultModel(saved);
+          setNodeData({ ...data, model: saved });
+        } else {
+          setNodeData(data);
+        }
+      } else {
+        setNodeData(data);
+      }
+    }
+  }, [selectedNode]);
+
+  useEffect(() => {
+    // Load available models when editing LLM node
+    if (selectedNode?.type === 'llm') {
+      fetch('/api/ollama/models')
+        .then(res => res.json())
+        .then(data => {
+          const models = (data.models || []).map((m: any) => m.name);
+          setAvailableModels(models);
+        })
+        .catch(() => {
+          // Silently fail, user can type model name manually
+        });
     }
   }, [selectedNode]);
 
@@ -120,17 +150,40 @@ export function NodeEditorPanel({ selectedNode, onUpdate, onClose }: NodeEditorP
           <div className="space-y-4">
             <div>
               <Label htmlFor="llm-model">Modelo</Label>
-              <input
-                id="llm-model"
-                type="text"
-                placeholder="llama2"
-                value={nodeData.model || ''}
-                onChange={(e) => setNodeData({ ...nodeData, model: e.target.value })}
-                className="mt-1 w-full px-3 py-2 border rounded-md"
-              />
-              <p className="text-xs text-muted-foreground mt-1">
-                Modelos disponíveis: llama2, mistral, codellama, etc.
-              </p>
+              {availableModels.length > 0 ? (
+                <select
+                  id="llm-model"
+                  value={nodeData.model || defaultModel || ''}
+                  onChange={(e) => setNodeData({ ...nodeData, model: e.target.value })}
+                  className="mt-1 w-full px-3 py-2 border rounded-md"
+                >
+                  <option value="">Selecione um modelo...</option>
+                  {availableModels.map((model) => (
+                    <option key={model} value={model}>
+                      {model} {model === defaultModel ? '⭐ (padrão)' : ''}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <input
+                  id="llm-model"
+                  type="text"
+                  placeholder={defaultModel || "llama2"}
+                  value={nodeData.model || defaultModel || ''}
+                  onChange={(e) => setNodeData({ ...nodeData, model: e.target.value })}
+                  className="mt-1 w-full px-3 py-2 border rounded-md"
+                />
+              )}
+              {defaultModel && !nodeData.model && (
+                <p className="text-xs text-muted-foreground mt-1">
+                  💡 Usando modelo padrão: <strong>{defaultModel}</strong>
+                </p>
+              )}
+              {!defaultModel && (
+                <p className="text-xs text-muted-foreground mt-1">
+                  💡 Selecione um modelo padrão em /models para facilitar
+                </p>
+              )}
             </div>
 
             <div>
@@ -198,6 +251,527 @@ export function NodeEditorPanel({ selectedNode, onUpdate, onClose }: NodeEditorP
               <p className="text-xs text-muted-foreground mt-1">
                 Expressão JavaScript que retorna true/false
               </p>
+            </div>
+          </div>
+        );
+
+      case 'telegram':
+        return (
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="telegram-bot-token">Bot Token</Label>
+              <input
+                id="telegram-bot-token"
+                type="password"
+                placeholder="123456:ABC-DEF..."
+                value={nodeData.botToken || ''}
+                onChange={(e) => setNodeData({ ...nodeData, botToken: e.target.value })}
+                className="mt-1 w-full px-3 py-2 border rounded-md font-mono text-sm"
+              />
+              <p className="text-xs text-muted-foreground mt-1">
+                Token do bot do Telegram (obtenha em @BotFather)
+              </p>
+            </div>
+            <div>
+              <Label htmlFor="telegram-chat-id">Chat ID</Label>
+              <input
+                id="telegram-chat-id"
+                type="text"
+                placeholder="123456789 ou {{variable}}"
+                value={nodeData.chatId || ''}
+                onChange={(e) => setNodeData({ ...nodeData, chatId: e.target.value })}
+                className="mt-1 w-full px-3 py-2 border rounded-md"
+              />
+              <p className="text-xs text-muted-foreground mt-1">
+                ID do chat ou use {"{{"}}variable{"}}"} para dinâmico
+              </p>
+            </div>
+            <div>
+              <Label htmlFor="telegram-message">Mensagem</Label>
+              <textarea
+                id="telegram-message"
+                placeholder="Olá {{input.name}}!"
+                value={nodeData.message || ''}
+                onChange={(e) => setNodeData({ ...nodeData, message: e.target.value })}
+                className="w-full mt-1 px-3 py-2 border rounded-md"
+                rows={4}
+              />
+              <p className="text-xs text-muted-foreground mt-1">
+                Use {"{{"}}variable{"}}"} para interpolar valores
+              </p>
+            </div>
+            <div>
+              <Label htmlFor="telegram-parse-mode">Formato</Label>
+              <select
+                id="telegram-parse-mode"
+                value={nodeData.parseMode || 'None'}
+                onChange={(e) => setNodeData({ ...nodeData, parseMode: e.target.value })}
+                className="w-full mt-1 px-3 py-2 border rounded-md"
+              >
+                <option value="None">Texto simples</option>
+                <option value="HTML">HTML</option>
+                <option value="Markdown">Markdown</option>
+                <option value="MarkdownV2">Markdown V2</option>
+              </select>
+            </div>
+          </div>
+        );
+
+      case 'whatsapp':
+        return (
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="whatsapp-api-url">URL da API</Label>
+              <input
+                id="whatsapp-api-url"
+                type="url"
+                placeholder="https://api.whatsapp.com"
+                value={nodeData.apiUrl || ''}
+                onChange={(e) => setNodeData({ ...nodeData, apiUrl: e.target.value })}
+                className="mt-1 w-full px-3 py-2 border rounded-md"
+              />
+            </div>
+            <div>
+              <Label htmlFor="whatsapp-api-key">API Key</Label>
+              <input
+                id="whatsapp-api-key"
+                type="password"
+                placeholder="Sua chave da API"
+                value={nodeData.apiKey || ''}
+                onChange={(e) => setNodeData({ ...nodeData, apiKey: e.target.value })}
+                className="mt-1 w-full px-3 py-2 border rounded-md font-mono text-sm"
+              />
+            </div>
+            <div>
+              <Label htmlFor="whatsapp-phone">Número de Telefone</Label>
+              <input
+                id="whatsapp-phone"
+                type="text"
+                placeholder="5511999999999 ou {{variable}}"
+                value={nodeData.phoneNumber || ''}
+                onChange={(e) => setNodeData({ ...nodeData, phoneNumber: e.target.value })}
+                className="mt-1 w-full px-3 py-2 border rounded-md"
+              />
+              <p className="text-xs text-muted-foreground mt-1">
+                Formato: código do país + DDD + número (sem espaços)
+              </p>
+            </div>
+            <div>
+              <Label htmlFor="whatsapp-message">Mensagem</Label>
+              <textarea
+                id="whatsapp-message"
+                placeholder="Olá {{input.name}}!"
+                value={nodeData.message || ''}
+                onChange={(e) => setNodeData({ ...nodeData, message: e.target.value })}
+                className="w-full mt-1 px-3 py-2 border rounded-md"
+                rows={4}
+              />
+            </div>
+          </div>
+        );
+
+      case 'email':
+        return (
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="email-smtp-host">Servidor SMTP</Label>
+                <input
+                  id="email-smtp-host"
+                  type="text"
+                  placeholder="smtp.gmail.com"
+                  value={nodeData.smtpHost || ''}
+                  onChange={(e) => setNodeData({ ...nodeData, smtpHost: e.target.value })}
+                  className="mt-1 w-full px-3 py-2 border rounded-md"
+                />
+              </div>
+              <div>
+                <Label htmlFor="email-smtp-port">Porta</Label>
+                <input
+                  id="email-smtp-port"
+                  type="number"
+                  placeholder="587"
+                  value={nodeData.smtpPort || ''}
+                  onChange={(e) => setNodeData({ ...nodeData, smtpPort: parseInt(e.target.value) || 587 })}
+                  className="mt-1 w-full px-3 py-2 border rounded-md"
+                />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="email-smtp-user">Usuário</Label>
+                <input
+                  id="email-smtp-user"
+                  type="text"
+                  placeholder="seu@email.com"
+                  value={nodeData.smtpUser || ''}
+                  onChange={(e) => setNodeData({ ...nodeData, smtpUser: e.target.value })}
+                  className="mt-1 w-full px-3 py-2 border rounded-md"
+                />
+              </div>
+              <div>
+                <Label htmlFor="email-smtp-password">Senha</Label>
+                <input
+                  id="email-smtp-password"
+                  type="password"
+                  placeholder="Sua senha"
+                  value={nodeData.smtpPassword || ''}
+                  onChange={(e) => setNodeData({ ...nodeData, smtpPassword: e.target.value })}
+                  className="mt-1 w-full px-3 py-2 border rounded-md"
+                />
+              </div>
+            </div>
+            <div>
+              <Label htmlFor="email-from">De (From)</Label>
+              <input
+                id="email-from"
+                type="email"
+                placeholder="seu@email.com"
+                value={nodeData.from || ''}
+                onChange={(e) => setNodeData({ ...nodeData, from: e.target.value })}
+                className="mt-1 w-full px-3 py-2 border rounded-md"
+              />
+            </div>
+            <div>
+              <Label htmlFor="email-to">Para (To)</Label>
+              <input
+                id="email-to"
+                type="email"
+                placeholder="destino@email.com ou {{variable}}"
+                value={nodeData.to || ''}
+                onChange={(e) => setNodeData({ ...nodeData, to: e.target.value })}
+                className="mt-1 w-full px-3 py-2 border rounded-md"
+              />
+            </div>
+            <div>
+              <Label htmlFor="email-subject">Assunto</Label>
+              <input
+                id="email-subject"
+                type="text"
+                placeholder="Assunto do email"
+                value={nodeData.subject || ''}
+                onChange={(e) => setNodeData({ ...nodeData, subject: e.target.value })}
+                className="mt-1 w-full px-3 py-2 border rounded-md"
+              />
+            </div>
+            <div>
+              <Label htmlFor="email-body">Corpo do Email</Label>
+              <textarea
+                id="email-body"
+                placeholder="Conteúdo do email..."
+                value={nodeData.body || ''}
+                onChange={(e) => setNodeData({ ...nodeData, body: e.target.value })}
+                className="w-full mt-1 px-3 py-2 border rounded-md"
+                rows={6}
+              />
+            </div>
+            <div>
+              <label className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={nodeData.isHtml || false}
+                  onChange={(e) => setNodeData({ ...nodeData, isHtml: e.target.checked })}
+                />
+                <span className="text-sm">Enviar como HTML</span>
+              </label>
+            </div>
+          </div>
+        );
+
+      case 'discord':
+        return (
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="discord-webhook-url">Webhook URL</Label>
+              <input
+                id="discord-webhook-url"
+                type="url"
+                placeholder="https://discord.com/api/webhooks/..."
+                value={nodeData.webhookUrl || ''}
+                onChange={(e) => setNodeData({ ...nodeData, webhookUrl: e.target.value })}
+                className="mt-1 w-full px-3 py-2 border rounded-md font-mono text-sm"
+              />
+              <p className="text-xs text-muted-foreground mt-1">
+                Obtenha em: Configurações do Canal → Integrações → Webhooks
+              </p>
+            </div>
+            <div>
+              <Label htmlFor="discord-content">Mensagem</Label>
+              <textarea
+                id="discord-content"
+                placeholder="Mensagem para o Discord..."
+                value={nodeData.content || ''}
+                onChange={(e) => setNodeData({ ...nodeData, content: e.target.value })}
+                className="w-full mt-1 px-3 py-2 border rounded-md"
+                rows={4}
+              />
+            </div>
+            <div>
+              <Label htmlFor="discord-username">Nome do Bot (opcional)</Label>
+              <input
+                id="discord-username"
+                type="text"
+                placeholder="Meu Bot"
+                value={nodeData.username || ''}
+                onChange={(e) => setNodeData({ ...nodeData, username: e.target.value })}
+                className="mt-1 w-full px-3 py-2 border rounded-md"
+              />
+            </div>
+          </div>
+        );
+
+      case 'slack':
+        return (
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="slack-webhook-url">Webhook URL</Label>
+              <input
+                id="slack-webhook-url"
+                type="url"
+                placeholder="https://hooks.slack.com/services/..."
+                value={nodeData.webhookUrl || ''}
+                onChange={(e) => setNodeData({ ...nodeData, webhookUrl: e.target.value })}
+                className="mt-1 w-full px-3 py-2 border rounded-md font-mono text-sm"
+              />
+              <p className="text-xs text-muted-foreground mt-1">
+                Obtenha em: Apps → Incoming Webhooks → Add to Slack
+              </p>
+            </div>
+            <div>
+              <Label htmlFor="slack-text">Mensagem</Label>
+              <textarea
+                id="slack-text"
+                placeholder="Mensagem para o Slack..."
+                value={nodeData.text || ''}
+                onChange={(e) => setNodeData({ ...nodeData, text: e.target.value })}
+                className="w-full mt-1 px-3 py-2 border rounded-md"
+                rows={4}
+              />
+            </div>
+            <div>
+              <Label htmlFor="slack-channel">Canal (opcional)</Label>
+              <input
+                id="slack-channel"
+                type="text"
+                placeholder="#geral ou {{variable}}"
+                value={nodeData.channel || ''}
+                onChange={(e) => setNodeData({ ...nodeData, channel: e.target.value })}
+                className="mt-1 w-full px-3 py-2 border rounded-md"
+              />
+            </div>
+          </div>
+        );
+
+      case 'delay':
+        return (
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="delay-amount">Quantidade</Label>
+              <input
+                id="delay-amount"
+                type="number"
+                min="1"
+                placeholder="5"
+                value={nodeData.amount || ''}
+                onChange={(e) => setNodeData({ ...nodeData, amount: parseInt(e.target.value) || 1 })}
+                className="mt-1 w-full px-3 py-2 border rounded-md"
+              />
+            </div>
+            <div>
+              <Label htmlFor="delay-type">Tipo</Label>
+              <select
+                id="delay-type"
+                value={nodeData.delayType || 'seconds'}
+                onChange={(e) => setNodeData({ ...nodeData, delayType: e.target.value })}
+                className="w-full mt-1 px-3 py-2 border rounded-md"
+              >
+                <option value="seconds">Segundos</option>
+                <option value="minutes">Minutos</option>
+                <option value="hours">Horas</option>
+                <option value="days">Dias</option>
+              </select>
+            </div>
+          </div>
+        );
+
+      case 'set-variable':
+        return (
+          <div className="space-y-4">
+            <div>
+              <Label>Variáveis</Label>
+              <div className="space-y-2 mt-2">
+                {(nodeData.variables || []).map((variable: any, index: number) => (
+                  <div key={index} className="flex gap-2">
+                    <input
+                      type="text"
+                      placeholder="Nome"
+                      value={variable.name || ''}
+                      onChange={(e) => {
+                        const newVars = [...(nodeData.variables || [])];
+                        newVars[index] = { ...variable, name: e.target.value };
+                        setNodeData({ ...nodeData, variables: newVars });
+                      }}
+                      className="flex-1 px-3 py-2 border rounded-md text-sm"
+                    />
+                    <input
+                      type="text"
+                      placeholder="Valor ou {{variable}}"
+                      value={variable.value || ''}
+                      onChange={(e) => {
+                        const newVars = [...(nodeData.variables || [])];
+                        newVars[index] = { ...variable, value: e.target.value };
+                        setNodeData({ ...nodeData, variables: newVars });
+                      }}
+                      className="flex-1 px-3 py-2 border rounded-md text-sm"
+                    />
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        const newVars = (nodeData.variables || []).filter((_: any, i: number) => i !== index);
+                        setNodeData({ ...nodeData, variables: newVars });
+                      }}
+                    >
+                      ✕
+                    </Button>
+                  </div>
+                ))}
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setNodeData({
+                      ...nodeData,
+                      variables: [...(nodeData.variables || []), { name: '', value: '' }],
+                    });
+                  }}
+                >
+                  + Adicionar Variável
+                </Button>
+              </div>
+            </div>
+          </div>
+        );
+
+      case 'json-transform':
+        return (
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="json-transform-code">Código JavaScript</Label>
+              <textarea
+                id="json-transform-code"
+                placeholder="return input;"
+                value={nodeData.transformCode || ''}
+                onChange={(e) => setNodeData({ ...nodeData, transformCode: e.target.value })}
+                className="w-full mt-1 px-3 py-2 border rounded-md font-mono text-sm"
+                rows={8}
+              />
+              <p className="text-xs text-muted-foreground mt-1">
+                Use <code>input</code> para dados de entrada, <code>previousResults</code> para resultados anteriores.
+                Deve retornar o objeto transformado.
+              </p>
+            </div>
+          </div>
+        );
+
+      case 'database':
+        return (
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="database-connection">String de Conexão</Label>
+              <input
+                id="database-connection"
+                type="text"
+                placeholder="postgresql://user:pass@host:5432/db"
+                value={nodeData.connectionString || ''}
+                onChange={(e) => setNodeData({ ...nodeData, connectionString: e.target.value })}
+                className="mt-1 w-full px-3 py-2 border rounded-md font-mono text-sm"
+              />
+            </div>
+            <div>
+              <Label htmlFor="database-operation">Operação</Label>
+              <select
+                id="database-operation"
+                value={nodeData.operation || 'select'}
+                onChange={(e) => setNodeData({ ...nodeData, operation: e.target.value })}
+                className="w-full mt-1 px-3 py-2 border rounded-md"
+              >
+                <option value="select">SELECT (Consultar)</option>
+                <option value="insert">INSERT (Inserir)</option>
+                <option value="update">UPDATE (Atualizar)</option>
+                <option value="delete">DELETE (Deletar)</option>
+              </select>
+            </div>
+            <div>
+              <Label htmlFor="database-query">Query SQL</Label>
+              <textarea
+                id="database-query"
+                placeholder="SELECT * FROM users WHERE id = {{input.id}};"
+                value={nodeData.query || ''}
+                onChange={(e) => setNodeData({ ...nodeData, query: e.target.value })}
+                className="w-full mt-1 px-3 py-2 border rounded-md font-mono text-sm"
+                rows={6}
+              />
+              <p className="text-xs text-muted-foreground mt-1">
+                Use {"{{"}}variable{"}}"} para interpolar valores
+              </p>
+            </div>
+          </div>
+        );
+
+      case 'file':
+        return (
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="file-operation">Operação</Label>
+              <select
+                id="file-operation"
+                value={nodeData.operation || 'read'}
+                onChange={(e) => setNodeData({ ...nodeData, operation: e.target.value })}
+                className="w-full mt-1 px-3 py-2 border rounded-md"
+              >
+                <option value="read">Ler arquivo</option>
+                <option value="write">Escrever arquivo</option>
+                <option value="append">Adicionar ao arquivo</option>
+                <option value="delete">Deletar arquivo</option>
+              </select>
+            </div>
+            <div>
+              <Label htmlFor="file-path">Caminho do Arquivo</Label>
+              <input
+                id="file-path"
+                type="text"
+                placeholder="/path/to/file.txt ou {{variable}}"
+                value={nodeData.filePath || ''}
+                onChange={(e) => setNodeData({ ...nodeData, filePath: e.target.value })}
+                className="mt-1 w-full px-3 py-2 border rounded-md font-mono text-sm"
+              />
+            </div>
+            {['write', 'append'].includes(nodeData.operation) && (
+              <div>
+                <Label htmlFor="file-content">Conteúdo</Label>
+                <textarea
+                  id="file-content"
+                  placeholder="Conteúdo do arquivo..."
+                  value={nodeData.content || ''}
+                  onChange={(e) => setNodeData({ ...nodeData, content: e.target.value })}
+                  className="w-full mt-1 px-3 py-2 border rounded-md font-mono text-sm"
+                  rows={6}
+                />
+              </div>
+            )}
+            <div>
+              <Label htmlFor="file-encoding">Codificação</Label>
+              <select
+                id="file-encoding"
+                value={nodeData.encoding || 'utf8'}
+                onChange={(e) => setNodeData({ ...nodeData, encoding: e.target.value })}
+                className="w-full mt-1 px-3 py-2 border rounded-md"
+              >
+                <option value="utf8">UTF-8 (Texto)</option>
+                <option value="base64">Base64</option>
+                <option value="binary">Binário</option>
+              </select>
             </div>
           </div>
         );

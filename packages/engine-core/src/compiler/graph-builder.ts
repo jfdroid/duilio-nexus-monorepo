@@ -11,6 +11,16 @@ import {
   LLMNode,
   ApprovalNode,
   ConditionNode,
+  TelegramNode,
+  WhatsAppNode,
+  EmailNode,
+  DiscordNode,
+  SlackNode,
+  DelayNode,
+  SetVariableNode,
+  JsonTransformNode,
+  DatabaseNode,
+  FileNode,
 } from '../nodes';
 
 export interface CompiledGraph {
@@ -59,7 +69,9 @@ export class GraphBuilder {
 
   private createNodeInstances() {
     this.nodes.forEach((node) => {
-      let instance: StartNode | HttpNode | LLMNode | ApprovalNode | ConditionNode;
+      let instance: StartNode | HttpNode | LLMNode | ApprovalNode | ConditionNode | 
+                    TelegramNode | WhatsAppNode | EmailNode | DiscordNode | SlackNode |
+                    DelayNode | SetVariableNode | JsonTransformNode | DatabaseNode | FileNode;
 
       switch (node.type) {
         case 'start':
@@ -76,6 +88,36 @@ export class GraphBuilder {
           break;
         case 'condition':
           instance = new ConditionNode();
+          break;
+        case 'telegram':
+          instance = new TelegramNode();
+          break;
+        case 'whatsapp':
+          instance = new WhatsAppNode();
+          break;
+        case 'email':
+          instance = new EmailNode();
+          break;
+        case 'discord':
+          instance = new DiscordNode();
+          break;
+        case 'slack':
+          instance = new SlackNode();
+          break;
+        case 'delay':
+          instance = new DelayNode();
+          break;
+        case 'set-variable':
+          instance = new SetVariableNode();
+          break;
+        case 'json-transform':
+          instance = new JsonTransformNode();
+          break;
+        case 'database':
+          instance = new DatabaseNode();
+          break;
+        case 'file':
+          instance = new FileNode();
           break;
         default:
           throw new Error(`Unknown node type: ${node.type}`);
@@ -106,9 +148,22 @@ export class GraphBuilder {
   /**
    * Execute graph starting from current node
    */
-  private async executeGraph(state: ExecutionState): Promise<ExecutionState> {
-    let currentNodeId = state.currentNodeId || this.startNodeId;
-    const visited = new Set<string>();
+  private async executeGraph(state: ExecutionState, startFromNodeId?: string): Promise<ExecutionState> {
+    // Determine starting node
+    let currentNodeId: string;
+    if (startFromNodeId) {
+      currentNodeId = startFromNodeId;
+    } else if (state.metadata.approvalGranted && state.waitingForApproval?.nodeId) {
+      // Resuming after approval - start from the approval node
+      currentNodeId = state.waitingForApproval.nodeId;
+      console.log(`      🔄 Resuming from approval node: ${currentNodeId}`);
+    } else if (state.currentNodeId) {
+      currentNodeId = state.currentNodeId;
+    } else {
+      currentNodeId = this.startNodeId;
+    }
+    
+    const visited = new Set<string>(state.metadata.visitedNodes || []);
 
     console.log(`      🎯 Starting graph execution from node: ${currentNodeId}`);
     console.log(`      📋 Total nodes in graph: ${this.nodes.size}`);
@@ -185,9 +240,10 @@ export class GraphBuilder {
             console.log(`         ⏸️  Waiting for approval at node: ${currentNodeId}`);
             state.waitingForApproval = {
               nodeId: currentNodeId,
-              message: (node.data as any).message || 'Approval required',
+              message: (node.data as any)?.message || 'Approval required',
               requestedAt: new Date(),
             };
+            // State will be saved by the processor
             break;
           } else {
             state.error = {
@@ -197,6 +253,12 @@ export class GraphBuilder {
             };
             break;
           }
+        }
+        
+        // If approval was granted and we just passed the approval node, clear the waiting state
+        if (state.metadata.approvalGranted && state.waitingForApproval?.nodeId === currentNodeId && result.success) {
+          console.log(`         ✅ Approval granted, clearing waiting state and continuing...`);
+          state.waitingForApproval = undefined;
         }
       } catch (nodeError) {
         const errorMsg = nodeError instanceof Error ? nodeError.message : 'Unknown node error';

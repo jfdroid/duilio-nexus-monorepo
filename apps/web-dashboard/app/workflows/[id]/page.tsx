@@ -1,50 +1,46 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { useRouter, useParams } from 'next/navigation';
-import { WorkflowEditor } from '@/components/workflow-editor/WorkflowEditor';
+import { useEffect, useState, useCallback } from 'react';
+import { useParams, useRouter } from 'next/navigation';
 import { api } from '@/lib/api';
+import { WorkflowEditor } from '@/components/workflow-editor/WorkflowEditor';
 import { Button } from '@nexus/ui';
-import type { WorkflowNode, WorkflowEdge } from '@nexus/shared-types';
-
-interface Workflow {
-  id: string;
-  name: string;
-  description: string | null;
-  nodesJson: WorkflowNode[];
-  edgesJson: WorkflowEdge[];
-  triggerType: string;
-}
+import type { WorkflowGraph } from '@nexus/shared-types';
 
 export default function EditWorkflowPage() {
-  const router = useRouter();
   const params = useParams();
+  const router = useRouter();
   const workflowId = params.id as string;
   
-  const [workflow, setWorkflow] = useState<Workflow | null>(null);
-  const [nodes, setNodes] = useState<WorkflowNode[]>([]);
-  const [edges, setEdges] = useState<WorkflowEdge[]>([]);
-  const [name, setName] = useState('');
+  const [workflow, setWorkflow] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [executing, setExecuting] = useState(false);
-  const [deleting, setDeleting] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [graph, setGraph] = useState<WorkflowGraph>({ nodes: [], edges: [] });
 
   useEffect(() => {
-    fetchWorkflow();
+    if (workflowId) {
+      fetchWorkflow();
+    }
   }, [workflowId]);
 
   const fetchWorkflow = async () => {
     try {
+      setLoading(true);
       const response = await api.get(`/api/workflows/${workflowId}`);
       const wf = response.data.workflow;
       setWorkflow(wf);
-      setName(wf.name);
-      setNodes((wf.nodesJson as any) || []);
-      setEdges((wf.edgesJson as any) || []);
-    } catch (error) {
+      
+      // Load graph from JSON
+      if (wf.nodesJson && wf.edgesJson) {
+        setGraph({
+          nodes: Array.isArray(wf.nodesJson) ? wf.nodesJson : [],
+          edges: Array.isArray(wf.edgesJson) ? wf.edgesJson : [],
+        });
+      }
+    } catch (error: any) {
       console.error('Error fetching workflow:', error);
-      alert('Erro ao carregar workflow');
+      alert(`Erro ao carregar workflow: ${error.response?.data?.error || error.message}`);
       router.push('/workflows');
     } finally {
       setLoading(false);
@@ -52,176 +48,154 @@ export default function EditWorkflowPage() {
   };
 
   const handleSave = async () => {
-    if (!name.trim()) {
-      alert('Por favor, digite um nome para o workflow');
-      return;
-    }
-
-    if (nodes.length === 0) {
-      alert('Por favor, adicione pelo menos um bloco ao workflow');
-      return;
-    }
-
-    setSaving(true);
     try {
+      setSaving(true);
       await api.patch(`/api/workflows/${workflowId}`, {
-        name,
-        nodesJson: nodes,
-        edgesJson: edges,
-        triggerType: workflow?.triggerType || 'manual',
+        name: workflow.name,
+        nodesJson: graph.nodes,
+        edgesJson: graph.edges,
       });
-      alert('Workflow salvo com sucesso!');
-    } catch (error) {
+      alert('✅ Workflow salvo com sucesso!');
+    } catch (error: any) {
       console.error('Error saving workflow:', error);
-      alert('Erro ao salvar workflow. Tente novamente.');
+      alert(`❌ Erro ao salvar: ${error.response?.data?.error || error.message}`);
     } finally {
       setSaving(false);
     }
   };
 
   const handleExecute = async () => {
-    if (!workflow) return;
-
-    setExecuting(true);
     try {
-      console.log('🚀 Executando workflow...', { workflowId, workflowName: workflow.name });
-      
+      setExecuting(true);
       const response = await api.post(`/api/workflows/${workflowId}/execute`, {
         inputData: {},
-      }, {
-        timeout: 30000, // 30 second timeout (allows time for DB operations and queue)
       });
       
-      console.log('✅ Resposta recebida:', response.data);
-      
-      const executionId = response.data.execution?.id;
-      if (executionId) {
-        console.log('✅ Execution criada:', executionId);
-        // Redirect immediately to execution page
-        router.push(`/executions/${executionId}`);
-        // Don't reset executing state - let the execution page handle it
-        return;
-      } else {
-        console.error('❌ Execution criada mas sem ID:', response.data);
-        throw new Error('Execução criada mas sem ID retornado');
-      }
+      // Redirect to execution details
+      router.push(`/executions/${response.data.execution.id}`);
     } catch (error: any) {
-      console.error('❌ Error executing workflow:', error);
+      console.error('Error executing workflow:', error);
+      alert(`❌ Erro ao executar: ${error.response?.data?.error || error.message}`);
       setExecuting(false);
-      
-      let errorMsg = 'Erro desconhecido';
-      let details = '';
-      
-      if (error.code === 'ECONNABORTED' || error.message?.includes('timeout')) {
-        errorMsg = 'Timeout ao criar execução. O API Gateway pode estar lento ou não está respondendo.';
-        details = 'O timeout aconteceu antes mesmo de criar a execução. Verifique se o API Gateway está rodando e respondendo.';
-      } else if (error.response) {
-        // Server responded with error
-        errorMsg = error.response.data?.error || `Erro do servidor: ${error.response.status}`;
-        details = error.response.data?.details || '';
-      } else if (error.request) {
-        // Request was made but no response
-        errorMsg = 'Não foi possível conectar ao API Gateway.';
-        details = 'Verifique se o API Gateway está rodando em http://localhost:3000';
-      } else if (error.message) {
-        errorMsg = error.message;
-      }
-      
-      alert(
-        `❌ Erro ao executar workflow\n\n${errorMsg}\n\n` +
-        (details ? `${details}\n\n` : '') +
-        `📋 Verifique:\n` +
-        `1. API Gateway está rodando? (cd apps/api-gateway && pnpm dev)\n` +
-        `2. Worker Engine está rodando? (cd apps/worker-engine && pnpm dev)\n` +
-        `3. Redis está rodando? (docker-compose ps | grep redis)`
-      );
     }
   };
 
-  const handleDelete = async () => {
-    if (!workflow) return;
+  const handleExport = () => {
+    const exportData = {
+      name: workflow.name,
+      nodes: graph.nodes,
+      edges: graph.edges,
+      exportedAt: new Date().toISOString(),
+    };
+    
+    const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${workflow.name.replace(/\s+/g, '-')}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
 
-    const confirmed = window.confirm(
-      `⚠️ Tem certeza que deseja deletar o workflow "${workflow.name}"?\n\n` +
-      `Esta ação não pode ser desfeita e todas as execuções relacionadas serão mantidas no histórico.`
-    );
+  const handleImport = () => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.json';
+    input.onchange = async (e) => {
+      const file = (e.target as HTMLInputElement).files?.[0];
+      if (!file) return;
 
-    if (!confirmed) return;
-
-    setDeleting(true);
-    try {
-      await api.delete(`/api/workflows/${workflowId}`);
-      alert('✅ Workflow deletado com sucesso!');
-      router.push('/workflows');
-    } catch (error: any) {
-      console.error('Error deleting workflow:', error);
-      const errorMsg = error.response?.data?.error || 'Erro ao deletar workflow';
-      alert(`❌ Erro ao deletar workflow: ${errorMsg}`);
-      setDeleting(false);
-    }
+      try {
+        const text = await file.text();
+        const imported = JSON.parse(text);
+        
+        if (imported.nodes && imported.edges) {
+          setGraph({
+            nodes: imported.nodes,
+            edges: imported.edges,
+          });
+          alert('✅ Workflow importado! Clique em "Salvar" para aplicar as mudanças.');
+        } else {
+          alert('❌ Formato de arquivo inválido. O arquivo deve conter "nodes" e "edges".');
+        }
+      } catch (error) {
+        console.error('Error importing workflow:', error);
+        alert('❌ Erro ao importar workflow. Verifique se o arquivo é um JSON válido.');
+      }
+    };
+    input.click();
   };
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-screen">
+      <div className="container mx-auto p-8">
         <p>Carregando workflow...</p>
       </div>
     );
   }
 
+  if (!workflow) {
+    return (
+      <div className="container mx-auto p-8">
+        <p>Workflow não encontrado</p>
+      </div>
+    );
+  }
+
   return (
-    <div className="flex flex-col h-screen">
-      <div className="border-b p-4 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-950 dark:to-indigo-950">
-        <div className="flex items-center justify-between mb-2">
-          <div className="flex-1">
-            <label className="text-sm font-medium text-muted-foreground block mb-1">
-              Nome do Workflow
-            </label>
-            <input
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="text-2xl font-bold bg-transparent border-b-2 border-blue-500 focus:border-blue-700 outline-none w-full max-w-md"
-            />
-          </div>
-          <div className="flex gap-2">
-            <Button variant="outline" onClick={() => router.push('/workflows')}>
-              ← Voltar
-            </Button>
-            <Button 
-              onClick={handleSave} 
-              disabled={saving || deleting || !name.trim() || nodes.length === 0}
-              variant="outline"
-            >
-              {saving ? '💾 Salvando...' : '💾 Salvar'}
-            </Button>
-            <Button 
-              onClick={handleExecute} 
-              disabled={executing || deleting || nodes.length === 0}
-              className="bg-green-600 hover:bg-green-700 text-white px-6"
-            >
-              {executing ? '⚡ Executando...' : '▶️ Executar Workflow'}
-            </Button>
-            <Button 
-              onClick={handleDelete} 
-              disabled={deleting || saving || executing}
-              variant="destructive"
-              className="px-4"
-            >
-              {deleting ? '🗑️ Deletando...' : '🗑️ Deletar'}
-            </Button>
-          </div>
+    <div className="h-screen flex flex-col">
+      <div className="border-b bg-background p-4 flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold">{workflow.name}</h1>
+          <p className="text-sm text-muted-foreground">Editando workflow</p>
         </div>
-        <div className="text-sm text-muted-foreground mt-2">
-          💡 <strong>Dica:</strong> Clique em um bloco para configurá-lo. Depois clique em "Executar Workflow" para testar.
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={handleImport}>
+            📥 Importar JSON
+          </Button>
+          <Button variant="outline" onClick={handleExport}>
+            📤 Exportar JSON
+          </Button>
+          <Button variant="outline" onClick={handleSave} disabled={saving}>
+            {saving ? 'Salvando...' : '💾 Salvar'}
+          </Button>
+          <Button onClick={handleExecute} disabled={executing || saving}>
+            {executing ? 'Executando...' : '▶️ Executar Workflow'}
+          </Button>
         </div>
       </div>
-      <div className="flex-1">
+      
+      <div className="flex-1 overflow-hidden">
         <WorkflowEditor
-          initialNodes={nodes}
-          initialEdges={edges}
-          onNodesChange={setNodes}
-          onEdgesChange={setEdges}
+          key={workflowId} // Force remount only when workflow ID changes
+          initialNodes={graph.nodes}
+          initialEdges={graph.edges}
+          onNodesChange={(nodes) => {
+            // Use functional update to avoid stale closure
+            setGraph(prev => {
+              const nodesStr = JSON.stringify(nodes);
+              const prevNodesStr = JSON.stringify(prev.nodes);
+              // Only update if actually different
+              if (nodesStr !== prevNodesStr) {
+                return { ...prev, nodes };
+              }
+              return prev;
+            });
+          }}
+          onEdgesChange={(edges) => {
+            // Use functional update to avoid stale closure
+            setGraph(prev => {
+              const edgesStr = JSON.stringify(edges);
+              const prevEdgesStr = JSON.stringify(prev.edges);
+              // Only update if actually different
+              if (edgesStr !== prevEdgesStr) {
+                return { ...prev, edges };
+              }
+              return prev;
+            });
+          }}
         />
       </div>
     </div>

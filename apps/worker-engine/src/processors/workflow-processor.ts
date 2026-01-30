@@ -8,22 +8,21 @@ import type { ExecutionState } from '@nexus/engine-core';
 
 interface WorkflowJobData {
   executionId: string;
-  workflowId: string;
-  inputData: Record<string, unknown>;
+  workflowId?: string;
+  inputData?: Record<string, unknown>;
+  resumeFromState?: ExecutionState;
+  approvalGranted?: boolean;
 }
 
 export async function processWorkflowJob(data: WorkflowJobData) {
   console.log(`\n📦 Processing workflow job`);
   console.log(`   Raw data:`, JSON.stringify(data, null, 2));
   
-  const { executionId, workflowId, inputData } = data;
+  const { executionId, workflowId, inputData = {}, resumeFromState, approvalGranted } = data;
 
   // Validate data
   if (!executionId) {
     throw new Error(`Missing executionId in job data: ${JSON.stringify(data)}`);
-  }
-  if (!workflowId) {
-    throw new Error(`Missing workflowId in job data: ${JSON.stringify(data)}`);
   }
 
   console.log(`   ✅ Data validated`);
@@ -38,10 +37,22 @@ export async function processWorkflowJob(data: WorkflowJobData) {
     await updateExecutionStatus(executionId, 'RUNNING');
     console.log(`   ✅ Status updated to RUNNING`);
 
-    // Get workflow
+    // Get workflow (use workflowId from data or from execution)
+    let finalWorkflowId = workflowId;
+    if (!finalWorkflowId) {
+      const execution = await prisma.execution.findUnique({
+        where: { id: executionId },
+        select: { workflowId: true },
+      });
+      if (!execution) {
+        throw new Error(`Execution ${executionId} not found`);
+      }
+      finalWorkflowId = execution.workflowId;
+    }
+    
     console.log(`   📋 Fetching workflow from database...`);
     const workflow = await prisma.workflow.findUnique({
-      where: { id: workflowId },
+      where: { id: finalWorkflowId },
     });
 
     if (!workflow) {
@@ -98,6 +109,9 @@ export async function processWorkflowJob(data: WorkflowJobData) {
     const ollamaUrl = process.env.OLLAMA_BASE_URL || 'http://localhost:11434';
     console.log(`   🤖 Ollama URL: ${ollamaUrl}`);
 
+    // Use finalWorkflowId instead of workflowId
+    const finalWorkflowIdForState = finalWorkflowId;
+    
     const graphBuilder = new GraphBuilder(
       {
         nodes: workflow.nodesJson as any,
@@ -111,19 +125,43 @@ export async function processWorkflowJob(data: WorkflowJobData) {
     const compiledGraph = graphBuilder.compile();
     console.log(`   ✅ Graph compiled successfully`);
 
-    // Create initial state
+    // Create initial state (resume from checkpoint if available)
     console.log(`   📝 Creating initial state...`);
-    const initialState: ExecutionState = {
-      input: inputData,
-      executionId,
-      workflowId,
-      nodeResults: {},
-      metadata: {
-        startedAt: new Date(),
-        visitedNodes: [],
-      },
-    };
-    console.log(`   ✅ Initial state created`);
+    let initialState: ExecutionState;
+    
+    if (resumeFromState && approvalGranted) {
+      // Resume from previous state after approval
+      console.log(`   🔄 Resuming from previous state after approval...`);
+      const approvalNodeId = resumeFromState.waitingForApproval?.nodeId;
+      
+      initialState = {
+        ...resumeFromState,
+        workflowId: finalWorkflowIdForState, // Ensure workflowId is set
+        // Keep approval info temporarily so ApprovalNode knows it was granted
+        waitingForApproval: resumeFromState.waitingForApproval,
+        // Mark that approval was granted
+        metadata: {
+          ...resumeFromState.metadata,
+          approvalGranted: true,
+        },
+        // Set current node to approval node so we resume from there
+        currentNodeId: approvalNodeId,
+      };
+      console.log(`   ✅ Resumed from checkpoint at approval node: ${approvalNodeId}`);
+    } else {
+      // New execution
+      initialState = {
+        input: inputData,
+        executionId,
+        workflowId: finalWorkflowIdForState,
+        nodeResults: {},
+        metadata: {
+          startedAt: new Date(),
+          visitedNodes: [],
+        },
+      };
+      console.log(`   ✅ Initial state created`);
+    }
 
     // Track LLM node executions for credit billing
     let llmNodesExecuted = 0;
@@ -131,8 +169,24 @@ export async function processWorkflowJob(data: WorkflowJobData) {
 
     // Execute graph
     console.log(`   ⚡ Executing graph...`);
+    // Save state before execution for checkpointing
+    await prisma.execution.update({
+      where: { id: executionId },
+      data: {
+        currentState: initialState as any,
+      },
+    });
+    
     const finalState = await compiledGraph.execute(initialState);
     console.log(`   ✅ Graph execution completed`);
+    
+    // Update state after execution
+    await prisma.execution.update({
+      where: { id: executionId },
+      data: {
+        currentState: finalState as any,
+      },
+    });
     
     // Count LLM nodes that were successfully executed
     if (Array.isArray(workflow.nodesJson)) {
@@ -184,6 +238,7 @@ export async function processWorkflowJob(data: WorkflowJobData) {
         data: {
           approvalNodeId: finalState.waitingForApproval.nodeId,
           approvalRequestedAt: finalState.waitingForApproval.requestedAt,
+          currentState: finalState as any, // Save state for resuming
         },
       });
 
@@ -223,6 +278,8 @@ export async function processWorkflowJob(data: WorkflowJobData) {
       data: {
         outputData: finalState.nodeResults as any,
         currentState: finalState as any,
+        finishedAt: new Date(),
+        durationMs: Date.now() - finalState.metadata.startedAt.getTime(),
       },
     });
 
@@ -232,14 +289,16 @@ export async function processWorkflowJob(data: WorkflowJobData) {
       message: 'Workflow execution completed successfully',
     });
 
-    // Update workflow run count
-    await prisma.workflow.update({
-      where: { id: workflowId },
-      data: {
-        runCount: { increment: 1 },
-        lastRunAt: new Date(),
-      },
-    });
+    // Update workflow run count (only for completed executions, not resumed)
+    if (!resumeFromState) {
+      await prisma.workflow.update({
+        where: { id: finalWorkflowIdForState },
+        data: {
+          runCount: { increment: 1 },
+          lastRunAt: new Date(),
+        },
+      });
+    }
 
     console.log(`   ✅ Workflow execution completed successfully\n`);
     return { status: 'COMPLETED', output: finalState.nodeResults };

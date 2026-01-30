@@ -22,10 +22,15 @@
     "@langchain/community": "^0.0.28",
     "@nexus/shared-types": "workspace:*",
     "axios": "^1.6.5",
-    "zod": "^3.22.4"
+    "zod": "^3.22.4",
+    "nodemailer": "^6.9.8",
+    "pg": "^8.11.3"
   },
   "devDependencies": {
     "@types/node": "^20.11.0",
-    "typescript": "^5.3.3"
+    "@types/nodemailer": "^6.4.14",
+    "@types/pg": "^8.10.9",
+    "typescript": "^5.3.3",
+    "vitest": "^1.2.0"
   }
 }

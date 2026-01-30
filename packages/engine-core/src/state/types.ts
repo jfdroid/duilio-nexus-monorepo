@@ -37,6 +37,7 @@ export interface ExecutionState {
     startedAt: Date;
     currentNodeStartTime?: Date;
     visitedNodes: string[];
+    approvalGranted?: boolean; // Flag to indicate approval was granted
   };
 }
 

@@ -61,6 +61,39 @@ const worker = new Worker(
     }
     
     try {
+      // Check if this is a resume job (after approval)
+      if (job.name === 'resume-workflow' && job.data.action === 'approve') {
+        console.log(`\n🔄 RESUMING WORKFLOW AFTER APPROVAL...`);
+        // Load execution state and continue from where it stopped
+        const { prisma } = await import('@nexus/db');
+        const execution = await prisma.execution.findUnique({
+          where: { id: job.data.executionId },
+          include: { workflow: true },
+        });
+        
+        if (!execution || execution.status !== 'RUNNING') {
+          throw new Error(`Execution ${job.data.executionId} not found or not in RUNNING state`);
+        }
+        
+        // Resume from current state
+        const currentState = execution.currentState as any;
+        if (!currentState) {
+          throw new Error('No current state found to resume from');
+        }
+        
+        // Continue execution with approval response
+        const result = await processWorkflowJob({
+          ...job.data,
+          resumeFromState: currentState,
+          approvalGranted: true,
+        });
+        
+        const duration = Date.now() - startTime;
+        console.log(`\n✅ WORKFLOW RESUMED - ID: ${job.id}`);
+        console.log(`   Duration: ${duration}ms`);
+        return result;
+      }
+      
       console.log(`\n🚀 Starting processWorkflowJob...`);
       const result = await processWorkflowJob(job.data);
       const duration = Date.now() - startTime;

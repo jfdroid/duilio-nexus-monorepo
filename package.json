@@ -16,6 +16,7 @@
     "db:studio": "turbo run db:studio",
     "db:seed": "turbo run db:seed",
     "create:admin": "node scripts/create-admin-user.js",
+    "test:ollama": "tsx scripts/test-ollama.js",
     "test:backend": "node scripts/test-backend.js",
     "test:backend:auto": "node scripts/test-with-server.js"
   },

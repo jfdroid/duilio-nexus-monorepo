@@ -29,6 +29,94 @@ export default function NewWorkflowPage() {
     return undefined;
   }, [shouldShowOnboarding]);
 
+  const validateWorkflow = async (): Promise<{ valid: boolean; errors: string[] }> => {
+    const errors: string[] = [];
+
+    // 1. Check if workflow has nodes
+    if (nodes.length === 0) {
+      errors.push('Workflow não possui blocos. Adicione pelo menos um bloco.');
+      return { valid: false, errors };
+    }
+
+    // 2. Check if there's a start node
+    const hasStartNode = nodes.some(n => n.type === 'start');
+    if (!hasStartNode) {
+      errors.push('Workflow precisa ter um bloco "Início".');
+    }
+
+    // 3. Check if nodes are connected (at least one edge)
+    if (edges.length === 0 && nodes.length > 1) {
+      errors.push('Os blocos precisam estar conectados. Conecte os blocos arrastando das saídas para as entradas.');
+    }
+
+    // 4. Check LLM nodes for model availability
+    const llmNodes = nodes.filter(n => n.type === 'llm');
+    if (llmNodes.length > 0) {
+      try {
+        // Check Ollama health
+        const healthResponse = await api.get('/api/ollama/health');
+        if (!healthResponse.data.available) {
+          errors.push('Ollama não está disponível. Verifique se está rodando.');
+          return { valid: false, errors };
+        }
+
+        // Check if models are installed
+        const modelsResponse = await api.get('/api/ollama/models');
+        const installedModels = (modelsResponse.data.models || []).map((m: any) => m.name);
+
+        for (const llmNode of llmNodes) {
+          const modelName = (llmNode.data as any)?.model;
+          if (!modelName) {
+            errors.push(`Bloco LLM "${(llmNode.data as any)?.label || llmNode.id}" não tem modelo configurado.`);
+            continue;
+          }
+
+          // Check if model is installed (fuzzy match)
+          const isInstalled = installedModels.some(
+            (installed: string) => 
+              installed.includes(modelName) || 
+              modelName.includes(installed.split(':')[0])
+          );
+
+          if (!isInstalled) {
+            errors.push(
+              `Modelo "${modelName}" não está instalado. ` +
+              `Instale em: /models ou use um dos modelos disponíveis: ${installedModels.join(', ') || 'nenhum'}`
+            );
+          }
+        }
+      } catch (error: any) {
+        // Don't block save if validation fails, just warn
+        console.warn('Erro ao validar modelos:', error);
+      }
+    }
+
+    // 5. Check for orphaned nodes (nodes without connections)
+    const connectedNodeIds = new Set<string>();
+    edges.forEach(edge => {
+      connectedNodeIds.add(edge.source);
+      connectedNodeIds.add(edge.target);
+    });
+    
+    const orphanedNodes = nodes.filter(n => 
+      n.type !== 'start' && 
+      !connectedNodeIds.has(n.id) && 
+      nodes.length > 1
+    );
+    
+    if (orphanedNodes.length > 0) {
+      errors.push(
+        `${orphanedNodes.length} bloco(s) não estão conectados: ` +
+        orphanedNodes.map(n => (n.data as any)?.label || n.id).join(', ')
+      );
+    }
+
+    return {
+      valid: errors.length === 0,
+      errors,
+    };
+  };
+
   const handleSave = async () => {
     if (!name.trim()) {
       alert('Por favor, digite um nome para o workflow');
@@ -38,6 +126,17 @@ export default function NewWorkflowPage() {
     if (nodes.length === 0) {
       alert('Por favor, adicione pelo menos um bloco ao workflow');
       return;
+    }
+
+    // Validate workflow before saving
+    const validation = await validateWorkflow();
+    if (!validation.valid) {
+      const errorMsg = '⚠️ Avisos de validação:\n\n' + validation.errors.join('\n') + 
+        '\n\nDeseja salvar mesmo assim?';
+      const confirmed = window.confirm(errorMsg);
+      if (!confirmed) {
+        return;
+      }
     }
 
     setSaving(true);

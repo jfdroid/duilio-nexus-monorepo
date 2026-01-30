@@ -4,7 +4,7 @@
  * Workflow Editor Component using React Flow
  */
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState, useRef } from 'react';
 import ReactFlow, {
   Background,
   Controls,
@@ -109,6 +109,34 @@ export function WorkflowEditor({
     convertToReactFlowEdges(initialEdges)
   );
 
+  // Track if we're syncing from parent to avoid loops
+  const isSyncingFromParentRef = useRef(false);
+  const prevInitialNodesRef = useRef(initialNodes);
+  const prevInitialEdgesRef = useRef(initialEdges);
+  
+  // Update internal state only when initialNodes/initialEdges change from parent (not from our own updates)
+  useEffect(() => {
+    const nodesChanged = JSON.stringify(prevInitialNodesRef.current) !== JSON.stringify(initialNodes);
+    const edgesChanged = JSON.stringify(prevInitialEdgesRef.current) !== JSON.stringify(initialEdges);
+    
+    // Only update if parent values actually changed
+    if (nodesChanged || edgesChanged) {
+      isSyncingFromParentRef.current = true;
+      if (nodesChanged) {
+        setNodes(convertToReactFlowNodes(initialNodes));
+        prevInitialNodesRef.current = initialNodes;
+      }
+      if (edgesChanged) {
+        setEdges(convertToReactFlowEdges(initialEdges));
+        prevInitialEdgesRef.current = initialEdges;
+      }
+      // Reset flag after a short delay
+      setTimeout(() => {
+        isSyncingFromParentRef.current = false;
+      }, 100);
+    }
+  }, [initialNodes, initialEdges, setNodes, setEdges, convertToReactFlowNodes, convertToReactFlowEdges]);
+
   const onConnect = useCallback(
     (params: Connection) => {
       const newEdges = addEdge(params, edges);
@@ -118,21 +146,47 @@ export function WorkflowEditor({
     [edges, setEdges, onEdgesChange, convertToWorkflowEdges]
   );
 
-  // Sync nodes to parent when they change
+  // Sync nodes to parent when they change (but not when syncing from parent)
+  const prevNodesRef = useRef(nodes);
   useEffect(() => {
-    onNodesChange?.(convertToWorkflowNodes(nodes));
+    if (isSyncingFromParentRef.current) {
+      prevNodesRef.current = nodes;
+      return; // Don't sync back to parent if we're syncing from parent
+    }
+    
+    const nodesStr = JSON.stringify(nodes);
+    const prevNodesStr = JSON.stringify(prevNodesRef.current);
+    
+    // Only sync if nodes actually changed
+    if (nodesStr !== prevNodesStr) {
+      onNodesChange?.(convertToWorkflowNodes(nodes));
+      prevNodesRef.current = nodes;
+    }
   }, [nodes, onNodesChange, convertToWorkflowNodes]);
 
-  // Sync edges to parent when they change
+  // Sync edges to parent when they change (but not when syncing from parent)
+  const prevEdgesRef = useRef(edges);
   useEffect(() => {
-    onEdgesChange?.(convertToWorkflowEdges(edges));
+    if (isSyncingFromParentRef.current) {
+      prevEdgesRef.current = edges;
+      return; // Don't sync back to parent if we're syncing from parent
+    }
+    
+    const edgesStr = JSON.stringify(edges);
+    const prevEdgesStr = JSON.stringify(prevEdgesRef.current);
+    
+    // Only sync if edges actually changed
+    if (edgesStr !== prevEdgesStr) {
+      onEdgesChange?.(convertToWorkflowEdges(edges));
+      prevEdgesRef.current = edges;
+    }
   }, [edges, onEdgesChange, convertToWorkflowEdges]);
 
   const handleAddNode = useCallback((node: WorkflowNode) => {
     const newNodes = [...nodes, convertToReactFlowNodes([node])[0]];
     setNodes(newNodes);
-    onNodesChange?.(convertToWorkflowNodes(newNodes));
-  }, [nodes, setNodes, onNodesChange, convertToReactFlowNodes, convertToWorkflowNodes]);
+    // Don't call onNodesChange here - the useEffect will handle it
+  }, [nodes, setNodes, convertToReactFlowNodes]);
 
   const [selectedNode, setSelectedNode] = useState<WorkflowNode | null>(null);
 
@@ -151,8 +205,8 @@ export function WorkflowEditor({
       n.id === updatedNode.id ? convertToReactFlowNodes([updatedNode])[0] : n
     );
     setNodes(updatedNodes);
-    onNodesChange?.(convertToWorkflowNodes(updatedNodes));
-  }, [nodes, setNodes, onNodesChange, convertToReactFlowNodes, convertToWorkflowNodes]);
+    // Don't call onNodesChange here - the useEffect will handle it
+  }, [nodes, setNodes, convertToReactFlowNodes]);
 
   const handlePaneClick = useCallback(() => {
     setSelectedNode(null);

@@ -33,6 +33,24 @@ export function Navbar() {
             >
               Executions
             </Link>
+            <Link
+              href="/models"
+              className={`text-sm ${pathname.startsWith('/models') ? 'font-semibold' : 'text-muted-foreground'}`}
+            >
+              🤖 Modelos
+            </Link>
+            <Link
+              href="/approvals"
+              className={`text-sm relative ${pathname.startsWith('/approvals') ? 'font-semibold' : 'text-muted-foreground'}`}
+            >
+              ⏸️ Aprovações
+            </Link>
+            <Link
+              href="/workflows/templates"
+              className={`text-sm ${pathname.startsWith('/workflows/templates') ? 'font-semibold' : 'text-muted-foreground'}`}
+            >
+              📋 Templates
+            </Link>
           </div>
         </div>
         <div className="flex items-center gap-4">
