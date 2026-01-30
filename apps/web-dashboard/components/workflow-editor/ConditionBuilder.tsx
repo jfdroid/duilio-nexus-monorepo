@@ -47,7 +47,7 @@ export function ConditionBuilder({
         });
       }
     }
-  }, []);
+  }, [value]);
 
   const generateCondition = (r: ConditionRule): string => {
     if (r.operator === 'exists') {
