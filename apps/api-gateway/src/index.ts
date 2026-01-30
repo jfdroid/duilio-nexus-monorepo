@@ -7,6 +7,7 @@ import Fastify from 'fastify';
 import cors from '@fastify/cors';
 import jwt from '@fastify/jwt';
 import rateLimit from '@fastify/rate-limit';
+import websocket from '@fastify/websocket';
 import { TypeBoxTypeProvider } from '@fastify/type-provider-typebox';
 import dotenv from 'dotenv';
 
@@ -17,6 +18,7 @@ import { webhookRoutes } from './routes/webhooks';
 import { adminRoutes } from './routes/admin';
 import { ollamaRoutes } from './routes/ollama';
 import { approvalRoutes } from './routes/approvals';
+import { websocketRoutes } from './routes/websocket';
 
 // Load environment variables
 dotenv.config();
@@ -44,6 +46,8 @@ const start = async () => {
       timeWindow: '1 minute',
     });
 
+    await fastify.register(websocket);
+
     // Health check
     fastify.get('/health', async () => {
       return { status: 'ok', timestamp: new Date().toISOString() };
@@ -57,6 +61,7 @@ const start = async () => {
         await fastify.register(adminRoutes, { prefix: '/api/admin' });
         await fastify.register(ollamaRoutes, { prefix: '/api/ollama' });
         await fastify.register(approvalRoutes, { prefix: '/api/approvals' });
+        await fastify.register(websocketRoutes);
 
     const port = parseInt(process.env.API_PORT || '3000');
     const host = process.env.API_HOST || '0.0.0.0';

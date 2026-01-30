@@ -229,6 +229,178 @@ export class GraphBuilder {
         console.log(`         ✅ Node executed successfully`);
         console.log(`         📊 Result success: ${result.success}`);
 
+        // Handle Loop Node - execute sub-workflow for each item
+        if (node.type === 'loop' && result.success && (result.output as any)?._isLoop) {
+          const loopData = result.output as any;
+          const loopArray = loopData._loopArray as unknown[];
+          const itemVariable = loopData._loopItemVariable as string;
+          const indexVariable = loopData._loopIndexVariable as string | undefined;
+          
+          console.log(`         🔁 Loop detected: ${loopArray.length} items to process`);
+          
+          // Get nodes that should be executed for each loop item
+          const loopNextNodes = this.getNextNodes(currentNodeId);
+          
+          if (loopNextNodes.length === 0) {
+            console.log(`         ⚠️  No nodes after loop, skipping iteration`);
+            // Just store loop result and continue
+            state.nodeResults = {
+              ...state.nodeResults,
+              [currentNodeId]: result.output,
+            };
+            state.metadata.visitedNodes = [...state.metadata.visitedNodes, currentNodeId];
+            break; // End of workflow
+          }
+          
+          // Store original state for restoration after loop
+          const originalNodeResults = { ...state.nodeResults };
+          const originalInput = { ...state.input };
+          
+          // Execute sub-workflow for each item
+          const loopResults: unknown[] = [];
+          const loopErrors: Array<{ index: number; error: string }> = [];
+          
+          for (let i = 0; i < loopArray.length; i++) {
+            const item = loopArray[i];
+            
+            console.log(`         🔄 Processing loop item ${i + 1}/${loopArray.length}`);
+            
+            try {
+              // Update state with current item
+              state.nodeResults = {
+                ...originalNodeResults,
+                [currentNodeId]: result.output,
+                [itemVariable]: item,
+                ...(indexVariable ? { [indexVariable]: i } : {}),
+              };
+              
+              state.input = {
+                ...originalInput,
+                [itemVariable]: item,
+                ...(indexVariable ? { [indexVariable]: i } : {}),
+              };
+              
+              // Execute sub-workflow starting from first node after loop
+              // Create a temporary visited set that excludes the loop node
+              const loopVisited = new Set<string>([currentNodeId]);
+              
+              // Execute each subsequent node for this item
+              let loopNodeId = loopNextNodes[0];
+              let itemSuccess = true;
+              let itemError: string | undefined;
+              
+              while (loopNodeId && !state.error) {
+                if (loopVisited.has(loopNodeId)) {
+                  console.log(`         ⚠️  Circular dependency in loop iteration at node: ${loopNodeId}`);
+                  break;
+                }
+                loopVisited.add(loopNodeId);
+                
+                const loopNode = this.nodes.get(loopNodeId);
+                if (!loopNode) break;
+                
+                const loopNodeInstance = this.nodeInstances.get(loopNodeId);
+                if (!loopNodeInstance) break;
+                
+                console.log(`            🔄 Executing ${loopNodeId} for item ${i + 1}`);
+                
+                const loopContext = {
+                  node: loopNode,
+                  state,
+                  previousResults: state.nodeResults,
+                };
+                
+                const loopResult = await loopNodeInstance.execute(loopContext);
+                
+                // Update state with loop result
+                state.nodeResults = {
+                  ...state.nodeResults,
+                  [loopNodeId]: loopResult.output,
+                };
+                
+                if (!loopResult.success) {
+                  itemSuccess = false;
+                  itemError = loopResult.error?.message || 'Unknown error';
+                  console.log(`            ❌ Item ${i + 1} failed at node ${loopNodeId}: ${itemError}`);
+                  break;
+                }
+                
+                // Get next node for this iteration
+                const nextLoopNodes = this.getNextNodes(loopNodeId);
+                if (nextLoopNodes.length === 0) {
+                  break; // End of sub-workflow for this item
+                }
+                
+                // Handle condition nodes in loop
+                if (loopNode.type === 'condition' && nextLoopNodes.length > 1) {
+                  const conditionResult = loopResult.output as { result?: boolean } | undefined;
+                  loopNodeId = conditionResult?.result === true ? nextLoopNodes[0] : nextLoopNodes[1] || nextLoopNodes[0];
+                } else {
+                  loopNodeId = nextLoopNodes[0];
+                }
+              }
+              
+              loopResults.push({
+                index: i,
+                item,
+                success: itemSuccess,
+                error: itemError,
+              });
+              
+              if (!itemSuccess) {
+                loopErrors.push({
+                  index: i,
+                  error: itemError || 'Unknown error',
+                });
+              }
+              
+            } catch (error) {
+              const errorMsg = error instanceof Error ? error.message : 'Unknown error';
+              console.error(`         ❌ Error processing loop item ${i + 1}:`, errorMsg);
+              loopResults.push({
+                index: i,
+                item,
+                success: false,
+                error: errorMsg,
+              });
+              loopErrors.push({
+                index: i,
+                error: errorMsg,
+              });
+            }
+          }
+          
+          // Restore original state (but keep loop results)
+          state.nodeResults = {
+            ...originalNodeResults,
+            [currentNodeId]: {
+              ...result.output,
+              loopResults,
+              loopErrors: loopErrors.length > 0 ? loopErrors : undefined,
+            },
+          };
+          state.input = originalInput;
+          
+          console.log(`         ✅ Loop completed: ${loopResults.filter((r: any) => r.success).length}/${loopArray.length} successful`);
+          
+          // Continue to nodes after the loop (if any)
+          // The loop has been fully processed, so we need to find nodes that come after all loop iterations
+          // For now, we'll end here - nodes after loop would need special handling
+          const finalNextNodes = this.getNextNodes(currentNodeId);
+          if (finalNextNodes.length > 0) {
+            // There are nodes after the loop - we'll execute them once with aggregated results
+            currentNodeId = finalNextNodes[0];
+            console.log(`         ➡️  Continuing after loop to: ${currentNodeId}`);
+          } else {
+            // End of workflow
+            console.log(`         ✅ End of workflow reached after loop`);
+            break;
+          }
+          
+          state.metadata.visitedNodes = [...state.metadata.visitedNodes, currentNodeId];
+          continue; // Skip normal next node logic
+        }
+
         // Update state with results
         state.nodeResults = {
           ...state.nodeResults,

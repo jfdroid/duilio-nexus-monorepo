@@ -5,6 +5,7 @@ import { api } from '@/lib/api';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@nexus/ui';
 import Link from 'next/link';
 import { useAuth } from '@/hooks/useAuth';
+import { LineChart, Line, BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 
 interface ExecutionStats {
   total: number;
@@ -29,6 +30,7 @@ export default function ExecutionsDashboardPage() {
   const [workflowStats, setWorkflowStats] = useState<WorkflowStats[]>([]);
   const [loading, setLoading] = useState(true);
   const [timeRange, setTimeRange] = useState<'24h' | '7d' | '30d'>('7d');
+  const [timelineData, setTimelineData] = useState<Array<{ date: string; completed: number; failed: number; total: number }>>([]);
 
   useEffect(() => {
     if (!authLoading && user) {
@@ -66,6 +68,25 @@ export default function ExecutionsDashboardPage() {
       const running = executions.filter((e: any) => e.status === 'RUNNING').length;
       const pending = executions.filter((e: any) => e.status === 'PENDING').length;
       const waitingApproval = executions.filter((e: any) => e.status === 'WAITING_APPROVAL').length;
+      
+      // Group by date for timeline chart
+      const executionsByDate = new Map<string, { date: string; completed: number; failed: number; total: number }>();
+      executions.forEach((exec: any) => {
+        const date = new Date(exec.startedAt).toLocaleDateString('pt-BR');
+        if (!executionsByDate.has(date)) {
+          executionsByDate.set(date, { date, completed: 0, failed: 0, total: 0 });
+        }
+        const dayData = executionsByDate.get(date)!;
+        dayData.total++;
+        if (exec.status === 'COMPLETED') dayData.completed++;
+        if (exec.status === 'FAILED') dayData.failed++;
+      });
+      
+      const timelineDataArray = Array.from(executionsByDate.values())
+        .sort((a, b) => new Date(a.date.split('/').reverse().join('-')).getTime() - new Date(b.date.split('/').reverse().join('-')).getTime())
+        .slice(-7); // Last 7 days
+      
+      setTimelineData(timelineDataArray);
 
       setStats({
         total,
@@ -193,24 +214,119 @@ export default function ExecutionsDashboardPage() {
       )}
 
       {stats && stats.total > 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Taxa de Sucesso</CardTitle>
-            <CardDescription>Percentual de execuções concluídas com sucesso</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="w-full bg-gray-200 rounded-full h-8">
-              <div
-                className="bg-green-600 h-8 rounded-full flex items-center justify-center text-white font-medium"
-                style={{
-                  width: `${stats.total > 0 ? (stats.completed / stats.total) * 100 : 0}%`,
-                }}
-              >
-                {stats.total > 0 ? ((stats.completed / stats.total) * 100).toFixed(1) : 0}%
+        <>
+          <Card>
+            <CardHeader>
+              <CardTitle>Taxa de Sucesso</CardTitle>
+              <CardDescription>Percentual de execuções concluídas com sucesso</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="w-full bg-gray-200 rounded-full h-8">
+                <div
+                  className="bg-green-600 h-8 rounded-full flex items-center justify-center text-white font-medium"
+                  style={{
+                    width: `${stats.total > 0 ? (stats.completed / stats.total) * 100 : 0}%`,
+                  }}
+                >
+                  {stats.total > 0 ? ((stats.completed / stats.total) * 100).toFixed(1) : 0}%
+                </div>
               </div>
-            </div>
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+
+          {/* Charts */}
+          <div className="grid gap-4 md:grid-cols-2">
+            <Card>
+              <CardHeader>
+                <CardTitle>Status das Execuções</CardTitle>
+                <CardDescription>Distribuição por status</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <ResponsiveContainer width="100%" height={300}>
+                  <PieChart>
+                    <Pie
+                      data={[
+                        { name: 'Concluídas', value: stats.completed, color: '#22c55e' },
+                        { name: 'Falhas', value: stats.failed, color: '#ef4444' },
+                        { name: 'Em Execução', value: stats.running, color: '#3b82f6' },
+                        { name: 'Pendentes', value: stats.pending, color: '#6b7280' },
+                        { name: 'Aguardando', value: stats.waitingApproval, color: '#eab308' },
+                      ]}
+                      cx="50%"
+                      cy="50%"
+                      labelLine={false}
+                      label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
+                      outerRadius={80}
+                      fill="#8884d8"
+                      dataKey="value"
+                    >
+                      {[
+                        { name: 'Concluídas', value: stats.completed, color: '#22c55e' },
+                        { name: 'Falhas', value: stats.failed, color: '#ef4444' },
+                        { name: 'Em Execução', value: stats.running, color: '#3b82f6' },
+                        { name: 'Pendentes', value: stats.pending, color: '#6b7280' },
+                        { name: 'Aguardando', value: stats.waitingApproval, color: '#eab308' },
+                      ].map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={entry.color} />
+                      ))}
+                    </Pie>
+                    <Tooltip />
+                  </PieChart>
+                </ResponsiveContainer>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Execuções por Status</CardTitle>
+                <CardDescription>Comparação visual</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <ResponsiveContainer width="100%" height={300}>
+                  <BarChart
+                    data={[
+                      { name: 'Concluídas', value: stats.completed },
+                      { name: 'Falhas', value: stats.failed },
+                      { name: 'Em Execução', value: stats.running },
+                      { name: 'Pendentes', value: stats.pending },
+                      { name: 'Aguardando', value: stats.waitingApproval },
+                    ]}
+                  >
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="name" />
+                    <YAxis />
+                    <Tooltip />
+                    <Bar dataKey="value" fill="#3b82f6" />
+                  </BarChart>
+                </ResponsiveContainer>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Timeline Chart */}
+          {timelineData.length > 0 && (
+            <Card>
+              <CardHeader>
+                <CardTitle>Timeline de Execuções</CardTitle>
+                <CardDescription>Últimos 7 dias</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <ResponsiveContainer width="100%" height={300}>
+                  <LineChart data={timelineData}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="date" />
+                    <YAxis />
+                    <Tooltip />
+                    <Legend />
+                    <Line type="monotone" dataKey="total" stroke="#3b82f6" name="Total" />
+                    <Line type="monotone" dataKey="completed" stroke="#22c55e" name="Concluídas" />
+                    <Line type="monotone" dataKey="failed" stroke="#ef4444" name="Falhas" />
+                  </LineChart>
+                </ResponsiveContainer>
+              </CardContent>
+            </Card>
+          )}
+        </>
       )}
 
       {workflowStats.length > 0 && (

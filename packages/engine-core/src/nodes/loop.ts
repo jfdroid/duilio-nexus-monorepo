@@ -130,12 +130,18 @@ export class LoopNode extends BaseNode {
         }
       }
       
+      // Return result with special flag to indicate loop execution
+      // The GraphBuilder will handle executing subsequent nodes for each item
       return this.createSuccessResult({
         itemsProcessed: array.length,
         successful: results.filter(r => (r as any).success).length,
         failed: errors.length,
         results,
         errors: errors.length > 0 ? errors : undefined,
+        _isLoop: true, // Special flag for GraphBuilder
+        _loopArray: array, // Store array for GraphBuilder to iterate
+        _loopItemVariable: nodeData.itemVariable,
+        _loopIndexVariable: nodeData.indexVariable,
       });
     } catch (error) {
       return this.createErrorResult(
