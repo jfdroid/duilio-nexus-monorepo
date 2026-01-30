@@ -362,4 +362,117 @@ export async function workflowRoutes(fastify: FastifyInstance) {
       });
     }
   });
+
+  // Generate workflow from natural language description
+  fastify.post(
+    '/generate',
+    {
+      schema: {
+        body: Type.Object({
+          description: Type.String({ minLength: 10 }),
+        }),
+      },
+    },
+    async (request: FastifyRequest<{ Body: { description: string } }>, reply: FastifyReply) => {
+      const userId = (request.user as any).userId;
+      const { description } = request.body;
+
+      try {
+        // Call LLM to generate workflow structure
+        const ollamaUrl = process.env.OLLAMA_URL || 'http://localhost:11434';
+        const model = process.env.DEFAULT_LLM_MODEL || 'llama2';
+
+        // Generate workflow JSON using LLM
+        const prompt = `Você é um assistente especializado em criar workflows de automação. 
+Crie um workflow JSON baseado nesta descrição: "${description}"
+
+O workflow deve ter:
+- Um nó "start"
+- Nós apropriados para a tarefa (http, llm, email, telegram, etc.)
+- Conexões (edges) entre os nós
+- Configurações básicas nos nós
+
+Retorne APENAS um JSON válido no formato:
+{
+  "name": "Nome do Workflow",
+  "description": "Descrição",
+  "nodes": [...],
+  "edges": [...]
+}
+
+NÃO inclua markdown, explicações ou texto adicional. Apenas o JSON.`;
+
+        const llmResponse = await axios.post(
+          `${ollamaUrl}/api/generate`,
+          {
+            model,
+            prompt,
+            stream: false,
+            options: {
+              temperature: 0.7,
+            },
+          },
+          { timeout: 60000 }
+        );
+
+        let workflowData;
+        try {
+          // Try to extract JSON from response
+          const responseText = llmResponse.data.response;
+          const jsonMatch = responseText.match(/\{[\s\S]*\}/);
+          if (jsonMatch) {
+            workflowData = JSON.parse(jsonMatch[0]);
+          } else {
+            throw new Error('No JSON found in response');
+          }
+        } catch (parseError) {
+          // Fallback: create a simple workflow structure
+          workflowData = {
+            name: description.substring(0, 50),
+            description,
+            nodes: [
+              {
+                id: 'start-1',
+                type: 'start',
+                position: { x: 100, y: 100 },
+                data: { label: 'Início' },
+              },
+            ],
+            edges: [],
+          };
+        }
+
+        // Create workflow in database
+        const workflow = await prisma.workflow.create({
+          data: {
+            userId,
+            name: workflowData.name || description.substring(0, 50),
+            description: workflowData.description || description,
+            nodesJson: workflowData.nodes || [],
+            edgesJson: workflowData.edges || [],
+            triggerType: 'manual',
+            isActive: false,
+          },
+          select: {
+            id: true,
+            name: true,
+            description: true,
+            nodesJson: true,
+            edgesJson: true,
+          },
+        });
+
+        return {
+          workflow,
+          message: 'Workflow gerado com sucesso!',
+        };
+      } catch (error: any) {
+        console.error('Error generating workflow:', error);
+        return reply.status(500).send({
+          error: 'Erro ao gerar workflow',
+          details: error.message,
+        });
+      }
+    }
+  );
 }

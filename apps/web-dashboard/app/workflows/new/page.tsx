@@ -16,6 +16,7 @@ export default function NewWorkflowPage() {
   const [saving, setSaving] = useState(false);
   const shouldShowOnboarding = useWorkflowOnboarding();
   const [showOnboarding, setShowOnboarding] = useState(false);
+  const [showChat, setShowChat] = useState(false);
   
   // Only show onboarding after component mounts (client-side only)
   useEffect(() => {
