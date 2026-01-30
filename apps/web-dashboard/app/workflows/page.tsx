@@ -65,8 +65,10 @@ export default function WorkflowsPage() {
 
   if (authLoading || loading) {
     return (
-      <div className="container mx-auto p-8">
-        <p>Loading...</p>
+      <div className="min-h-screen" style={{ marginTop: '57px', paddingTop: '2rem' }}>
+        <div className="container mx-auto px-4 py-6">
+          <p>Carregando...</p>
+        </div>
       </div>
     );
   }
