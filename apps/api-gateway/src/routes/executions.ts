@@ -13,15 +13,25 @@ export async function executionRoutes(fastify: FastifyInstance) {
   // Get executions
   fastify.get('/', async (request: FastifyRequest) => {
     const userId = (request.user as any).userId;
-    const workflowId = (request.query as any)?.workflowId;
+    const query = request.query as any;
+    const workflowId = query?.workflowId;
+    const startDate = query?.startDate ? new Date(query.startDate) : undefined;
+
+    const where: any = {
+      workflow: {
+        userId,
+        ...(workflowId ? { id: workflowId } : {}),
+      },
+    };
+
+    if (startDate) {
+      where.startedAt = {
+        gte: startDate,
+      };
+    }
 
     const executions = await prisma.execution.findMany({
-      where: {
-        workflow: {
-          userId,
-          ...(workflowId ? { id: workflowId } : {}),
-        },
-      },
+      where,
       include: {
         workflow: {
           select: {
@@ -31,7 +41,7 @@ export async function executionRoutes(fastify: FastifyInstance) {
         },
       },
       orderBy: { startedAt: 'desc' },
-      take: 50,
+      take: 100, // Increased limit for dashboard
     });
 
     return { executions };

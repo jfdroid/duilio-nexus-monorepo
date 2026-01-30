@@ -29,9 +29,15 @@ export function Navbar() {
             </Link>
             <Link
               href="/executions"
-              className={`text-sm ${pathname.startsWith('/executions') ? 'font-semibold' : 'text-muted-foreground'}`}
+              className={`text-sm ${pathname.startsWith('/executions') && !pathname.includes('/dashboard') ? 'font-semibold' : 'text-muted-foreground'}`}
             >
-              Executions
+              Execuções
+            </Link>
+            <Link
+              href="/executions/dashboard"
+              className={`text-sm ${pathname.includes('/executions/dashboard') ? 'font-semibold' : 'text-muted-foreground'}`}
+            >
+              📊 Dashboard
             </Link>
             <Link
               href="/models"

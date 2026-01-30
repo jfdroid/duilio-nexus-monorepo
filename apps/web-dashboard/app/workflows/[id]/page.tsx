@@ -100,8 +100,12 @@ export default function EditWorkflowPage() {
         name: workflow.name,
         nodesJson: graph.nodes,
         edgesJson: graph.edges,
+        triggerType: workflow.triggerType,
+        scheduleCron: workflow.scheduleCron,
+        isActive: workflow.isActive,
       });
       alert('✅ Workflow salvo com sucesso!');
+      fetchWorkflow(); // Reload to get updated data
     } catch (error: any) {
       console.error('Error saving workflow:', error);
       alert(`❌ Erro ao salvar: ${error.response?.data?.error || error.message}`);
@@ -172,6 +176,21 @@ export default function EditWorkflowPage() {
       }
     };
     input.click();
+  };
+
+  const handleScheduleUpdate = async (data: { triggerType: string; scheduleCron?: string; isActive: boolean }) => {
+    try {
+      await api.patch(`/api/workflows/${workflowId}`, {
+        triggerType: data.triggerType,
+        scheduleCron: data.scheduleCron,
+        isActive: data.isActive,
+      });
+      setWorkflow({ ...workflow, ...data });
+      alert('✅ Configurações salvas com sucesso!');
+    } catch (error: any) {
+      console.error('Error updating schedule:', error);
+      alert(`❌ Erro ao salvar configurações: ${error.response?.data?.error || error.message}`);
+    }
   };
 
   if (loading) {
