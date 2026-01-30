@@ -30,7 +30,7 @@ const steps: Step[] = [
     content: (
       <div>
         <h3 className="font-bold mb-2">🟢 Bloco Início</h3>
-        <p>Todo workflow precisa começar com um bloco "Início".</p>
+        <p>Todo workflow precisa começar com um bloco &quot;Início&quot;.</p>
         <p className="mt-2 text-sm text-muted-foreground">
           Clique neste botão para adicionar o ponto de partida do seu workflow.
         </p>

@@ -254,7 +254,7 @@ export default function NewWorkflowPage() {
             </div>
           ) : (
             <div className="text-green-600 dark:text-green-400">
-              ✅ Workflow pronto! Clique em <strong>"💾 Salvar Workflow"</strong> acima para salvar.
+              ✅ Workflow pronto! Clique em <strong>&quot;💾 Salvar Workflow&quot;</strong> acima para salvar.
             </div>
           )}
         </div>

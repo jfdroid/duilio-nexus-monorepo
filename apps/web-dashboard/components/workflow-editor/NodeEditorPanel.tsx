@@ -28,6 +28,7 @@ export function NodeEditorPanel({ selectedNode, onUpdate, onClose, allNodes = []
   const [variableSelectorTarget, setVariableSelectorTarget] = useState<{ field: string; textarea: HTMLTextAreaElement | null } | null>(null);
   const [httpHeadersMode, setHttpHeadersMode] = useState<'visual' | 'json'>('visual');
   const [httpBodyMode, setHttpBodyMode] = useState<'visual' | 'json'>('visual');
+  const [showDocs, setShowDocs] = useState(false);
 
   useEffect(() => {
     if (selectedNode) {
@@ -612,7 +613,7 @@ export function NodeEditorPanel({ selectedNode, onUpdate, onClose, allNodes = []
                 rows={4}
               />
               <p className="text-xs text-muted-foreground mt-1">
-                Use {'{{'}variable{'}}'} para interpolar valores ou clique em "Inserir Variável"
+                Use {'{{'}variable{'}}'} para interpolar valores ou clique em &quot;Inserir Variável&quot;
               </p>
             </div>
             <div>
@@ -693,7 +694,7 @@ export function NodeEditorPanel({ selectedNode, onUpdate, onClose, allNodes = []
                 rows={4}
               />
               <p className="text-xs text-muted-foreground mt-1">
-                Use {'{{'}variable{'}}'} para interpolar valores ou clique em "Inserir Variável"
+                Use {'{{'}variable{'}}'} para interpolar valores ou clique em &quot;Inserir Variável&quot;
               </p>
             </div>
           </div>
@@ -805,7 +806,7 @@ export function NodeEditorPanel({ selectedNode, onUpdate, onClose, allNodes = []
                 rows={6}
               />
               <p className="text-xs text-muted-foreground mt-1">
-                Use {'{{'}variable{'}}'} para interpolar valores ou clique em "Inserir Variável"
+                Use {'{{'}variable{'}}'} para interpolar valores ou clique em &quot;Inserir Variável&quot;
               </p>
             </div>
             <div>
@@ -860,7 +861,7 @@ export function NodeEditorPanel({ selectedNode, onUpdate, onClose, allNodes = []
                 rows={4}
               />
               <p className="text-xs text-muted-foreground mt-1">
-                Use {'{{'}variable{'}}'} para interpolar valores ou clique em "Inserir Variável"
+                Use {'{{'}variable{'}}'} para interpolar valores ou clique em &quot;Inserir Variável&quot;
               </p>
             </div>
             <div>
@@ -916,7 +917,7 @@ export function NodeEditorPanel({ selectedNode, onUpdate, onClose, allNodes = []
                 rows={4}
               />
               <p className="text-xs text-muted-foreground mt-1">
-                Use {'{{'}variable{'}}'} para interpolar valores ou clique em "Inserir Variável"
+                Use {'{{'}variable{'}}'} para interpolar valores ou clique em &quot;Inserir Variável&quot;
               </p>
             </div>
             <div>
@@ -1223,8 +1224,6 @@ export function NodeEditorPanel({ selectedNode, onUpdate, onClose, allNodes = []
         );
     }
   };
-
-  const [showDocs, setShowDocs] = useState(false);
 
   return (
     <div className="w-96 border-l bg-background flex flex-col h-full overflow-hidden">
