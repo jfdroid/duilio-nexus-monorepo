@@ -208,7 +208,7 @@ export function NodePanel({ onAddNode }: NodePanelProps) {
   }, [onAddNode]);
 
   return (
-    <div className="w-64 border-r bg-background flex flex-col h-full" data-tour="node-panel">
+    <div className="w-64 border-r bg-background flex flex-col h-full overflow-hidden" data-tour="node-panel">
       {/* Header fixo */}
       <div className="p-4 border-b flex-shrink-0">
         <h3 className="font-semibold mb-2">Adicionar Bloco</h3>
@@ -218,7 +218,7 @@ export function NodePanel({ onAddNode }: NodePanelProps) {
       </div>
       
       {/* Conteúdo scrollable */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-2">
+      <div className="flex-1 overflow-y-auto p-4 space-y-2 min-h-0">
         <Button
           variant="outline"
           className="w-full justify-start"

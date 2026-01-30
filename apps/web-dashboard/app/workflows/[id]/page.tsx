@@ -210,10 +210,17 @@ export default function EditWorkflowPage() {
     );
   }
 
+  // Calcular altura do header e footer para sidebars
+  const headerHeight = 80; // Aproximadamente altura do header
+  const footerHeight = 40; // Aproximadamente altura do footer
+
   return (
     <div className="h-screen flex flex-col overflow-hidden">
-      {/* Header fixo - não scrolla */}
-      <div className="border-b bg-background p-4 flex items-center justify-between flex-shrink-0 z-40">
+      {/* Header fixo - sempre visível, não scrolla */}
+      <div 
+        className="border-b bg-background p-4 flex items-center justify-between flex-shrink-0 z-50"
+        style={{ position: 'sticky', top: 0 }}
+      >
         <div>
           <h1 className="text-2xl font-bold">{workflow.name}</h1>
           <p className="text-sm text-muted-foreground">Editando workflow</p>
@@ -241,20 +248,18 @@ export default function EditWorkflowPage() {
         </div>
       </div>
       
-      {/* Área principal - Editor + Sidebar */}
+      {/* Área principal - Editor + Sidebars */}
       <div className="flex gap-4 flex-1 overflow-hidden min-h-0 relative">
-        {/* Sidebar de Configurações - Fixa durante scroll */}
+        {/* Sidebar de Configurações - Com scroll interno, respeitando header/footer */}
         {configPanelOpen && (
           <div 
-            className="fixed left-0 w-80 border-r bg-background flex flex-col shadow-2xl z-50"
+            className="w-80 border-r bg-background flex flex-col shadow-lg z-40"
             style={{ 
               width: '320px',
               maxWidth: '320px',
               minWidth: '320px',
-              top: '0px',
-              bottom: '0px',
-              height: '100vh',
-              maxHeight: '100vh'
+              height: '100%',
+              maxHeight: '100%'
             }}
           >
             <div className="border-b p-3 flex items-center justify-between bg-muted/50 flex-shrink-0">
@@ -267,7 +272,7 @@ export default function EditWorkflowPage() {
                 ✕
               </button>
             </div>
-            <div className="flex-1 overflow-y-auto p-4" style={{ maxHeight: 'calc(100vh - 60px)' }}>
+            <div className="flex-1 overflow-y-auto p-4 min-h-0">
               <ScheduleConfig
                 triggerType={workflow?.triggerType || 'manual'}
                 scheduleCron={workflow?.scheduleCron || null}
@@ -278,47 +283,41 @@ export default function EditWorkflowPage() {
           </div>
         )}
         
-        {/* Container do editor com margem quando sidebar está aberta */}
-        <div 
-          className="flex-1 overflow-hidden min-w-0 transition-all duration-200"
-          style={{ 
-            marginLeft: configPanelOpen ? '336px' : '0' // 320px + 16px gap
-          }}
-        >
+        {/* Container do editor - com scroll próprio */}
+        <div className="flex-1 overflow-hidden min-w-0">
           <WorkflowEditor
-          key={workflowId} // Force remount only when workflow ID changes
-          initialNodes={graph.nodes}
-          initialEdges={graph.edges}
-          onNodesChange={(nodes) => {
-            // Use functional update to avoid stale closure
-            setGraph(prev => {
-              const nodesStr = JSON.stringify(nodes);
-              const prevNodesStr = JSON.stringify(prev.nodes);
-              // Only update if actually different
-              if (nodesStr !== prevNodesStr) {
-                return { ...prev, nodes };
-              }
-              return prev;
-            });
-          }}
-          onEdgesChange={(edges) => {
-            // Use functional update to avoid stale closure
-            setGraph(prev => {
-              const edgesStr = JSON.stringify(edges);
-              const prevEdgesStr = JSON.stringify(prev.edges);
-              // Only update if actually different
-              if (edgesStr !== prevEdgesStr) {
-                return { ...prev, edges };
-              }
-              return prev;
-            });
-          }}
-        />
+            key={workflowId}
+            initialNodes={graph.nodes}
+            initialEdges={graph.edges}
+            onNodesChange={(nodes) => {
+              setGraph(prev => {
+                const nodesStr = JSON.stringify(nodes);
+                const prevNodesStr = JSON.stringify(prev.nodes);
+                if (nodesStr !== prevNodesStr) {
+                  return { ...prev, nodes };
+                }
+                return prev;
+              });
+            }}
+            onEdgesChange={(edges) => {
+              setGraph(prev => {
+                const edgesStr = JSON.stringify(edges);
+                const prevEdgesStr = JSON.stringify(prev.edges);
+                if (edgesStr !== prevEdgesStr) {
+                  return { ...prev, edges };
+                }
+                return prev;
+              });
+            }}
+          />
         </div>
       </div>
       
-      {/* Footer fixo - não scrolla */}
-      <footer className="border-t bg-background px-4 py-2 text-xs text-muted-foreground flex items-center justify-between flex-shrink-0">
+      {/* Footer fixo - sempre visível, não scrolla */}
+      <footer 
+        className="border-t bg-background px-4 py-2 text-xs text-muted-foreground flex items-center justify-between flex-shrink-0 z-50"
+        style={{ position: 'sticky', bottom: 0 }}
+      >
         <div>
           <span className="font-medium">DuilioBot</span> - Plataforma de Automação com IA
         </div>
