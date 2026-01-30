@@ -8,24 +8,33 @@ import type { ApprovalNode as ApprovalNodeType } from '@nexus/shared-types';
 
 export class ApprovalNode extends BaseNode {
   async execute(context: NodeContext): Promise<NodeResult> {
-    // Check if approval was already provided
-    const approvalResponse = context.state.waitingForApproval;
-    
-    if (approvalResponse && approvalResponse.nodeId === context.node.id) {
-      // Approval was already handled, continue
+    // Check if approval was already granted (resuming after approval)
+    if (context.state.metadata.approvalGranted && context.state.waitingForApproval?.nodeId === context.node.id) {
+      // Approval was granted, continue execution
+      console.log(`   ✅ Approval granted, continuing past approval node: ${context.node.id}`);
       return this.createSuccessResult({
         approved: true,
         message: 'Approval granted',
       });
     }
 
-    // Request approval - suspend execution
+    // Check if we're waiting for approval on this node
+    if (context.state.waitingForApproval?.nodeId === context.node.id) {
+      // Still waiting, don't execute again
+      return {
+        success: false,
+        error: {
+          message: 'WAITING_APPROVAL',
+        },
+      };
+    }
+
+    // First time reaching this node - request approval
     return {
       success: false,
       error: {
         message: 'WAITING_APPROVAL',
       },
-      // This will be handled by the executor
     };
   }
 

@@ -13,15 +13,25 @@ export async function executionRoutes(fastify: FastifyInstance) {
   // Get executions
   fastify.get('/', async (request: FastifyRequest) => {
     const userId = (request.user as any).userId;
-    const workflowId = (request.query as any)?.workflowId;
+    const query = request.query as any;
+    const workflowId = query?.workflowId;
+    const startDate = query?.startDate ? new Date(query.startDate) : undefined;
+
+    const where: any = {
+      workflow: {
+        userId,
+        ...(workflowId ? { id: workflowId } : {}),
+      },
+    };
+
+    if (startDate) {
+      where.startedAt = {
+        gte: startDate,
+      };
+    }
 
     const executions = await prisma.execution.findMany({
-      where: {
-        workflow: {
-          userId,
-          ...(workflowId ? { id: workflowId } : {}),
-        },
-      },
+      where,
       include: {
         workflow: {
           select: {
@@ -31,10 +41,44 @@ export async function executionRoutes(fastify: FastifyInstance) {
         },
       },
       orderBy: { startedAt: 'desc' },
-      take: 50,
+      take: 100, // Increased limit for dashboard
     });
 
-    return { executions };
+    // Extract metadata from currentState for each execution
+    const executionsWithMetadata = executions.map((execution) => {
+      const currentState = execution.currentState as any;
+      const metadata = currentState?.metadata || {};
+      
+      // Extract error from currentState or use execution-level error
+      let error: { message: string; nodeId?: string } | undefined;
+      if (currentState?.error) {
+        error = {
+          message: currentState.error.message || execution.errorMessage || 'Erro desconhecido',
+          nodeId: currentState.error.nodeId,
+        };
+      } else if (execution.errorMessage) {
+        error = {
+          message: execution.errorMessage,
+          nodeId: undefined,
+        };
+      }
+
+      return {
+        id: execution.id,
+        status: execution.status,
+        startedAt: execution.startedAt,
+        finishedAt: execution.finishedAt,
+        durationMs: execution.durationMs,
+        workflow: execution.workflow,
+        metadata: {
+          visitedNodes: metadata.visitedNodes || [],
+          currentNodeId: metadata.currentNodeId || currentState?.currentNodeId,
+        },
+        error,
+      };
+    });
+
+    return { executions: executionsWithMetadata };
   });
 
   // Get execution by ID
@@ -55,6 +99,8 @@ export async function executionRoutes(fastify: FastifyInstance) {
             id: true,
             name: true,
             description: true,
+            nodesJson: true,
+            edgesJson: true,
           },
         },
       },

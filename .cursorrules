@@ -1,0 +1,52 @@
+# DuilioBot - Cursor Rules
+
+## Informações Sensíveis e Credenciais
+
+⚠️ **IMPORTANTE**: Informações sensíveis (tokens, senhas, chaves API) estão armazenadas em arquivo FORA do repositório:
+
+**Localização:** `/Users/jeffersonsilva/Desen/duilio-bot-credentials.md`
+
+Este arquivo contém:
+- Tokens de bots (Telegram, etc.)
+- Credenciais de APIs
+- Chaves de acesso
+- Outras informações sensíveis
+
+**REGRAS:**
+- NUNCA commitar credenciais no repositório Git
+- NUNCA incluir tokens/senhas em código fonte
+- SEMPRE usar variáveis de ambiente ou arquivo externo para credenciais
+- SEMPRE referenciar o arquivo de credenciais quando necessário configurar workflows
+
+## Telegram Bot
+
+O bot `my_duilio_bot` está configurado e pronto para uso em workflows.
+
+**Token:** Verificar em `/Users/jeffersonsilva/Desen/duilio-bot-credentials.md`
+
+Ao configurar nós Telegram em workflows:
+- Usar o token do arquivo de credenciais
+- Obter Chat ID via API do Telegram
+- Não hardcodar credenciais no código
+
+## Estrutura do Projeto
+
+- **Monorepo:** Turborepo com pnpm
+- **Backend:** Fastify 5.x (API Gateway)
+- **Frontend:** Next.js 14 (App Router)
+- **Worker:** BullMQ + Redis
+- **Database:** PostgreSQL 16 + Prisma
+- **AI:** Ollama (local LLM)
+
+## Convenções
+
+- Usar TypeScript em todos os projetos
+- Seguir Clean Architecture
+- Testes com Vitest e Playwright
+- Commits descritivos e em português
+
+## Workflows
+
+- Templates em `apps/web-dashboard/app/workflows/templates/templates-data.ts`
+- Nós customizados em `packages/engine-core/src/nodes/`
+- Validação com Zod schemas em `packages/shared-types/src/zod/`

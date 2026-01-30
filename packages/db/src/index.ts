@@ -5,7 +5,7 @@
  * to ensure connection pooling across the monorepo.
  */
 
-import { PrismaClient } from './generated';
+import { PrismaClient } from '@prisma/client';
 
 // Prevent multiple instances in development (hot reload)
 const globalForPrisma = globalThis as unknown as {
@@ -32,8 +32,8 @@ if (process.env.NODE_ENV !== 'production') {
 }
 
 // Export Prisma types
-export type { Prisma } from './generated';
-export * from './generated';
+export type { Prisma } from '@prisma/client';
+export * from '@prisma/client';
 
 // Helper function to disconnect (useful for tests)
 export async function disconnect() {

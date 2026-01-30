@@ -64,6 +64,8 @@ ollama-data/
 *.key
 *.crt
 secrets/
+*-credentials.md
+duilio-bot-credentials.md
 
 # Temporary files
 tmp/

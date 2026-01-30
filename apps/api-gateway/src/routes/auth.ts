@@ -48,13 +48,11 @@ export async function authRoutes(fastify: FastifyInstance) {
           email,
           password: hashedPassword,
           name,
-          credits: parseInt(process.env.DEFAULT_CREDITS || '100'),
         },
         select: {
           id: true,
           email: true,
           name: true,
-          credits: true,
           createdAt: true,
         },
       });
@@ -107,7 +105,6 @@ export async function authRoutes(fastify: FastifyInstance) {
           id: user.id,
           email: user.email,
           name: user.name,
-          credits: user.credits,
         },
         token,
       };

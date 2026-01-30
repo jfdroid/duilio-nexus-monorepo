@@ -14,8 +14,6 @@ export type ExecutionStatus =
 
 export type TriggerType = 'webhook' | 'schedule' | 'manual' | 'event';
 
-export type CreditTransactionType = 'DEBIT' | 'CREDIT' | 'PURCHASE' | 'REFUND';
-
 export type LogLevel = 'info' | 'warn' | 'error' | 'debug';
 
 export interface LogEntry {

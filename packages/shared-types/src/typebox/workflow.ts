@@ -79,11 +79,26 @@ export const ApprovalNodeSchema = Type.Intersect([
 ]);
 export type ApprovalNode = Static<typeof ApprovalNodeSchema>;
 
+export const LoopNodeSchema = Type.Intersect([
+  BaseNodeSchema,
+  Type.Object({
+    type: Type.Literal('loop'),
+    data: Type.Object({
+      label: Type.String(),
+      arraySource: Type.String(),
+      itemVariable: Type.String(),
+      indexVariable: Type.Optional(Type.String()),
+    }),
+  }),
+]);
+export type LoopNode = Static<typeof LoopNodeSchema>;
+
 export const WorkflowNodeSchema = Type.Union([
   StartNodeSchema,
   LLMNodeSchema,
   HttpNodeSchema,
   ApprovalNodeSchema,
+  LoopNodeSchema,
   BaseNodeSchema,
 ]);
 export type WorkflowNode = Static<typeof WorkflowNodeSchema>;

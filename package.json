@@ -13,11 +13,19 @@
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md}\"",
     "db:generate": "turbo run db:generate",
     "db:migrate": "turbo run db:migrate",
-    "db:studio": "turbo run db:studio"
+    "db:studio": "turbo run db:studio",
+    "db:seed": "turbo run db:seed",
+    "test:ollama": "tsx scripts/test-ollama.js",
+    "test:ollama:models": "node scripts/test-ollama-models.js",
+    "test:backend": "node scripts/test-backend.js",
+    "test:backend:auto": "node scripts/test-with-server.js"
   },
   "devDependencies": {
     "@types/node": "^20.11.0",
+    "axios": "^1.6.5",
+    "dotenv": "^16.6.1",
     "prettier": "^3.2.4",
+    "tsx": "^4.7.1",
     "turbo": "^1.11.3",
     "typescript": "^5.3.3"
   },
@@ -25,5 +33,9 @@
     "node": ">=20.0.0",
     "pnpm": ">=8.0.0"
   },
-  "packageManager": "pnpm@8.15.0"
+  "packageManager": "pnpm@8.15.0",
+  "dependencies": {
+    "@types/bcrypt": "^5.0.2",
+    "bcrypt": "^5.1.1"
+  }
 }

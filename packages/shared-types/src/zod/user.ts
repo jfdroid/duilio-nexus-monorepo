@@ -20,7 +20,6 @@ export const UserSchema = z.object({
   id: UUIDSchema,
   email: z.string().email(),
   name: z.string().nullable(),
-  credits: z.number().int().min(0),
   createdAt: z.date(),
   updatedAt: z.date(),
 });
