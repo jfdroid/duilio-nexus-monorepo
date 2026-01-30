@@ -313,7 +313,7 @@ export function NodeDocumentation({ nodeType }: NodeDocumentationProps) {
           <CardTitle>Documentação não disponível</CardTitle>
         </CardHeader>
         <CardContent>
-          <p>Documentação para o tipo "{nodeType}" ainda não foi criada.</p>
+          <p>Documentação para o tipo &quot;{nodeType}&quot; ainda não foi criada.</p>
         </CardContent>
       </Card>
     );
