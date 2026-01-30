@@ -1008,7 +1008,7 @@ export function NodeEditorPanel({ selectedNode, onUpdate, onClose }: NodeEditorP
   const [showDocs, setShowDocs] = useState(false);
 
   return (
-    <div className="w-96 border-l bg-background flex flex-col h-full">
+    <div className="w-96 border-l bg-background flex flex-col h-full overflow-hidden">
       <div className="p-4 border-b flex items-center justify-between">
         <h3 className="font-semibold text-lg">Configurar Bloco</h3>
         <div className="flex gap-2">
@@ -1021,7 +1021,7 @@ export function NodeEditorPanel({ selectedNode, onUpdate, onClose }: NodeEditorP
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-4 pb-32">
+      <div className="flex-1 overflow-y-auto p-4 pb-32 min-h-0">
         {showDocs ? (
           <NodeDocumentation nodeType={selectedNode.type} />
         ) : (
