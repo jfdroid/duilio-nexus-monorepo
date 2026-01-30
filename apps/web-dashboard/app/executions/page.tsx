@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { api } from '@/lib/api';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, Badge } from '@nexus/ui';
+import { Card, CardContent, CardTitle, Badge } from '@nexus/ui';
 import Link from 'next/link';
 
 interface Execution {
