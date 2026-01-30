@@ -80,9 +80,6 @@ NODE_ENV=development
 WORKER_CONCURRENCY=5
 WORKER_MAX_ATTEMPTS=3
 
-# Credits System
-DEFAULT_CREDITS=100
-CREDIT_COST_PER_LLM_CALL=1
 EOF
     echo -e "${GREEN}✅ Arquivo .env criado${NC}"
 else
@@ -91,7 +88,7 @@ fi
 echo ""
 
 # 4. Copiar .env para apps se não existirem
-for app in api-gateway worker-engine web-dashboard admin-dashboard; do
+for app in api-gateway worker-engine web-dashboard; do
     if [ ! -f "apps/$app/.env" ]; then
         echo "📝 Copiando .env para apps/$app/..."
         cp .env "apps/$app/.env"
@@ -131,7 +128,7 @@ echo -e "${GREEN}✅ Infraestrutura iniciada com sucesso!${NC}"
 echo ""
 echo "📋 Próximos passos:"
 echo ""
-echo "   Abra 4 terminais separados e execute:"
+echo "   Abra 3 terminais separados e execute:"
 echo ""
 echo -e "   ${YELLOW}Terminal 1 - API Gateway:${NC}"
 echo "   cd apps/api-gateway && pnpm dev"
@@ -142,12 +139,8 @@ echo ""
 echo -e "   ${YELLOW}Terminal 3 - Web Dashboard:${NC}"
 echo "   cd apps/web-dashboard && pnpm dev"
 echo ""
-echo -e "   ${YELLOW}Terminal 4 - Admin Dashboard:${NC}"
-echo "   cd apps/admin-dashboard && pnpm dev"
-echo ""
 echo "   Depois acesse:"
 echo "   - Web Dashboard: http://localhost:3001"
-echo "   - Admin Dashboard: http://localhost:3002"
 echo "   - API Gateway: http://localhost:3000"
 echo ""
 echo -e "${GREEN}🚀 Tudo pronto!${NC}"

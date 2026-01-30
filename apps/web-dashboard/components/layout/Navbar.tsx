@@ -1,5 +1,6 @@
 'use client';
 
+import { useState, useRef, useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@nexus/ui';
@@ -9,13 +10,36 @@ import { ThemeToggle } from './ThemeToggle';
 export function Navbar() {
   const pathname = usePathname();
   const { user, logout } = useAuth();
+  const [showUserMenu, setShowUserMenu] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  // Close menu when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setShowUserMenu(false);
+      }
+    };
+
+    if (showUserMenu) {
+      document.addEventListener('mousedown', handleClickOutside);
+      return () => document.removeEventListener('mousedown', handleClickOutside);
+    }
+    return undefined;
+  }, [showUserMenu]);
 
   if (pathname.startsWith('/auth')) {
     return null;
   }
 
+  const userInitials = user?.name 
+    ? user.name.split(' ').map((n: string) => n[0]).join('').toUpperCase().slice(0, 2)
+    : user?.email 
+    ? user.email[0].toUpperCase()
+    : 'U';
+
   return (
-    <nav className="border-b bg-background">
+    <nav className="sticky top-0 z-50 border-b bg-background shadow-sm">
       <div className="container mx-auto px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-6">
           <Link href="/workflows" className="text-xl font-bold">
@@ -61,16 +85,42 @@ export function Navbar() {
           </div>
         </div>
         <div className="flex items-center gap-4">
+          <ThemeToggle />
           {user && (
-            <div className="text-sm">
-              <span className="text-muted-foreground">Credits: </span>
-              <span className="font-semibold">{user.credits || 0}</span>
+            <div className="relative" ref={menuRef}>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setShowUserMenu(!showUserMenu)}
+                className="flex items-center gap-2"
+              >
+                <div className="w-6 h-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xs font-semibold">
+                  {userInitials}
+                </div>
+                <span className="hidden sm:inline">{user.name || user.email?.split('@')[0] || 'Usuário'}</span>
+                <span className="text-muted-foreground">▼</span>
+              </Button>
+              {showUserMenu && (
+                <div className="absolute right-0 mt-2 w-56 bg-background border rounded-md shadow-lg z-50">
+                  <div className="p-3 border-b">
+                    <div className="font-semibold text-sm">{user.name || 'Usuário'}</div>
+                    <div className="text-xs text-muted-foreground">{user.email}</div>
+                  </div>
+                  <div className="p-1">
+                    <button
+                      onClick={() => {
+                        setShowUserMenu(false);
+                        logout();
+                      }}
+                      className="w-full text-left px-3 py-2 text-sm hover:bg-muted rounded-md flex items-center gap-2"
+                    >
+                      🚪 Sair
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           )}
-          <ThemeToggle />
-          <Button variant="outline" size="sm" onClick={logout}>
-            Logout
-          </Button>
         </div>
       </div>
     </nav>

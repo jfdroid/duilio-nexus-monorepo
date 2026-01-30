@@ -39,6 +39,17 @@ export default function ModelsPage() {
     }
   }, []);
 
+  // Auto-refresh models every 5 seconds if Ollama is available
+  useEffect(() => {
+    if (health?.available) {
+      const interval = setInterval(() => {
+        fetchModels();
+      }, 5000);
+      return () => clearInterval(interval);
+    }
+    return undefined;
+  }, [health?.available]);
+
   const handleModelSelect = (modelName: string) => {
     setSelectedModel(modelName);
     localStorage.setItem('selectedOllamaModel', modelName);
@@ -60,11 +71,36 @@ export default function ModelsPage() {
 
   const fetchModels = async () => {
     try {
+      setLoading(true);
       const response = await api.get('/api/ollama/models');
-      setModels(response.data.models || []);
+      const modelsData = response.data.models || [];
+      
+      // Format models with proper status
+      const formattedModels = modelsData.map((model: any) => ({
+        name: model.name,
+        size: model.size,
+        modifiedAt: model.modifiedAt || model.modified_at,
+        digest: model.digest,
+        details: model.details,
+        sizeGB: model.size ? (model.size / 1024 / 1024 / 1024).toFixed(2) + ' GB' : null,
+        status: 'installed', // All models returned are installed
+      }));
+      
+      setModels(formattedModels);
+      
+      // Notify other components that models were updated
+      window.dispatchEvent(new CustomEvent('models-updated'));
     } catch (error: any) {
       console.error('Error fetching models:', error);
       setModels([]);
+      // Update health if models fetch fails
+      if (error.response?.status === 503 || error.code === 'ECONNREFUSED') {
+        setHealth({
+          available: false,
+          url: 'http://localhost:11434',
+          error: 'Ollama não está respondendo',
+        });
+      }
     } finally {
       setLoading(false);
     }
@@ -112,8 +148,16 @@ export default function ModelsPage() {
             fetchHealth();
             fetchModels();
           }}
+          disabled={loading}
         >
-          🔄 Atualizar
+          {loading ? (
+            <>
+              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-current mr-2 inline-block"></div>
+              Atualizando...
+            </>
+          ) : (
+            '🔄 Atualizar'
+          )}
         </Button>
       </div>
 
@@ -188,12 +232,34 @@ export default function ModelsPage() {
         {models.length === 0 ? (
           <Card>
             <CardContent className="py-12 text-center">
-              <p className="text-muted-foreground mb-2">
-                Nenhum modelo disponível.
-              </p>
-              <p className="text-xs text-muted-foreground">
-                Instale modelos diretamente no Ollama usando: <code className="bg-muted px-2 py-1 rounded">ollama pull &lt;modelo&gt;</code>
-              </p>
+              {health?.available ? (
+                <>
+                  <p className="text-muted-foreground mb-2">
+                    Nenhum modelo instalado.
+                  </p>
+                  <p className="text-xs text-muted-foreground mb-4">
+                    Instale modelos diretamente no Ollama usando:
+                  </p>
+                  <div className="bg-muted p-3 rounded-md inline-block">
+                    <code className="text-sm">docker exec nexus-ollama ollama pull llama2</code>
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-4">
+                    Ou use: <code className="bg-muted px-2 py-1 rounded">ollama pull mistral</code>
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p className="text-destructive mb-2 font-semibold">
+                    ⚠️ Ollama não está disponível
+                  </p>
+                  <p className="text-xs text-muted-foreground mb-4">
+                    Verifique se o Ollama está rodando:
+                  </p>
+                  <div className="bg-muted p-3 rounded-md inline-block">
+                    <code className="text-sm">docker compose ps ollama</code>
+                  </div>
+                </>
+              )}
             </CardContent>
           </Card>
         ) : (
@@ -208,15 +274,17 @@ export default function ModelsPage() {
                 <CardHeader>
                   <div className="flex items-start justify-between">
                     <div className="flex-1">
-                      <CardTitle className="text-lg">{model.name}</CardTitle>
+                      <CardTitle className="text-lg">{model.name.split(':')[0]}</CardTitle>
                       <CardDescription>
                         {model.sizeGB ? `${model.sizeGB} GB` : 'Tamanho desconhecido'}
                       </CardDescription>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <Badge variant="secondary">✅ Disponível</Badge>
+                    <div className="flex flex-col items-end gap-1">
+                      <Badge variant="default" className="bg-green-600">
+                        ✅ Instalado
+                      </Badge>
                       {selectedModel === model.name && (
-                        <Badge variant="default" className="bg-blue-600">
+                        <Badge variant="default" className="bg-blue-600 text-xs">
                           ⭐ Padrão
                         </Badge>
                       )}
@@ -225,16 +293,14 @@ export default function ModelsPage() {
                 </CardHeader>
                 <CardContent className="space-y-3">
                   <div className="text-sm space-y-1">
+                    <div>
+                      <span className="text-muted-foreground">Status: </span>
+                      <span className="font-medium text-green-600">✅ Disponível</span>
+                    </div>
                     {model.modifiedAt && (
                       <div>
                         <span className="text-muted-foreground">Modificado: </span>
                         <span>{new Date(model.modifiedAt).toLocaleDateString('pt-BR')}</span>
-                      </div>
-                    )}
-                    {model.digest && (
-                      <div>
-                        <span className="text-muted-foreground">Digest: </span>
-                        <span className="font-mono text-xs">{model.digest.substring(0, 12)}...</span>
                       </div>
                     )}
                   </div>

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
-import { Button, Card, CardContent, CardHeader, CardTitle } from '@nexus/ui';
+import { Button } from '@nexus/ui';
 import { api } from '@/lib/api';
 import type { WorkflowGraph } from '@nexus/shared-types';
 
@@ -17,7 +17,7 @@ export function WorkflowChat() {
     {
       id: '1',
       role: 'assistant',
-      content: 'Olá! Sou o assistente do DuilioBot. Descreva o workflow que você quer criar e eu vou gerar para você! 🚀\n\nExemplo: "Crie um workflow que envia email quando receber um webhook do GitHub"',
+      content: '👋 Olá! Sou o assistente de IA do DuilioBot.\n\n**Como funciona:**\n1. Você descreve o que precisa\n2. Eu crio o workflow automaticamente\n3. O workflow aparece no editor para você editar\n\n**Exemplos:**\n• "Crie um workflow que envia email quando receber webhook do GitHub"\n• "Workflow que busca dados de API, processa com IA e envia por Telegram"\n• "Automação que monitora preços e envia alerta quando baixar"',
     },
   ]);
   const [input, setInput] = useState('');
@@ -53,13 +53,16 @@ export function WorkflowChat() {
 
       const workflow = response.data.workflow;
 
+      const nodes = Array.isArray(workflow.nodesJson) ? workflow.nodesJson : [];
+      const edges = Array.isArray(workflow.edgesJson) ? workflow.edgesJson : [];
+      
       const assistantMessage: Message = {
         id: (Date.now() + 1).toString(),
         role: 'assistant',
-        content: `✅ Workflow gerado com sucesso!\n\n**${workflow.name}**\n${workflow.description || ''}\n\nClique em "Importar Workflow" para adicionar ao seu editor.`,
+        content: `✅ **Workflow gerado com sucesso!**\n\n**${workflow.name}**\n${workflow.description || 'Workflow de automação gerado por IA'}\n\n📊 **Estrutura:**\n• ${nodes.length} blocos criados\n• ${edges.length} conexões configuradas\n\n🔄 O workflow será importado automaticamente em 2 segundos...`,
         workflow: {
-          nodes: workflow.nodesJson || [],
-          edges: workflow.edgesJson || [],
+          nodes,
+          edges,
         },
       };
 
@@ -76,6 +79,8 @@ export function WorkflowChat() {
     }
   };
 
+  const [importedWorkflows, setImportedWorkflows] = useState<Set<string>>(new Set());
+  
   const handleImportWorkflow = (workflow: WorkflowGraph) => {
     // Emitir evento para o componente pai importar o workflow
     window.dispatchEvent(
@@ -83,63 +88,130 @@ export function WorkflowChat() {
     );
   };
 
+  // Auto-import workflow when generated (only once per workflow)
+  useEffect(() => {
+    const lastMessage = messages[messages.length - 1];
+    if (
+      lastMessage?.workflow && 
+      lastMessage.role === 'assistant' &&
+      !importedWorkflows.has(lastMessage.id)
+    ) {
+      // Auto-import after a short delay to show the success message
+      const timer = setTimeout(() => {
+        window.dispatchEvent(
+          new CustomEvent('import-workflow', { detail: lastMessage.workflow! })
+        );
+        setImportedWorkflows(prev => new Set([...prev, lastMessage.id]));
+      }, 2500);
+      return () => clearTimeout(timer);
+    }
+    return undefined;
+  }, [messages, importedWorkflows]);
+
   return (
-    <Card className="h-full flex flex-col">
-      <CardHeader>
-        <CardTitle>💬 Criar Workflow por Chat</CardTitle>
-      </CardHeader>
-      <CardContent className="flex-1 flex flex-col overflow-hidden">
-        <div className="flex-1 overflow-y-auto space-y-4 mb-4">
-          {messages.map((msg) => (
+    <div className="h-full flex flex-col bg-background border-l">
+      {/* Header */}
+      <div className="border-b p-4 bg-gradient-to-r from-purple-50 to-indigo-50 dark:from-purple-950 dark:to-indigo-950">
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="text-lg font-bold flex items-center gap-2">
+              💬 Assistente de IA
+            </h2>
+            <p className="text-xs text-muted-foreground mt-1">
+              Descreva o que você precisa e eu crio o workflow automaticamente
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Messages */}
+      <div className="flex-1 overflow-y-auto p-4 space-y-4">
+        {messages.map((msg) => (
+          <div
+            key={msg.id}
+            className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
+          >
             <div
-              key={msg.id}
-              className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
+              className={`max-w-[85%] rounded-lg p-4 shadow-sm ${
+                msg.role === 'user'
+                  ? 'bg-blue-600 text-white'
+                  : 'bg-muted border text-foreground'
+              }`}
             >
-              <div
-                className={`max-w-[80%] rounded-lg p-3 ${
-                  msg.role === 'user'
-                    ? 'bg-blue-600 text-white'
-                    : 'bg-muted text-foreground'
-                }`}
-              >
-                <p className="whitespace-pre-wrap">{msg.content}</p>
-                {msg.workflow && (
-                  <Button
-                    size="sm"
-                    className="mt-2"
-                    onClick={() => handleImportWorkflow(msg.workflow!)}
-                  >
-                    📥 Importar Workflow
-                  </Button>
+              <div className="whitespace-pre-wrap text-sm leading-relaxed">
+                {msg.content.split('**').map((part, i) => 
+                  i % 2 === 1 ? <strong key={i}>{part}</strong> : part
                 )}
               </div>
+              {msg.workflow && (
+                <div className="mt-3 pt-3 border-t border-border/50">
+                  <div className="flex items-center gap-2 mb-2">
+                    <span className="text-xs font-semibold">📋 Workflow Gerado:</span>
+                    <span className="text-xs bg-green-100 dark:bg-green-900 px-2 py-1 rounded">
+                      {msg.workflow.nodes.length} blocos • {msg.workflow.edges.length} conexões
+                    </span>
+                  </div>
+                  <Button
+                    size="sm"
+                    className="w-full bg-green-600 hover:bg-green-700 text-white"
+                    onClick={() => handleImportWorkflow(msg.workflow!)}
+                  >
+                    ✅ Importar Automaticamente
+                  </Button>
+                  <p className="text-xs text-muted-foreground mt-2 text-center">
+                    (Será importado automaticamente em 2 segundos...)
+                  </p>
+                </div>
+              )}
             </div>
-          ))}
-          {loading && (
-            <div className="flex justify-start">
-              <div className="bg-muted rounded-lg p-3">
-                <p>🤔 Pensando...</p>
+          </div>
+        ))}
+        {loading && (
+          <div className="flex justify-start">
+            <div className="bg-muted border rounded-lg p-4 max-w-[85%]">
+              <div className="flex items-center gap-2">
+                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-primary"></div>
+                <p className="text-sm">🤔 Analisando sua descrição e gerando workflow...</p>
               </div>
             </div>
-          )}
-          <div ref={messagesEndRef} />
-        </div>
+          </div>
+        )}
+        <div ref={messagesEndRef} />
+      </div>
 
+      {/* Input */}
+      <div className="border-t p-4 bg-background">
         <div className="flex gap-2">
-          <input
-            type="text"
+          <textarea
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            onKeyPress={(e) => e.key === 'Enter' && handleSend()}
-            placeholder="Descreva o workflow que você quer criar..."
-            className="flex-1 px-4 py-2 border rounded-md bg-background"
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                handleSend();
+              }
+            }}
+            placeholder="Exemplo: Crie um workflow que envia email quando receber um webhook do GitHub com novo commit..."
+            className="flex-1 px-4 py-3 border rounded-lg bg-background resize-none"
             disabled={loading}
+            rows={3}
           />
-          <Button onClick={handleSend} disabled={loading || !input.trim()}>
-            Enviar
+          <Button 
+            onClick={handleSend} 
+            disabled={loading || !input.trim()}
+            className="bg-blue-600 hover:bg-blue-700 text-white px-6"
+          >
+            {loading ? (
+              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+            ) : (
+              'Enviar'
+            )}
           </Button>
         </div>
-      </CardContent>
-    </Card>
+        <p className="text-xs text-muted-foreground mt-2">
+          💡 Seja específico: mencione integrações (GitHub, Telegram, Email), ações (enviar, processar, analisar) e condições
+        </p>
+      </div>
+    </div>
   );
 }

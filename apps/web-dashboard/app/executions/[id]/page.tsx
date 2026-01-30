@@ -2,8 +2,9 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import { useParams } from 'next/navigation';
+import Link from 'next/link';
 import { api } from '@/lib/api';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, Badge } from '@nexus/ui';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, Badge, Button } from '@nexus/ui';
 
 interface Execution {
   id: string;

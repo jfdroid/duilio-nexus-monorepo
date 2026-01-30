@@ -382,25 +382,58 @@ export async function workflowRoutes(fastify: FastifyInstance) {
         const ollamaUrl = process.env.OLLAMA_URL || 'http://localhost:11434';
         const model = process.env.DEFAULT_LLM_MODEL || 'llama2';
 
-        // Generate workflow JSON using LLM
-        const prompt = `Você é um assistente especializado em criar workflows de automação. 
-Crie um workflow JSON baseado nesta descrição: "${description}"
+        // Generate workflow JSON using LLM with improved prompt
+        const prompt = `Você é um assistente especializado em criar workflows de automação JSON para a plataforma DuilioBot.
 
-O workflow deve ter:
-- Um nó "start"
-- Nós apropriados para a tarefa (http, llm, email, telegram, etc.)
-- Conexões (edges) entre os nós
-- Configurações básicas nos nós
+DESCRIÇÃO DO USUÁRIO: "${description}"
 
-Retorne APENAS um JSON válido no formato:
+Crie um workflow JSON completo e funcional seguindo estas regras:
+
+1. SEMPRE comece com um nó "start" (id: "start-1", type: "start", position: {x: 100, y: 200})
+2. Use nós apropriados baseados na descrição:
+   - "http" para chamadas de API
+   - "llm" para processamento com IA
+   - "email" para enviar emails
+   - "telegram" para mensagens Telegram
+   - "whatsapp" para mensagens WhatsApp
+   - "discord" ou "slack" para webhooks
+   - "delay" para pausas
+   - "condition" para lógica if/else
+   - "approval" para aprovações manuais
+
+3. Cada nó deve ter:
+   - id único (ex: "http-1", "llm-1", "email-1")
+   - type correto
+   - position com coordenadas incrementais (x: 300, 500, 700...)
+   - data com label e configurações básicas
+
+4. Crie edges conectando os nós em sequência lógica
+
+5. Para nós LLM, use model: "mistral" ou "llama2" e um prompt relevante
+
+6. Para nós HTTP, inclua method, url básica, headers vazios
+
+7. Para nós de mensagem (email, telegram), inclua campos básicos com placeholders
+
+Retorne APENAS um JSON válido, sem markdown, sem explicações, sem texto adicional:
+
 {
-  "name": "Nome do Workflow",
-  "description": "Descrição",
-  "nodes": [...],
-  "edges": [...]
-}
-
-NÃO inclua markdown, explicações ou texto adicional. Apenas o JSON.`;
+  "name": "Nome descritivo do workflow",
+  "description": "Descrição clara do que o workflow faz",
+  "nodes": [
+    {
+      "id": "start-1",
+      "type": "start",
+      "position": {"x": 100, "y": 200},
+      "data": {"label": "Início"}
+    },
+    ...outros nós...
+  ],
+  "edges": [
+    {"id": "e1", "source": "start-1", "target": "http-1"},
+    ...outras conexões...
+  ]
+}`;
 
         const llmResponse = await axios.post(
           `${ollamaUrl}/api/generate`,
@@ -419,13 +452,61 @@ NÃO inclua markdown, explicações ou texto adicional. Apenas o JSON.`;
         try {
           // Try to extract JSON from response
           const responseText = llmResponse.data.response;
-          const jsonMatch = responseText.match(/\{[\s\S]*\}/);
-          if (jsonMatch) {
+          // Try multiple JSON extraction strategies
+          let jsonMatch = responseText.match(/\{[\s\S]*\}/);
+          
+          // If no match, try to find JSON between code blocks
+          if (!jsonMatch) {
+            jsonMatch = responseText.match(/```(?:json)?\s*(\{[\s\S]*?\})\s*```/);
+            if (jsonMatch) {
+              jsonMatch = [jsonMatch[1], jsonMatch[1]];
+            }
+          }
+          
+          if (jsonMatch && jsonMatch[0]) {
             workflowData = JSON.parse(jsonMatch[0]);
+            
+            // Validate and fix workflow structure
+            if (!workflowData.nodes || !Array.isArray(workflowData.nodes)) {
+              workflowData.nodes = [];
+            }
+            if (!workflowData.edges || !Array.isArray(workflowData.edges)) {
+              workflowData.edges = [];
+            }
+            
+            // Ensure there's a start node
+            const hasStart = workflowData.nodes.some((n: any) => n.type === 'start');
+            if (!hasStart && workflowData.nodes.length > 0) {
+              workflowData.nodes.unshift({
+                id: 'start-1',
+                type: 'start',
+                position: { x: 100, y: 200 },
+                data: { label: 'Início' },
+              });
+            }
+            
+            // Ensure nodes have proper structure
+            workflowData.nodes = workflowData.nodes.map((node: any, index: number) => ({
+              id: node.id || `node-${index + 1}`,
+              type: node.type || 'http',
+              position: node.position || { x: 100 + (index * 200), y: 200 },
+              data: {
+                label: node.data?.label || node.label || node.type,
+                ...(node.data || {}),
+              },
+            }));
+            
+            // Ensure edges connect existing nodes
+            const nodeIds = new Set(workflowData.nodes.map((n: any) => n.id));
+            workflowData.edges = workflowData.edges.filter((edge: any) => 
+              nodeIds.has(edge.source) && nodeIds.has(edge.target)
+            );
+            
           } else {
             throw new Error('No JSON found in response');
           }
-        } catch (parseError) {
+        } catch (parseError: any) {
+          console.error('Error parsing LLM response:', parseError);
           // Fallback: create a simple workflow structure
           workflowData = {
             name: description.substring(0, 50),
@@ -434,7 +515,7 @@ NÃO inclua markdown, explicações ou texto adicional. Apenas o JSON.`;
               {
                 id: 'start-1',
                 type: 'start',
-                position: { x: 100, y: 100 },
+                position: { x: 100, y: 200 },
                 data: { label: 'Início' },
               },
             ],

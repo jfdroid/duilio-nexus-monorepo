@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { api } from '@/lib/api';
 import { WorkflowEditor } from '@/components/workflow-editor/WorkflowEditor';
@@ -210,8 +210,9 @@ export default function EditWorkflowPage() {
   }
 
   return (
-    <div className="h-screen flex flex-col">
-      <div className="border-b bg-background p-4 flex items-center justify-between">
+    <div className="h-screen flex flex-col overflow-hidden">
+      {/* Header fixo - não scrolla */}
+      <div className="border-b bg-background p-4 flex items-center justify-between flex-shrink-0 z-40">
         <div>
           <h1 className="text-2xl font-bold">{workflow.name}</h1>
           <p className="text-sm text-muted-foreground">Editando workflow</p>
@@ -232,17 +233,20 @@ export default function EditWorkflowPage() {
         </div>
       </div>
       
-      <div className="flex gap-4 flex-1 overflow-hidden">
-        <div className="w-80 border-r bg-background p-4 overflow-y-auto">
-          <ScheduleConfig
-            triggerType={workflow?.triggerType || 'manual'}
-            scheduleCron={workflow?.scheduleCron || null}
-            isActive={workflow?.isActive || false}
-            onUpdate={handleScheduleUpdate}
-          />
+      {/* Área principal - Editor + Sidebar */}
+      <div className="flex gap-4 flex-1 overflow-hidden min-h-0">
+        <div className="w-80 border-r bg-background flex flex-col flex-shrink-0">
+          <div className="flex-1 overflow-y-auto p-4">
+            <ScheduleConfig
+              triggerType={workflow?.triggerType || 'manual'}
+              scheduleCron={workflow?.scheduleCron || null}
+              isActive={workflow?.isActive || false}
+              onUpdate={handleScheduleUpdate}
+            />
+          </div>
         </div>
         
-        <div className="flex-1 overflow-hidden">
+        <div className="flex-1 overflow-hidden min-w-0">
           <WorkflowEditor
           key={workflowId} // Force remount only when workflow ID changes
           initialNodes={graph.nodes}
@@ -274,6 +278,16 @@ export default function EditWorkflowPage() {
         />
         </div>
       </div>
+      
+      {/* Footer fixo - não scrolla */}
+      <footer className="border-t bg-background px-4 py-2 text-xs text-muted-foreground flex items-center justify-between flex-shrink-0">
+        <div>
+          <span className="font-medium">DuilioBot</span> - Plataforma de Automação com IA
+        </div>
+        <div>
+          {graph.nodes.length} bloco(s) • {graph.edges.length} conexão(ões) • {workflow?.runCount || 0} execuções
+        </div>
+      </footer>
     </div>
   );
 }

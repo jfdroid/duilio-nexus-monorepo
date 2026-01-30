@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, Button, Label, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@nexus/ui';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, Button, Label, Input } from '@nexus/ui';
 
 interface ScheduleConfigProps {
   triggerType: string;
@@ -98,45 +98,42 @@ export function ScheduleConfig({ triggerType, scheduleCron, isActive, onUpdate }
       <CardContent className="space-y-4">
         <div>
           <Label htmlFor="trigger-type">Tipo de Trigger</Label>
-          <Select
+          <select
+            id="trigger-type"
             value={triggerType}
-            onValueChange={(value) => {
+            onChange={(e) => {
               onUpdate({
-                triggerType: value,
-                scheduleCron: value === 'schedule' ? cronExpression || undefined : undefined,
+                triggerType: e.target.value,
+                scheduleCron: e.target.value === 'schedule' ? cronExpression || undefined : undefined,
                 isActive: active,
               });
             }}
+            className="mt-1 w-full px-3 py-2 border rounded-md bg-background"
           >
-            <SelectTrigger id="trigger-type">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="manual">Manual (executar manualmente)</SelectItem>
-              <SelectItem value="webhook">Webhook (executar via URL)</SelectItem>
-              <SelectItem value="schedule">Agendado (executar automaticamente)</SelectItem>
-              <SelectItem value="event">Evento (executar quando evento ocorrer)</SelectItem>
-            </SelectContent>
-          </Select>
+            <option value="manual">Manual (executar manualmente)</option>
+            <option value="webhook">Webhook (executar via URL)</option>
+            <option value="schedule">Agendado (executar automaticamente)</option>
+            <option value="event">Evento (executar quando evento ocorrer)</option>
+          </select>
         </div>
 
         {triggerType === 'schedule' && (
           <div className="space-y-4 border-t pt-4">
             <div>
               <Label htmlFor="cron-preset">Preset Rápido</Label>
-              <Select value={selectedPreset} onValueChange={handlePresetChange}>
-                <SelectTrigger id="cron-preset">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="custom">Personalizado</SelectItem>
-                  {presets.map((preset) => (
-                    <SelectItem key={preset.value} value={preset.value}>
-                      {preset.label} - {preset.description}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <select
+                id="cron-preset"
+                value={selectedPreset}
+                onChange={(e) => handlePresetChange(e.target.value)}
+                className="mt-1 w-full px-3 py-2 border rounded-md bg-background"
+              >
+                <option value="custom">Personalizado</option>
+                {presets.map((preset) => (
+                  <option key={preset.value} value={preset.value}>
+                    {preset.label} - {preset.description}
+                  </option>
+                ))}
+              </select>
             </div>
 
             <div>

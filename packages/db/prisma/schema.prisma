@@ -20,10 +20,6 @@ model User {
 
   // Relationships
   workflows   Workflow[]
-  transactions CreditTransaction[]
-
-  // Credits system for monetization
-  credits Int @default(100)
 
   @@index([email])
   @@map("users")
@@ -104,22 +100,6 @@ model Execution {
   @@map("executions")
 }
 
-model CreditTransaction {
-  id          String   @id @default(uuid())
-  userId      String
-  type        String   // 'DEBIT' | 'CREDIT' | 'PURCHASE' | 'REFUND'
-  amount      Int      // Positive for credit, negative for debit
-  description String?
-  executionId String? // Reference to execution if debited for LLM call
-  createdAt   DateTime @default(now())
-  
-  // Relationships
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([userId])
-  @@index([createdAt])
-  @@map("credit_transactions")
-}
 
 // Optional: System configuration table
 model SystemConfig {

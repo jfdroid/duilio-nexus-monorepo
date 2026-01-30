@@ -215,9 +215,13 @@ export function WorkflowEditor({
   }, []);
 
   return (
-    <div className="w-full h-screen flex">
-      {showNodePanel && <NodePanel onAddNode={handleAddNode} />}
-      <div className="flex-1">
+    <div className="w-full h-full flex overflow-hidden">
+      {showNodePanel && (
+        <div className="flex-shrink-0">
+          <NodePanel onAddNode={handleAddNode} />
+        </div>
+      )}
+      <div className="flex-1 min-w-0">
         <ReactFlow
           nodes={nodes}
           edges={edges}
@@ -236,11 +240,13 @@ export function WorkflowEditor({
         </ReactFlow>
       </div>
       {selectedNode && (
-        <NodeEditorPanel
-          selectedNode={selectedNode}
-          onUpdate={handleNodeUpdate}
-          onClose={() => setSelectedNode(null)}
-        />
+        <div className="flex-shrink-0">
+          <NodeEditorPanel
+            selectedNode={selectedNode}
+            onUpdate={handleNodeUpdate}
+            onClose={() => setSelectedNode(null)}
+          />
+        </div>
       )}
     </div>
   );

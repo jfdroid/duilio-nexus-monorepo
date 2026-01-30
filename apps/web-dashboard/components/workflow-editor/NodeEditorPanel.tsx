@@ -1,10 +1,11 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Button, Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Card, CardContent, CardHeader, CardTitle, Badge } from '@nexus/ui';
+import { Button, Label } from '@nexus/ui';
 import type { WorkflowNode } from '@nexus/shared-types';
 import Link from 'next/link';
 import { NodeDocumentation } from './NodeDocumentation';
+import { api } from '@/lib/api';
 
 interface NodeEditorPanelProps {
   selectedNode: WorkflowNode | null;
@@ -16,12 +17,13 @@ export function NodeEditorPanel({ selectedNode, onUpdate, onClose }: NodeEditorP
   const [nodeData, setNodeData] = useState<any>({});
   const [availableModels, setAvailableModels] = useState<string[]>([]);
   const [defaultModel, setDefaultModel] = useState<string | null>(null);
+  const [loadingModels, setLoadingModels] = useState(false);
 
   useEffect(() => {
     if (selectedNode) {
       const data = selectedNode.data || {};
       // Load default model from localStorage if not set
-      if (selectedNode.type === 'llm' && !data.model) {
+      if (selectedNode.type === 'llm' && !(data as any).model) {
         const saved = localStorage.getItem('selectedOllamaModel');
         if (saved) {
           setDefaultModel(saved);
@@ -35,18 +37,37 @@ export function NodeEditorPanel({ selectedNode, onUpdate, onClose }: NodeEditorP
     }
   }, [selectedNode]);
 
+  // Load available models when editing LLM node
   useEffect(() => {
-    // Load available models when editing LLM node
     if (selectedNode?.type === 'llm') {
-      fetch('/api/ollama/models')
-        .then(res => res.json())
-        .then(data => {
-          const models = (data.models || []).map((m: any) => m.name);
+      const fetchModels = async () => {
+        setLoadingModels(true);
+        try {
+          const response = await api.get('/api/ollama/models');
+          const models = (response.data.models || []).map((m: any) => m.name);
           setAvailableModels(models);
-        })
-        .catch(() => {
-          // Silently fail, user can type model name manually
-        });
+        } catch (error) {
+          console.error('Error fetching models:', error);
+          setAvailableModels([]); // Empty array if error
+        } finally {
+          setLoadingModels(false);
+        }
+      };
+      
+      fetchModels();
+      
+      // Listen for model updates from /models page
+      const handleModelUpdate = () => {
+        fetchModels();
+      };
+      
+      window.addEventListener('models-updated', handleModelUpdate);
+      return () => {
+        window.removeEventListener('models-updated', handleModelUpdate);
+      };
+    } else {
+      setAvailableModels([]);
+      return undefined;
     }
   }, [selectedNode]);
 
@@ -150,71 +171,201 @@ export function NodeEditorPanel({ selectedNode, onUpdate, onClose }: NodeEditorP
         return (
           <div className="space-y-4">
             <div>
-              <Label htmlFor="llm-model">Modelo</Label>
-              {availableModels.length > 0 ? (
-                <select
-                  id="llm-model"
-                  value={nodeData.model || defaultModel || ''}
-                  onChange={(e) => setNodeData({ ...nodeData, model: e.target.value })}
-                  className="mt-1 w-full px-3 py-2 border rounded-md"
-                >
-                  <option value="">Selecione um modelo...</option>
-                  {availableModels.map((model) => (
-                    <option key={model} value={model}>
-                      {model} {model === defaultModel ? '⭐ (padrão)' : ''}
-                    </option>
-                  ))}
-                </select>
-              ) : (
-                <input
-                  id="llm-model"
-                  type="text"
-                  placeholder={defaultModel || "llama2"}
-                  value={nodeData.model || defaultModel || ''}
-                  onChange={(e) => setNodeData({ ...nodeData, model: e.target.value })}
-                  className="mt-1 w-full px-3 py-2 border rounded-md"
-                />
-              )}
-              {defaultModel && !nodeData.model && (
-                <p className="text-xs text-muted-foreground mt-1">
-                  💡 Usando modelo padrão: <strong>{defaultModel}</strong>
-                </p>
-              )}
-              {!defaultModel && (
-                <p className="text-xs text-muted-foreground mt-1">
-                  💡 Selecione um modelo padrão em /models para facilitar
-                </p>
-              )}
+              <Label htmlFor="llm-model" className="flex items-center gap-2">
+                🤖 Modelo de IA
+                <span className="text-xs font-normal text-muted-foreground">
+                  (Escolha o modelo mais adequado para sua tarefa)
+                </span>
+              </Label>
+              
+              {/* Model descriptions for user-friendly interface */}
+              {(() => {
+                const modelDescriptions: Record<string, { name: string; description: string; bestFor: string[] }> = {
+                  'mistral': {
+                    name: 'Mistral 7B',
+                    description: 'Excelente para análise, raciocínio e qualidade geral',
+                    bestFor: ['Análise de texto', 'Revisão de conteúdo', 'Raciocínio complexo', 'Tarefas gerais']
+                  },
+                  'llama2': {
+                    name: 'Llama 2',
+                    description: 'Ótimo para código e instruções técnicas',
+                    bestFor: ['Geração de código', 'Instruções técnicas', 'Tarefas estruturadas', 'Documentação']
+                  },
+                  'gemma': {
+                    name: 'Gemma',
+                    description: 'Rápido e eficiente para tarefas gerais',
+                    bestFor: ['Tarefas rápidas', 'Classificação', 'Respostas simples', 'Processamento em lote']
+                  },
+                  'phi3': {
+                    name: 'Phi-3 Mini',
+                    description: 'Muito leve e eficiente para seu tamanho',
+                    bestFor: ['Tarefas simples', 'Classificação rápida', 'Filtros', 'Quando precisa de velocidade']
+                  },
+                  'codellama': {
+                    name: 'CodeLlama',
+                    description: 'Especializado exclusivamente em código',
+                    bestFor: ['Geração de código', 'Refatoração', 'Debug', 'Documentação técnica']
+                  }
+                };
+
+                const getModelInfo = (modelName: string) => {
+                  const key = modelName.toLowerCase().split(':')[0];
+                  return modelDescriptions[key] || {
+                    name: modelName,
+                    description: 'Modelo de IA para processamento de linguagem',
+                    bestFor: ['Tarefas gerais']
+                  };
+                };
+
+                const selectedModelInfo = nodeData.model || defaultModel 
+                  ? getModelInfo(nodeData.model || defaultModel || '')
+                  : null;
+
+                // Use only models actually installed (no fallback)
+                const installedModels = availableModels.length > 0 ? availableModels : [];
+
+                return (
+                  <div className="space-y-2">
+                    {loadingModels ? (
+                      <div className="flex items-center gap-2 p-3 border rounded-md bg-muted">
+                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-primary"></div>
+                        <span className="text-sm text-muted-foreground">Carregando modelos...</span>
+                      </div>
+                    ) : installedModels.length === 0 ? (
+                      <div className="p-3 border rounded-md bg-amber-50 dark:bg-amber-950 border-amber-200 dark:border-amber-800">
+                        <p className="text-sm text-amber-800 dark:text-amber-200 mb-2">
+                          ⚠️ Nenhum modelo instalado
+                        </p>
+                        <p className="text-xs text-amber-700 dark:text-amber-300">
+                          Instale modelos no Ollama e atualize a página de <Link href="/models" className="underline font-semibold">Modelos</Link>.
+                        </p>
+                      </div>
+                    ) : (
+                      <select
+                        id="llm-model"
+                        value={nodeData.model || defaultModel || ''}
+                        onChange={(e) => setNodeData({ ...nodeData, model: e.target.value })}
+                        className="mt-1 w-full px-3 py-2 border rounded-md bg-background"
+                        required
+                      >
+                        <option value="">Selecione um modelo...</option>
+                        {installedModels.map((model) => {
+                          const info = getModelInfo(model);
+                          return (
+                            <option key={model} value={model}>
+                              {info.name} {model === defaultModel ? '⭐ (padrão)' : ''}
+                            </option>
+                          );
+                        })}
+                      </select>
+                    )}
+                    
+                    {selectedModelInfo && (
+                      <div className="mt-2 p-3 bg-muted rounded-md border border-border">
+                        <div className="font-semibold text-sm mb-1">{selectedModelInfo.name}</div>
+                        <p className="text-xs text-muted-foreground mb-2">{selectedModelInfo.description}</p>
+                        <div className="text-xs">
+                          <span className="font-medium">Melhor para:</span>
+                          <ul className="list-disc list-inside mt-1 space-y-0.5">
+                            {selectedModelInfo.bestFor.map((use, idx) => (
+                              <li key={idx} className="text-muted-foreground">{use}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      </div>
+                    )}
+                    
+                    {installedModels.length > 0 && (
+                      <>
+                        {defaultModel && !nodeData.model && (
+                          <p className="text-xs text-muted-foreground mt-1">
+                            💡 Usando modelo padrão: <strong>{defaultModel}</strong>
+                          </p>
+                        )}
+                        {!defaultModel && (
+                          <p className="text-xs text-muted-foreground mt-1">
+                            💡 Selecione um modelo padrão em <Link href="/models" className="underline font-semibold">/models</Link> para facilitar
+                          </p>
+                        )}
+                      </>
+                    )}
+                  </div>
+                );
+              })()}
             </div>
 
             <div>
-              <Label htmlFor="llm-prompt">Prompt</Label>
+              <Label htmlFor="llm-prompt" className="flex items-center gap-2">
+                ✍️ O que você quer que a IA faça?
+              </Label>
               <textarea
                 id="llm-prompt"
-                placeholder="Processar: {{input}}"
+                placeholder="Exemplo: Analise esta mensagem e me diga se é positiva ou negativa: [mensagem aqui]"
                 value={nodeData.prompt || ''}
                 onChange={(e) => setNodeData({ ...nodeData, prompt: e.target.value })}
-                className="w-full mt-1 px-3 py-2 border rounded-md"
+                className="w-full mt-1 px-3 py-2 border rounded-md text-sm"
                 rows={6}
               />
-              <p className="text-xs text-muted-foreground mt-1">
-                Use {'{{'}chave{'}}'} para referenciar resultados de nós anteriores
-              </p>
+              <div className="mt-3 space-y-2">
+                <div className="p-3 bg-green-50 dark:bg-green-950 rounded-md border border-green-200 dark:border-green-800">
+                  <p className="font-semibold text-sm mb-1 text-green-900 dark:text-green-100">
+                    ✅ Onde vai aparecer a resposta?
+                  </p>
+                  <p className="text-xs text-green-800 dark:text-green-200">
+                    A resposta da IA ficará disponível para os próximos blocos do workflow. Você pode usar essa resposta em blocos de Email, Telegram, ou qualquer outro bloco que vier depois.
+                  </p>
+                </div>
+                <div className="p-3 bg-blue-50 dark:bg-blue-950 rounded-md border border-blue-200 dark:border-blue-800">
+                  <p className="font-semibold text-sm mb-1 text-blue-900 dark:text-blue-100">
+                    💡 Como usar dados de blocos anteriores?
+                  </p>
+                  <p className="text-xs text-blue-800 dark:text-blue-200 mb-2">
+                    Se você quer que a IA processe algo que veio de um bloco anterior, escreva assim:
+                  </p>
+                  <div className="bg-background p-2 rounded font-mono text-xs mb-2">
+                    Analise esta mensagem: {'{'}mensagem{'}'}
+                  </div>
+                  <p className="text-xs text-blue-800 dark:text-blue-200">
+                    O sistema automaticamente substituirá {'{'}mensagem{'}'} pelo resultado do bloco anterior.
+                  </p>
+                </div>
+              </div>
             </div>
 
             <div>
-              <Label htmlFor="llm-temperature">Temperature (0-1)</Label>
-              <input
-                id="llm-temperature"
-                type="number"
-                step="0.1"
-                min="0"
-                max="1"
-                placeholder="0.7"
-                value={nodeData.temperature || ''}
-                onChange={(e) => setNodeData({ ...nodeData, temperature: parseFloat(e.target.value) || undefined })}
-                className="mt-1 w-full px-3 py-2 border rounded-md"
-              />
+              <Label htmlFor="llm-temperature" className="flex items-center gap-2">
+                🌡️ Criatividade (Temperature)
+                <span className="text-xs font-normal text-muted-foreground">
+                  (0 = preciso, 1 = criativo)
+                </span>
+              </Label>
+              <div className="space-y-2">
+                <input
+                  id="llm-temperature"
+                  type="number"
+                  step="0.1"
+                  min="0"
+                  max="1"
+                  placeholder="0.7"
+                  value={nodeData.temperature || ''}
+                  onChange={(e) => setNodeData({ ...nodeData, temperature: parseFloat(e.target.value) || undefined })}
+                  className="mt-1 w-full px-3 py-2 border rounded-md"
+                />
+                <div className="flex gap-4 text-xs">
+                  <div className="flex-1 p-2 bg-muted rounded">
+                    <div className="font-medium">0.0 - 0.3</div>
+                    <div className="text-muted-foreground">Muito preciso, respostas previsíveis</div>
+                  </div>
+                  <div className="flex-1 p-2 bg-muted rounded">
+                    <div className="font-medium">0.4 - 0.7</div>
+                    <div className="text-muted-foreground">Equilibrado (recomendado)</div>
+                  </div>
+                  <div className="flex-1 p-2 bg-muted rounded">
+                    <div className="font-medium">0.8 - 1.0</div>
+                    <div className="text-muted-foreground">Muito criativo, respostas variadas</div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         );
@@ -284,7 +435,7 @@ export function NodeEditorPanel({ selectedNode, onUpdate, onClose }: NodeEditorP
                 className="mt-1 w-full px-3 py-2 border rounded-md"
               />
               <p className="text-xs text-muted-foreground mt-1">
-                ID do chat ou use {"{{"}}variable{"}}"} para dinâmico
+                ID do chat ou use {'{{'}variable{'}}'} para dinâmico
               </p>
             </div>
             <div>
@@ -298,7 +449,7 @@ export function NodeEditorPanel({ selectedNode, onUpdate, onClose }: NodeEditorP
                 rows={4}
               />
               <p className="text-xs text-muted-foreground mt-1">
-                Use {"{{"}}variable{"}}"} para interpolar valores
+                Use {'{{'}variable{'}}'} para interpolar valores
               </p>
             </div>
             <div>
@@ -714,7 +865,7 @@ export function NodeEditorPanel({ selectedNode, onUpdate, onClose }: NodeEditorP
                 rows={6}
               />
               <p className="text-xs text-muted-foreground mt-1">
-                Use {"{{"}}variable{"}}"} para interpolar valores
+                Use {'{{'}variable{'}}'} para interpolar valores
               </p>
             </div>
           </div>
@@ -809,7 +960,7 @@ export function NodeEditorPanel({ selectedNode, onUpdate, onClose }: NodeEditorP
               <p className="text-xs text-muted-foreground mt-1">
                 Nome da variável que conterá o item atual (ex: item, lead, contact)
                 <br />
-                Use {"{{"}}item{"}}"} nos próximos nós para acessar o item atual
+                Use {'{{'}item{'}}'} nos próximos nós para acessar o item atual
               </p>
             </div>
             <div>
@@ -830,8 +981,8 @@ export function NodeEditorPanel({ selectedNode, onUpdate, onClose }: NodeEditorP
               <p className="font-medium mb-1">💡 Como usar:</p>
               <ul className="list-disc list-inside space-y-1 text-xs">
                 <li>O loop processa cada item do array</li>
-                <li>Use {"{{"}}item{"}}"} nos nós seguintes para acessar o item atual</li>
-                <li>Use {"{{"}}index{"}}"} para acessar a posição (se configurado)</li>
+                <li>Use {'{{'}item{'}}'} nos nós seguintes para acessar o item atual</li>
+                <li>Use {'{{'}index{'}}'} para acessar a posição (se configurado)</li>
                 <li>Os nós após o loop serão executados para cada item</li>
               </ul>
             </div>
@@ -870,7 +1021,7 @@ export function NodeEditorPanel({ selectedNode, onUpdate, onClose }: NodeEditorP
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-4">
+      <div className="flex-1 overflow-y-auto p-4 pb-32">
         {showDocs ? (
           <NodeDocumentation nodeType={selectedNode.type} />
         ) : (
@@ -892,7 +1043,7 @@ export function NodeEditorPanel({ selectedNode, onUpdate, onClose }: NodeEditorP
       </div>
 
       {!showDocs && (
-        <div className="p-4 border-t flex gap-2">
+        <div className="p-4 border-t bg-background flex gap-2 sticky bottom-0">
           <Button onClick={handleSave} className="flex-1">
             Salvar
           </Button>

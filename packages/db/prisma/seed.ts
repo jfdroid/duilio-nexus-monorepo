@@ -17,9 +17,8 @@ async function main() {
     update: {},
     create: {
       email: 'test@nexus.local',
-      password: '$2b$10$rQZ8XK8XK8XK8XK8XK8XK.8XK8XK8XK8XK8XK8XK8XK8XK8XK8XK', // "password" hashed
+      password: '$2b$10$rQZ8XK8XK8XK8XK8XK8XK.8XK8XK8XK8XK8XK8XK8XK8XK8XK', // "password" hashed
       name: 'Test User',
-      credits: 1000,
     },
   });
 

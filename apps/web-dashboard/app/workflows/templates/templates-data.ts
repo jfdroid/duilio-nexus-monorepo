@@ -1303,4 +1303,116 @@ Retorne apenas o número do score.`,
       ],
     },
   },
+  {
+    id: 'multi-model-pipeline',
+    name: 'Pipeline com Múltiplos Modelos',
+    description: 'Demonstra como usar diferentes modelos de IA de forma complementar no mesmo workflow',
+    category: 'IA & Automação',
+    icon: '🤖',
+    workflow: {
+      nodes: [
+        {
+          id: 'start-1',
+          type: 'start',
+          position: { x: 100, y: 200 },
+          data: { label: 'Início' },
+        },
+        {
+          id: 'http-1',
+          type: 'http',
+          position: { x: 300, y: 200 },
+          data: {
+            label: 'Buscar Dados',
+            method: 'GET',
+            url: 'https://api.example.com/reviews',
+            headers: {},
+          },
+        },
+        {
+          id: 'llm-1',
+          type: 'llm',
+          position: { x: 500, y: 100 },
+          data: {
+            label: 'Analisar Sentimento (Mistral)',
+            model: 'mistral',
+            prompt: `Analise o sentimento das seguintes avaliações e classifique cada uma como: POSITIVO, NEGATIVO ou NEUTRO.
+
+Avaliações:
+{{http-1.response}}
+
+Retorne um JSON com a análise:
+{
+  "total": número,
+  "positivos": número,
+  "negativos": número,
+  "neutros": número,
+  "resumo": "breve análise"
+}`,
+            temperature: 0.3,
+          },
+        },
+        {
+          id: 'llm-2',
+          type: 'llm',
+          position: { x: 700, y: 200 },
+          data: {
+            label: 'Gerar Relatório (Llama2)',
+            model: 'llama2',
+            prompt: `Com base na análise de sentimento abaixo, gere um relatório estruturado em Markdown:
+
+Análise:
+{{llm-1.response}}
+
+O relatório deve incluir:
+1. Título
+2. Resumo executivo
+3. Estatísticas principais
+4. Recomendações`,
+            temperature: 0.5,
+          },
+        },
+        {
+          id: 'llm-3',
+          type: 'llm',
+          position: { x: 900, y: 100 },
+          data: {
+            label: 'Revisar Qualidade (Mistral)',
+            model: 'mistral',
+            prompt: `Revise e melhore a qualidade do seguinte relatório. Mantenha o formato Markdown e melhore a clareza e profissionalismo:
+
+Relatório:
+{{llm-2.response}}
+
+Retorne o relatório revisado e melhorado.`,
+            temperature: 0.4,
+          },
+        },
+        {
+          id: 'email-1',
+          type: 'email',
+          position: { x: 1100, y: 200 },
+          data: {
+            label: 'Enviar Relatório',
+            to: 'gerencia@empresa.com',
+            subject: 'Relatório de Análise de Sentimento - {{new Date().toLocaleDateString()}}',
+            body: `Olá,
+
+Segue o relatório de análise de sentimento:
+
+{{llm-3.response}}
+
+Atenciosamente,
+Sistema de Automação`,
+          },
+        },
+      ],
+      edges: [
+        { id: 'e1', source: 'start-1', target: 'http-1' },
+        { id: 'e2', source: 'http-1', target: 'llm-1' },
+        { id: 'e3', source: 'llm-1', target: 'llm-2' },
+        { id: 'e4', source: 'llm-2', target: 'llm-3' },
+        { id: 'e5', source: 'llm-3', target: 'email-1' },
+      ],
+    },
+  },
 ];

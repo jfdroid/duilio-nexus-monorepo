@@ -22,17 +22,33 @@ export default function NewWorkflowPage() {
   // Listen for workflow import from chat
   useEffect(() => {
     const handleImport = (event: CustomEvent<WorkflowGraph>) => {
-      setNodes(event.detail.nodes);
-      setEdges(event.detail.edges);
-      setShowChat(false);
-      alert('✅ Workflow importado! Agora você pode editar e salvar.');
+      const workflow = event.detail;
+      if (workflow.nodes && workflow.nodes.length > 0) {
+        setNodes(workflow.nodes);
+        setEdges(workflow.edges);
+        // Auto-fill name if not set
+        if (!name.trim() && workflow.nodes.length > 0) {
+          const workflowName = (workflow.nodes[0]?.data as any)?.label || 'Workflow Gerado por IA';
+          setName(workflowName);
+        }
+        // Close chat and show success
+        setShowChat(false);
+        // Show subtle notification instead of alert
+        const notification = document.createElement('div');
+        notification.className = 'fixed top-20 right-4 bg-green-600 text-white px-6 py-3 rounded-lg shadow-lg z-50';
+        notification.textContent = '✅ Workflow importado! Agora você pode editar e salvar.';
+        document.body.appendChild(notification);
+        setTimeout(() => {
+          notification.remove();
+        }, 3000);
+      }
     };
 
     window.addEventListener('import-workflow', handleImport as EventListener);
     return () => {
       window.removeEventListener('import-workflow', handleImport as EventListener);
     };
-  }, []);
+  }, [name]);
 
   // Only show onboarding after component mounts (client-side only)
   useEffect(() => {
@@ -188,12 +204,13 @@ export default function NewWorkflowPage() {
   };
 
   return (
-    <div className="flex flex-col h-screen">
+    <div className="flex flex-col h-screen overflow-hidden">
       <WorkflowOnboarding
         run={showOnboarding}
         onComplete={() => setShowOnboarding(false)}
       />
-      <div className="border-b p-4 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-950 dark:to-indigo-950">
+      {/* Header fixo - não scrolla */}
+      <div className="border-b p-4 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-950 dark:to-indigo-950 flex-shrink-0 z-40">
         <div className="flex items-center justify-between mb-2">
           <div className="flex-1">
             <label className="text-sm font-medium text-muted-foreground block mb-1">
@@ -209,8 +226,12 @@ export default function NewWorkflowPage() {
             />
           </div>
           <div className="flex gap-2">
-            <Button variant="outline" onClick={() => setShowChat(!showChat)}>
-              {showChat ? '📝 Editor' : '💬 Criar por Chat'}
+            <Button 
+              variant={showChat ? "default" : "outline"} 
+              onClick={() => setShowChat(!showChat)}
+              className={showChat ? "bg-purple-600 hover:bg-purple-700 text-white" : ""}
+            >
+              {showChat ? '✕ Fechar Chat' : '💬 Criar com IA'}
             </Button>
             <Button variant="outline" onClick={() => router.back()}>
               Cancelar
@@ -238,13 +259,10 @@ export default function NewWorkflowPage() {
           )}
         </div>
       </div>
-      <div className="flex-1 flex overflow-hidden">
-        {showChat && (
-          <div className="w-1/2 border-r overflow-hidden">
-            <WorkflowChat />
-          </div>
-        )}
-        <div className={showChat ? 'w-1/2' : 'w-full'}>
+      {/* Área principal - Editor + Sidebars */}
+      <div className="flex-1 flex overflow-hidden relative min-h-0">
+        {/* Main Editor - Always visible */}
+        <div className={`flex-1 transition-all duration-300 min-w-0 ${showChat ? 'mr-[400px]' : ''}`}>
           <WorkflowEditor
             initialNodes={nodes}
             initialEdges={edges}
@@ -252,7 +270,29 @@ export default function NewWorkflowPage() {
             onEdgesChange={setEdges}
           />
         </div>
+        
+        {/* Chat Sidebar - Slides in from right */}
+        {showChat && (
+          <div 
+            className="absolute right-0 top-0 bottom-0 w-[400px] bg-background border-l shadow-2xl z-50 flex-shrink-0"
+            style={{
+              animation: 'slideInRight 0.3s ease-out'
+            }}
+          >
+            <WorkflowChat />
+          </div>
+        )}
       </div>
+      
+      {/* Footer fixo - não scrolla */}
+      <footer className="border-t bg-background px-4 py-2 text-xs text-muted-foreground flex items-center justify-between flex-shrink-0">
+        <div>
+          <span className="font-medium">DuilioBot</span> - Plataforma de Automação com IA
+        </div>
+        <div>
+          {nodes.length} bloco(s) • {edges.length} conexão(ões)
+        </div>
+      </footer>
     </div>
   );
 }

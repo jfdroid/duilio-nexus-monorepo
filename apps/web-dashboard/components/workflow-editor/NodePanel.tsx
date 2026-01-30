@@ -208,203 +208,217 @@ export function NodePanel({ onAddNode }: NodePanelProps) {
   }, [onAddNode]);
 
   return (
-    <div className="w-64 border-r bg-background p-4 space-y-2" data-tour="node-panel">
-      <h3 className="font-semibold mb-4">Adicionar Bloco</h3>
-      <p className="text-xs text-muted-foreground mb-4">
-        Clique nos botões abaixo para adicionar blocos ao seu workflow
-      </p>
-      <Button
-        variant="outline"
-        className="w-full justify-start"
-        onClick={() => handleAddNode('start')}
-        data-tour="start-node"
-      >
-        <span className="mr-2">🟢</span>
-        <div className="flex flex-col items-start">
-          <span className="font-medium">Início</span>
-          <span className="text-xs text-muted-foreground">Ponto de partida</span>
-        </div>
-      </Button>
-      <Button
-        variant="outline"
-        className="w-full justify-start"
-        onClick={() => handleAddNode('http')}
-        data-tour="http-node"
-      >
-        <span className="mr-2">🔵</span>
-        <div className="flex flex-col items-start">
-          <span className="font-medium">Requisição Web</span>
-          <span className="text-xs text-muted-foreground">Chamar API ou site</span>
-        </div>
-      </Button>
-      <Button
-        variant="outline"
-        className="w-full justify-start"
-        onClick={() => handleAddNode('llm')}
-        data-tour="llm-node"
-      >
-        <span className="mr-2">🟣</span>
-        <div className="flex flex-col items-start">
-          <span className="font-medium">Inteligência Artificial</span>
-          <span className="text-xs text-muted-foreground">Processar com IA</span>
-        </div>
-      </Button>
-      <Button
-        variant="outline"
-        className="w-full justify-start"
-        onClick={() => handleAddNode('approval')}
-        data-tour="approval-node"
-      >
-        <span className="mr-2">🟡</span>
-        <div className="flex flex-col items-start">
-          <span className="font-medium">Aprovação Manual</span>
-          <span className="text-xs text-muted-foreground">Pedir confirmação</span>
-        </div>
-      </Button>
-      <Button
-        variant="outline"
-        className="w-full justify-start"
-        onClick={() => handleAddNode('condition')}
-        data-tour="condition-node"
-      >
-        <span className="mr-2">⚪</span>
-        <div className="flex flex-col items-start">
-          <span className="font-medium">Condição</span>
-          <span className="text-xs text-muted-foreground">Se/Então (If/Else)</span>
-        </div>
-      </Button>
-      
-      <div className="pt-4 border-t mt-4">
-        <h4 className="text-xs font-semibold text-muted-foreground mb-2 uppercase">Mensagens</h4>
-        <Button
-          variant="outline"
-          className="w-full justify-start"
-          onClick={() => handleAddNode('telegram')}
-        >
-          <span className="mr-2">📱</span>
-          <div className="flex flex-col items-start">
-            <span className="font-medium">Telegram</span>
-            <span className="text-xs text-muted-foreground">Enviar mensagem</span>
-          </div>
-        </Button>
-        <Button
-          variant="outline"
-          className="w-full justify-start"
-          onClick={() => handleAddNode('whatsapp')}
-        >
-          <span className="mr-2">💬</span>
-          <div className="flex flex-col items-start">
-            <span className="font-medium">WhatsApp</span>
-            <span className="text-xs text-muted-foreground">Enviar mensagem</span>
-          </div>
-        </Button>
-        <Button
-          variant="outline"
-          className="w-full justify-start"
-          onClick={() => handleAddNode('email')}
-        >
-          <span className="mr-2">📧</span>
-          <div className="flex flex-col items-start">
-            <span className="font-medium">Email</span>
-            <span className="text-xs text-muted-foreground">Enviar email</span>
-          </div>
-        </Button>
-        <Button
-          variant="outline"
-          className="w-full justify-start"
-          onClick={() => handleAddNode('discord')}
-        >
-          <span className="mr-2">🎮</span>
-          <div className="flex flex-col items-start">
-            <span className="font-medium">Discord</span>
-            <span className="text-xs text-muted-foreground">Webhook</span>
-          </div>
-        </Button>
-        <Button
-          variant="outline"
-          className="w-full justify-start"
-          onClick={() => handleAddNode('slack')}
-        >
-          <span className="mr-2">💼</span>
-          <div className="flex flex-col items-start">
-            <span className="font-medium">Slack</span>
-            <span className="text-xs text-muted-foreground">Webhook</span>
-          </div>
-        </Button>
+    <div className="w-64 border-r bg-background flex flex-col h-full" data-tour="node-panel">
+      {/* Header fixo */}
+      <div className="p-4 border-b flex-shrink-0">
+        <h3 className="font-semibold mb-2">Adicionar Bloco</h3>
+        <p className="text-xs text-muted-foreground">
+          Clique nos botões abaixo para adicionar blocos ao seu workflow
+        </p>
       </div>
       
-      <div className="pt-4 border-t mt-4">
-        <h4 className="text-xs font-semibold text-muted-foreground mb-2 uppercase">Utilitários</h4>
+      {/* Conteúdo scrollable */}
+      <div className="flex-1 overflow-y-auto p-4 space-y-2">
         <Button
           variant="outline"
           className="w-full justify-start"
-          onClick={() => handleAddNode('delay')}
+          onClick={() => handleAddNode('start')}
+          data-tour="start-node"
         >
-          <span className="mr-2">⏱️</span>
+          <span className="mr-2">🟢</span>
           <div className="flex flex-col items-start">
-            <span className="font-medium">Aguardar</span>
-            <span className="text-xs text-muted-foreground">Pausar execução</span>
+            <span className="font-medium">Início</span>
+            <span className="text-xs text-muted-foreground">Ponto de partida</span>
           </div>
         </Button>
         <Button
           variant="outline"
           className="w-full justify-start"
-          onClick={() => handleAddNode('set-variable')}
+          onClick={() => handleAddNode('http')}
+          data-tour="http-node"
         >
-          <span className="mr-2">📝</span>
+          <span className="mr-2">🔵</span>
           <div className="flex flex-col items-start">
-            <span className="font-medium">Definir Variável</span>
-            <span className="text-xs text-muted-foreground">Criar variáveis</span>
+            <span className="font-medium">Requisição Web</span>
+            <span className="text-xs text-muted-foreground">Chamar API ou site</span>
           </div>
         </Button>
         <Button
           variant="outline"
           className="w-full justify-start"
-          onClick={() => handleAddNode('json-transform')}
+          onClick={() => handleAddNode('llm')}
+          data-tour="llm-node"
         >
-          <span className="mr-2">🔄</span>
+          <span className="mr-2">🟣</span>
           <div className="flex flex-col items-start">
-            <span className="font-medium">Transformar JSON</span>
-            <span className="text-xs text-muted-foreground">Processar dados</span>
+            <span className="font-medium">Inteligência Artificial</span>
+            <span className="text-xs text-muted-foreground">Processar com IA</span>
           </div>
         </Button>
         <Button
           variant="outline"
           className="w-full justify-start"
-          onClick={() => handleAddNode('loop')}
+          onClick={() => handleAddNode('approval')}
+          data-tour="approval-node"
         >
-          <span className="mr-2">🔁</span>
+          <span className="mr-2">🟡</span>
           <div className="flex flex-col items-start">
-            <span className="font-medium">Loop / Iterar</span>
-            <span className="text-xs text-muted-foreground">Repetir para cada item</span>
+            <span className="font-medium">Aprovação Manual</span>
+            <span className="text-xs text-muted-foreground">Pedir confirmação</span>
           </div>
         </Button>
+        <Button
+          variant="outline"
+          className="w-full justify-start"
+          onClick={() => handleAddNode('condition')}
+          data-tour="condition-node"
+        >
+          <span className="mr-2">⚪</span>
+          <div className="flex flex-col items-start">
+            <span className="font-medium">Condição</span>
+            <span className="text-xs text-muted-foreground">Se/Então (If/Else)</span>
+          </div>
+        </Button>
+        
+        <div className="pt-4 border-t mt-4">
+          <h4 className="text-xs font-semibold text-muted-foreground mb-2 uppercase">Mensagens</h4>
+          <Button
+            variant="outline"
+            className="w-full justify-start"
+            onClick={() => handleAddNode('telegram')}
+          >
+            <span className="mr-2">📱</span>
+            <div className="flex flex-col items-start">
+              <span className="font-medium">Telegram</span>
+              <span className="text-xs text-muted-foreground">Enviar mensagem</span>
+            </div>
+          </Button>
+          <Button
+            variant="outline"
+            className="w-full justify-start"
+            onClick={() => handleAddNode('whatsapp')}
+          >
+            <span className="mr-2">💬</span>
+            <div className="flex flex-col items-start">
+              <span className="font-medium">WhatsApp</span>
+              <span className="text-xs text-muted-foreground">Enviar mensagem</span>
+            </div>
+          </Button>
+          <Button
+            variant="outline"
+            className="w-full justify-start"
+            onClick={() => handleAddNode('email')}
+          >
+            <span className="mr-2">📧</span>
+            <div className="flex flex-col items-start">
+              <span className="font-medium">Email</span>
+              <span className="text-xs text-muted-foreground">Enviar email</span>
+            </div>
+          </Button>
+          <Button
+            variant="outline"
+            className="w-full justify-start"
+            onClick={() => handleAddNode('discord')}
+          >
+            <span className="mr-2">🎮</span>
+            <div className="flex flex-col items-start">
+              <span className="font-medium">Discord</span>
+              <span className="text-xs text-muted-foreground">Webhook</span>
+            </div>
+          </Button>
+          <Button
+            variant="outline"
+            className="w-full justify-start"
+            onClick={() => handleAddNode('slack')}
+          >
+            <span className="mr-2">💼</span>
+            <div className="flex flex-col items-start">
+              <span className="font-medium">Slack</span>
+              <span className="text-xs text-muted-foreground">Webhook</span>
+            </div>
+          </Button>
+        </div>
+        
+        <div className="pt-4 border-t mt-4">
+          <h4 className="text-xs font-semibold text-muted-foreground mb-2 uppercase">Utilitários</h4>
+          <Button
+            variant="outline"
+            className="w-full justify-start"
+            onClick={() => handleAddNode('delay')}
+          >
+            <span className="mr-2">⏱️</span>
+            <div className="flex flex-col items-start">
+              <span className="font-medium">Aguardar</span>
+              <span className="text-xs text-muted-foreground">Pausar execução</span>
+            </div>
+          </Button>
+          <Button
+            variant="outline"
+            className="w-full justify-start"
+            onClick={() => handleAddNode('set-variable')}
+          >
+            <span className="mr-2">📝</span>
+            <div className="flex flex-col items-start">
+              <span className="font-medium">Definir Variável</span>
+              <span className="text-xs text-muted-foreground">Criar variáveis</span>
+            </div>
+          </Button>
+          <Button
+            variant="outline"
+            className="w-full justify-start"
+            onClick={() => handleAddNode('json-transform')}
+          >
+            <span className="mr-2">🔄</span>
+            <div className="flex flex-col items-start">
+              <span className="font-medium">Transformar JSON</span>
+              <span className="text-xs text-muted-foreground">Processar dados</span>
+            </div>
+          </Button>
+          <Button
+            variant="outline"
+            className="w-full justify-start"
+            onClick={() => handleAddNode('loop')}
+          >
+            <span className="mr-2">🔁</span>
+            <div className="flex flex-col items-start">
+              <span className="font-medium">Loop / Iterar</span>
+              <span className="text-xs text-muted-foreground">Repetir para cada item</span>
+            </div>
+          </Button>
+        </div>
+        
+        <div className="pt-4 border-t mt-4">
+          <h4 className="text-xs font-semibold text-muted-foreground mb-2 uppercase">Dados</h4>
+          <Button
+            variant="outline"
+            className="w-full justify-start"
+            onClick={() => handleAddNode('database')}
+          >
+            <span className="mr-2">🗄️</span>
+            <div className="flex flex-col items-start">
+              <span className="font-medium">Banco de Dados</span>
+              <span className="text-xs text-muted-foreground">SQL query</span>
+            </div>
+          </Button>
+          <Button
+            variant="outline"
+            className="w-full justify-start"
+            onClick={() => handleAddNode('file')}
+          >
+            <span className="mr-2">📄</span>
+            <div className="flex flex-col items-start">
+              <span className="font-medium">Arquivo</span>
+              <span className="text-xs text-muted-foreground">Ler/Escrever</span>
+            </div>
+          </Button>
+        </div>
       </div>
       
-      <div className="pt-4 border-t mt-4">
-        <h4 className="text-xs font-semibold text-muted-foreground mb-2 uppercase">Dados</h4>
-        <Button
-          variant="outline"
-          className="w-full justify-start"
-          onClick={() => handleAddNode('database')}
-        >
-          <span className="mr-2">🗄️</span>
-          <div className="flex flex-col items-start">
-            <span className="font-medium">Banco de Dados</span>
-            <span className="text-xs text-muted-foreground">SQL query</span>
-          </div>
-        </Button>
-        <Button
-          variant="outline"
-          className="w-full justify-start"
-          onClick={() => handleAddNode('file')}
-        >
-          <span className="mr-2">📄</span>
-          <div className="flex flex-col items-start">
-            <span className="font-medium">Arquivo</span>
-            <span className="text-xs text-muted-foreground">Ler/Escrever</span>
-          </div>
-        </Button>
+      {/* Footer fixo */}
+      <div className="p-4 border-t flex-shrink-0 bg-background">
+        <p className="text-xs text-muted-foreground text-center">
+          DuilioBot - Plataforma de Automação com IA
+        </p>
       </div>
     </div>
   );

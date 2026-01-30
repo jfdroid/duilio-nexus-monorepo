@@ -15,7 +15,6 @@ import { authRoutes } from './routes/auth';
 import { workflowRoutes } from './routes/workflows';
 import { executionRoutes } from './routes/executions';
 import { webhookRoutes } from './routes/webhooks';
-import { adminRoutes } from './routes/admin';
 import { ollamaRoutes } from './routes/ollama';
 import { approvalRoutes } from './routes/approvals';
 import { websocketRoutes } from './routes/websocket';
@@ -58,7 +57,6 @@ const start = async () => {
         await fastify.register(workflowRoutes, { prefix: '/api/workflows' });
         await fastify.register(executionRoutes, { prefix: '/api/executions' });
         await fastify.register(webhookRoutes, { prefix: '/webhooks' });
-        await fastify.register(adminRoutes, { prefix: '/api/admin' });
         await fastify.register(ollamaRoutes, { prefix: '/api/ollama' });
         await fastify.register(approvalRoutes, { prefix: '/api/approvals' });
         await fastify.register(websocketRoutes);

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, Button, Badge } from '@nexus/ui';
+import { Button, Badge } from '@nexus/ui';
 import { api } from '@/lib/api';
 import { WorkflowEditor } from '@/components/workflow-editor/WorkflowEditor';
 import type { WorkflowGraph } from '@nexus/shared-types';
