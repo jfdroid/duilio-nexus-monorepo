@@ -1,0 +1,52 @@
+'use client';
+
+import { usePathname } from 'next/navigation';
+import Link from 'next/link';
+import { Button } from '@nexus/ui';
+import { useAuth } from '@/hooks/useAuth';
+
+export function Navbar() {
+  const pathname = usePathname();
+  const { user, logout } = useAuth();
+
+  if (pathname.startsWith('/auth')) {
+    return null;
+  }
+
+  return (
+    <nav className="border-b bg-background">
+      <div className="container mx-auto px-4 py-3 flex items-center justify-between">
+        <div className="flex items-center gap-6">
+          <Link href="/workflows" className="text-xl font-bold">
+            Nexus Automate
+          </Link>
+          <div className="flex gap-4">
+            <Link
+              href="/workflows"
+              className={`text-sm ${pathname.startsWith('/workflows') ? 'font-semibold' : 'text-muted-foreground'}`}
+            >
+              Workflows
+            </Link>
+            <Link
+              href="/executions"
+              className={`text-sm ${pathname.startsWith('/executions') ? 'font-semibold' : 'text-muted-foreground'}`}
+            >
+              Executions
+            </Link>
+          </div>
+        </div>
+        <div className="flex items-center gap-4">
+          {user && (
+            <div className="text-sm">
+              <span className="text-muted-foreground">Credits: </span>
+              <span className="font-semibold">{user.credits || 0}</span>
+            </div>
+          )}
+          <Button variant="outline" size="sm" onClick={logout}>
+            Logout
+          </Button>
+        </div>
+      </div>
+    </nav>
+  );
+}
