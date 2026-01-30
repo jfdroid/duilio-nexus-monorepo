@@ -65,17 +65,17 @@ export default function TemplatePreviewPage() {
 
   return (
     <div className="flex flex-col overflow-hidden" style={{ marginTop: '57px', height: 'calc(100vh - 57px)' }}>
-      <div className="border-b bg-background p-4 flex items-center justify-between flex-shrink-0" style={{ position: 'sticky', top: '57px', zIndex: 40 }}>
-        <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2">
-            <span className="text-2xl">{template.icon}</span>
-            {template.name}
-          </h1>
-          <p className="text-sm text-muted-foreground">{template.description}</p>
-          <div className="flex gap-2 mt-2">
-            <Badge variant="outline">{template.workflow.nodes.length} blocos</Badge>
-            <Badge variant="outline">{template.workflow.edges.length} conexões</Badge>
-            <Badge variant="outline">{template.category}</Badge>
+      <div className="border-b bg-background px-4 py-2 flex items-center justify-between flex-shrink-0" style={{ position: 'sticky', top: '57px', zIndex: 40 }}>
+        <div className="flex items-center gap-3">
+          <span className="text-lg">{template.icon}</span>
+          <div>
+            <h1 className="text-xl font-bold">{template.name}</h1>
+            <p className="text-xs text-muted-foreground">{template.description}</p>
+          </div>
+          <div className="flex gap-2 ml-2">
+            <Badge variant="outline" className="text-xs">{template.workflow.nodes.length} blocos</Badge>
+            <Badge variant="outline" className="text-xs">{template.workflow.edges.length} conexões</Badge>
+            <Badge variant="outline" className="text-xs">{template.category}</Badge>
           </div>
         </div>
         <div className="flex gap-2">

@@ -228,52 +228,47 @@ export default function EditWorkflowPage() {
   }
 
   return (
-    <div className="flex flex-col overflow-hidden" style={{ marginTop: '57px', height: 'calc(100vh - 57px)' }}>
-      {/* Header fixo - sempre visível, não scrolla - abaixo do Navbar */}
+    <div className="flex flex-col h-screen overflow-hidden" style={{ marginTop: '57px' }}>
+      {/* Header com título e botões - fixo */}
       <div 
-        className="border-b bg-background p-4 flex items-center justify-between flex-shrink-0 z-40"
-        style={{ position: 'sticky', top: '57px' }}
+        className="border-b bg-background px-3 py-1.5 flex items-center justify-between flex-shrink-0"
+        style={{ height: '48px' }}
       >
-        <div>
-          <h1 className="text-2xl font-bold">{workflow.name}</h1>
-          <p className="text-sm text-muted-foreground">Editando workflow</p>
+        <div className="flex items-center gap-2">
+          <h1 className="text-lg font-bold leading-tight">{workflow.name}</h1>
+          <span className="text-xs text-muted-foreground hidden sm:inline">Editando workflow</span>
         </div>
-        <div className="flex gap-2">
+        <div className="flex gap-1.5">
           <Button 
             variant="outline" 
+            size="sm"
             onClick={() => setConfigPanelOpen(!configPanelOpen)}
-            className={configPanelOpen ? 'bg-muted' : ''}
+            className={`text-xs h-7 px-2 ${configPanelOpen ? 'bg-muted' : ''}`}
           >
-            {configPanelOpen ? '⚙️ Ocultar Config' : '⚙️ Configurações'}
+            {configPanelOpen ? '⚙️ Ocultar' : '⚙️ Config'}
           </Button>
-          <Button variant="outline" onClick={handleImport}>
-            📥 Importar JSON
+          <Button variant="outline" size="sm" onClick={handleImport} className="text-xs h-7 px-2">
+            📥 Importar
           </Button>
-          <Button variant="outline" onClick={handleExport}>
-            📤 Exportar JSON
+          <Button variant="outline" size="sm" onClick={handleExport} className="text-xs h-7 px-2">
+            📤 Exportar
           </Button>
-          <Button variant="outline" onClick={handleSave} disabled={saving}>
+          <Button variant="outline" size="sm" onClick={handleSave} disabled={saving} className="text-xs h-7 px-2">
             {saving ? 'Salvando...' : '💾 Salvar'}
           </Button>
-          <Button onClick={handleExecute} disabled={executing || saving}>
-            {executing ? 'Executando...' : '▶️ Executar Workflow'}
+          <Button size="sm" onClick={handleExecute} disabled={executing || saving} className="text-xs h-7 px-2">
+            {executing ? 'Executando...' : '▶️ Executar'}
           </Button>
         </div>
       </div>
       
-      {/* Área principal - Editor + Sidebars */}
-      <div className="flex gap-4 flex-1 overflow-hidden min-h-0 relative">
-        {/* Sidebar de Configurações - Com scroll interno, respeitando header/footer */}
+      {/* Área principal - 3 colunas lado a lado */}
+      <div className="flex flex-1 overflow-hidden" style={{ height: 'calc(100vh - 57px - 48px - 40px)' }}>
+        {/* Coluna 1: Sidebar de Configurações (opcional) */}
         {configPanelOpen && (
           <div 
-            className="w-80 border-r bg-background flex flex-col shadow-lg z-40"
-            style={{ 
-              width: '320px',
-              maxWidth: '320px',
-              minWidth: '320px',
-              height: '100%',
-              maxHeight: '100%'
-            }}
+            className="border-r bg-background flex flex-col flex-shrink-0"
+            style={{ width: '320px' }}
           >
             <div className="border-b p-3 flex items-center justify-between bg-muted/50 flex-shrink-0">
               <h3 className="font-semibold text-sm">⚙️ Configurações</h3>
@@ -285,7 +280,7 @@ export default function EditWorkflowPage() {
                 ✕
               </button>
             </div>
-            <div className="flex-1 overflow-y-auto p-4 min-h-0">
+            <div className="flex-1 overflow-y-auto p-4">
               <ScheduleConfig
                 triggerType={workflow?.triggerType || 'manual'}
                 scheduleCron={workflow?.scheduleCron || null}
@@ -296,7 +291,7 @@ export default function EditWorkflowPage() {
           </div>
         )}
         
-        {/* Container do editor - com scroll próprio */}
+        {/* Coluna 2: Workflow Editor (sempre visível) */}
         <div className="flex-1 overflow-hidden min-w-0">
           <WorkflowEditor
             key={workflowId}
@@ -326,10 +321,10 @@ export default function EditWorkflowPage() {
         </div>
       </div>
       
-      {/* Footer fixo - sempre visível, não scrolla */}
+      {/* Footer fixo */}
       <footer 
-        className="border-t bg-background px-4 py-2 text-xs text-muted-foreground flex items-center justify-between flex-shrink-0 z-50"
-        style={{ position: 'sticky', bottom: 0 }}
+        className="border-t bg-background px-4 py-2 text-xs text-muted-foreground flex items-center justify-between flex-shrink-0"
+        style={{ height: '40px' }}
       >
         <div>
           <span className="font-medium">DuilioBot</span> - Plataforma de Automação com IA

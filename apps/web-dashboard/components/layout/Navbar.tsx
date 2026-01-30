@@ -39,8 +39,8 @@ export function Navbar() {
     : 'U';
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-[100] border-b bg-background shadow-sm h-[57px]">
-      <div className="container mx-auto px-4 h-full flex items-center justify-between">
+    <nav className="fixed top-0 left-0 right-0 z-[100] border-b bg-background shadow-sm h-[57px]" style={{ overflow: 'visible' }}>
+      <div className="container mx-auto px-4 h-full flex items-center justify-between" style={{ overflow: 'visible' }}>
         <div className="flex items-center gap-6">
           <Link href="/workflows" className="text-xl font-bold">
             🤖 DuilioBot
@@ -101,7 +101,9 @@ export function Navbar() {
                 <span className="text-muted-foreground">▼</span>
               </Button>
               {showUserMenu && (
-                <div className="absolute right-0 mt-2 w-56 bg-background border rounded-md shadow-lg z-50">
+                <div 
+                  className="absolute right-0 top-full mt-2 w-56 bg-background border rounded-md shadow-lg z-[110]"
+                >
                   <div className="p-3 border-b">
                     <div className="font-semibold text-sm">{user.name || 'Usuário'}</div>
                     <div className="text-xs text-muted-foreground">{user.email}</div>

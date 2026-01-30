@@ -24,6 +24,7 @@ import { LLMNode } from './custom-nodes/LLMNode';
 import { ApprovalNode } from './custom-nodes/ApprovalNode';
 import { ConditionNode } from './custom-nodes/ConditionNode';
 import { LoopNode } from './custom-nodes/LoopNode';
+import { TelegramNode } from './custom-nodes/TelegramNode';
 
 const nodeTypes = {
   start: StartNode,
@@ -32,6 +33,13 @@ const nodeTypes = {
   approval: ApprovalNode,
   condition: ConditionNode,
   loop: LoopNode,
+  telegram: TelegramNode,
+  // Fallback para outros tipos de mensagens (usar HttpNode como base)
+  whatsapp: HttpNode,
+  email: HttpNode,
+  discord: HttpNode,
+  slack: HttpNode,
+  delay: HttpNode,
 };
 
 import { NodePanel } from './NodePanel';
@@ -216,12 +224,15 @@ export function WorkflowEditor({
 
   return (
     <div className="w-full h-full flex overflow-hidden">
+      {/* Coluna da esquerda: Node Panel (permite scroll) */}
       {showNodePanel && (
-        <div className="flex-shrink-0 h-full overflow-hidden">
+        <div className="flex-shrink-0 border-r bg-background flex flex-col overflow-hidden" style={{ width: '256px' }}>
           <NodePanel onAddNode={handleAddNode} />
         </div>
       )}
-      <div className="flex-1 min-w-0 h-full overflow-hidden">
+      
+      {/* Coluna central: Workflow Canvas (permite scroll) */}
+      <div className="flex-1 min-w-0 overflow-hidden">
         <ReactFlow
           nodes={nodes}
           edges={edges}
@@ -239,8 +250,10 @@ export function WorkflowEditor({
           <MiniMap />
         </ReactFlow>
       </div>
+      
+      {/* Coluna da direita: Node Editor Panel (permite scroll) */}
       {selectedNode && (
-        <div className="flex-shrink-0 h-full overflow-hidden">
+        <div className="flex-shrink-0 border-l bg-background flex flex-col overflow-hidden" style={{ width: '384px' }}>
           <NodeEditorPanel
             selectedNode={selectedNode}
             onUpdate={handleNodeUpdate}

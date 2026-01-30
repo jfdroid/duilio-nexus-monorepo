@@ -1226,8 +1226,8 @@ export function NodeEditorPanel({ selectedNode, onUpdate, onClose, allNodes = []
   };
 
   return (
-    <div className="w-96 border-l bg-background flex flex-col h-full overflow-hidden">
-      <div className="p-4 border-b flex items-center justify-between">
+    <div className="w-full h-full flex flex-col overflow-hidden">
+      <div className="p-4 border-b flex items-center justify-between flex-shrink-0">
         <h3 className="font-semibold text-lg">Configurar Bloco</h3>
         <div className="flex gap-2">
           <Button variant="outline" size="sm" onClick={() => setShowDocs(!showDocs)}>

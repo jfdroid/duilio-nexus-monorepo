@@ -210,54 +210,54 @@ export default function NewWorkflowPage() {
         onComplete={() => setShowOnboarding(false)}
       />
       {/* Header fixo - não scrolla */}
-      <div className="border-b p-4 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-950 dark:to-indigo-950 flex-shrink-0 z-40" style={{ position: 'sticky', top: '57px' }}>
-        <div className="flex items-center justify-between mb-2">
-          <div className="flex-1">
-            <label className="text-sm font-medium text-muted-foreground block mb-1">
-              Nome do Workflow
+      <div className="border-b px-4 py-2 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-950 dark:to-indigo-950 flex-shrink-0 z-40" style={{ position: 'sticky', top: '57px' }}>
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex-1 flex items-center gap-3">
+            <label className="text-xs font-medium text-muted-foreground whitespace-nowrap">
+              Nome:
             </label>
             <input
               type="text"
               placeholder="Ex: Teste GitHub API"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="text-2xl font-bold bg-transparent border-b-2 border-blue-500 focus:border-blue-700 outline-none w-full max-w-md"
+              className="text-lg font-semibold bg-transparent border-b-2 border-blue-500 focus:border-blue-700 outline-none flex-1 max-w-md"
               data-tour="workflow-name"
             />
           </div>
           <div className="flex gap-2">
             <Button 
               variant={showChat ? "default" : "outline"} 
+              size="sm"
               onClick={() => setShowChat(!showChat)}
               className={showChat ? "bg-purple-600 hover:bg-purple-700 text-white" : ""}
             >
               {showChat ? '✕ Fechar Chat' : '💬 Criar com IA'}
             </Button>
-            <Button variant="outline" onClick={() => router.back()}>
+            <Button variant="outline" size="sm" onClick={() => router.back()}>
               Cancelar
             </Button>
             <Button 
               onClick={handleSave} 
               disabled={saving || !name.trim() || nodes.length === 0}
-              className="bg-blue-600 hover:bg-blue-700 text-white px-6"
+              size="sm"
+              className="bg-blue-600 hover:bg-blue-700 text-white px-4"
               data-tour="save-button"
             >
-              {saving ? '💾 Salvando...' : '💾 Salvar Workflow'}
+              {saving ? '💾 Salvando...' : '💾 Salvar'}
             </Button>
           </div>
         </div>
-        <div className="text-sm text-muted-foreground mt-2">
-          {(!name.trim() || nodes.length === 0) ? (
-            <div className="text-amber-600 dark:text-amber-400">
-              {!name.trim() && '⚠️ Digite um nome para o workflow. '}
-              {nodes.length === 0 && '⚠️ Adicione pelo menos um bloco ao workflow.'}
-            </div>
-          ) : (
-            <div className="text-green-600 dark:text-green-400">
-              ✅ Workflow pronto! Clique em <strong>&quot;💾 Salvar Workflow&quot;</strong> acima para salvar.
-            </div>
-          )}
-        </div>
+        {(!name.trim() || nodes.length === 0) ? (
+          <div className="text-xs text-amber-600 dark:text-amber-400 mt-1 flex items-center gap-1">
+            {!name.trim() && '⚠️ Digite um nome para o workflow. '}
+            {nodes.length === 0 && '⚠️ Adicione pelo menos um bloco ao workflow.'}
+          </div>
+        ) : (
+          <div className="text-xs text-green-600 dark:text-green-400 mt-1">
+            ✅ Workflow pronto! Clique em <strong>&quot;💾 Salvar&quot;</strong> acima para salvar.
+          </div>
+        )}
       </div>
       {/* Área principal - Editor + Sidebars */}
       <div className="flex-1 flex overflow-hidden relative min-h-0">
