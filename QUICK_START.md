@@ -40,7 +40,7 @@ pnpm --filter @nexus/worker-engine dev
 **Terminal 3 - Web Dashboard:**
 ```bash
 pnpm --filter @nexus/web-dashboard dev
-# http://localhost:3001
+# http://localhost:3001 (porta configurada)
 ```
 
 ## 🧪 Testar Backend

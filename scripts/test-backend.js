@@ -31,11 +31,16 @@ function sleep(ms) {
 async function testHealthCheck() {
   log('\n1. Testing Health Check...', 'cyan');
   try {
-    const response = await axios.get(`${API_URL}/health`);
+    const response = await axios.get(`${API_URL}/health`, { timeout: 5000 });
     log(`   ✅ Health check passed: ${JSON.stringify(response.data)}`, 'green');
     return true;
   } catch (error) {
-    log(`   ❌ Health check failed: ${error.message}`, 'red');
+    if (error.code === 'ECONNREFUSED') {
+      log(`   ❌ Cannot connect to ${API_URL}`, 'red');
+      log(`   💡 Make sure API Gateway is running: pnpm --filter @nexus/api-gateway dev`, 'yellow');
+    } else {
+      log(`   ❌ Health check failed: ${error.message}`, 'red');
+    }
     return false;
   }
 }

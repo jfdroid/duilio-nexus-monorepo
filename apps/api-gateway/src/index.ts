@@ -56,7 +56,8 @@ const start = async () => {
     const host = process.env.API_HOST || '0.0.0.0';
 
     await fastify.listen({ port, host });
-    console.log(`🚀 API Gateway running on http://${host}:${port}`);
+    console.log(`🚀 API Gateway running on http://localhost:${port}`);
+    console.log(`📚 Health check: http://localhost:${port}/health`);
   } catch (err) {
     fastify.log.error(err);
     process.exit(1);
