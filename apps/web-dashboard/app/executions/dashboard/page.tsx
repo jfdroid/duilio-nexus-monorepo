@@ -46,13 +46,18 @@ export default function ExecutionsDashboardPage() {
       const startDate = new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
 
       // Fetch executions
-      const response = await api.get('/api/executions', {
-        params: {
-          startDate: startDate.toISOString(),
-        },
-      });
-
-      const executions = response.data.executions || [];
+      let executions: any[] = [];
+      try {
+        const response = await api.get('/api/executions', {
+          params: {
+            startDate: startDate.toISOString(),
+          },
+        });
+        executions = response.data.executions || [];
+      } catch (error) {
+        console.error('Error fetching executions:', error);
+        // Continue with empty array
+      }
 
       // Calculate stats
       const total = executions.length;
