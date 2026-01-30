@@ -26,6 +26,8 @@ export function NodeEditorPanel({ selectedNode, onUpdate, onClose, allNodes = []
   const [loadingModels, setLoadingModels] = useState(false);
   const [showVariableSelector, setShowVariableSelector] = useState(false);
   const [variableSelectorTarget, setVariableSelectorTarget] = useState<{ field: string; textarea: HTMLTextAreaElement | null } | null>(null);
+  const [httpHeadersMode, setHttpHeadersMode] = useState<'visual' | 'json'>('visual');
+  const [httpBodyMode, setHttpBodyMode] = useState<'visual' | 'json'>('visual');
 
   useEffect(() => {
     if (selectedNode) {
