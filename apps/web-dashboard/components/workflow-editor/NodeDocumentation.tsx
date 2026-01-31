@@ -84,11 +84,11 @@ const NODE_DOCUMENTATION: Record<string, NodeDoc> = {
     examples: [
       {
         title: 'Resumir texto',
-        code: 'Prompt: Resuma o seguinte texto:\n{{http-1.data.content}}',
+        code: 'Prompt: Resuma o seguinte texto:\n{{httpRequest1.data.content}}',
       },
       {
         title: 'Traduzir',
-        code: 'Prompt: Traduza para inglês:\n{{previous-node.data.text}}',
+        code: 'Prompt: Traduza para inglês:\n{{previousNode.data.text}}',
       },
     ],
     tips: [
@@ -99,65 +99,80 @@ const NODE_DOCUMENTATION: Record<string, NodeDoc> = {
   },
   telegram: {
     name: 'Telegram',
-    description: 'Envia mensagens via bot do Telegram.',
+    description: 'Envia mensagens via bot do Telegram. Fácil de configurar e gratuito!',
     icon: '📱',
     useCases: [
       'Notificações instantâneas',
       'Alertas de sistema',
       'Relatórios diários',
+      'Comunicação com equipe',
     ],
     requiredFields: [
-      { field: 'botToken', description: 'Token do bot Telegram (@BotFather)' },
-      { field: 'chatId', description: 'ID do chat ou canal' },
-      { field: 'message', description: 'Mensagem a ser enviada' },
+      { field: 'botToken', description: 'Token do bot Telegram (obtido do @BotFather)' },
+      { field: 'chatId', description: 'ID do chat, grupo ou canal que receberá a mensagem' },
+      { field: 'message', description: 'Texto da mensagem (pode usar variáveis {{nomeDoNode.dado}})' },
     ],
     optionalFields: [
-      { field: 'parseMode', description: 'HTML ou Markdown para formatação' },
+      { field: 'parseMode', description: 'Formato: HTML ou Markdown para mensagens formatadas (opcional)' },
     ],
     examples: [
       {
         title: 'Notificação simples',
-        code: 'Mensagem: Novo evento detectado: {{http-1.data.title}}',
+        code: 'Mensagem: Novo evento detectado: {{httpRequest1.data.title}}',
+      },
+      {
+        title: 'Mensagem formatada com HTML',
+        code: 'Parse Mode: HTML\nMensagem: <b>Alerta!</b> Novo pedido: {{jsonTransform1.pedidoId}}',
       },
     ],
     tips: [
-      'Obtenha o botToken criando um bot com @BotFather no Telegram',
-      'Use {{variable}} para incluir dados dinâmicos na mensagem',
-      'Para canais, use o @username do canal como chatId',
+      '🤖 Para criar um bot: Fale com @BotFather no Telegram e digite /newbot',
+      '💬 Para obter Chat ID: Envie uma mensagem para seu bot e acesse: https://api.telegram.org/botSEU_TOKEN/getUpdates',
+      '📝 Use {{variable}} para incluir dados dinâmicos na mensagem',
+      '📢 Para canais: Use o @username do canal (ex: @meucanal) ou o ID numérico',
+      '✨ Parse Mode HTML permite usar <b>negrito</b>, <i>itálico</i>, <code>código</code>, etc',
     ],
   },
   email: {
     name: 'Email',
-    description: 'Envia emails via SMTP.',
+    description: 'Envia emails via SMTP. Funciona com Gmail, Outlook, Yahoo e outros provedores.',
     icon: '📧',
     useCases: [
       'Relatórios por email',
       'Notificações importantes',
       'Campanhas de marketing',
+      'Alertas e avisos',
     ],
     requiredFields: [
-      { field: 'smtpHost', description: 'Servidor SMTP (ex: smtp.gmail.com)' },
-      { field: 'smtpPort', description: 'Porta SMTP (587 para TLS)' },
-      { field: 'smtpUser', description: 'Usuário SMTP' },
-      { field: 'smtpPassword', description: 'Senha SMTP' },
-      { field: 'from', description: 'Email remetente' },
-      { field: 'to', description: 'Email destinatário' },
-      { field: 'subject', description: 'Assunto do email' },
-      { field: 'body', description: 'Corpo do email' },
+      { field: 'smtpHost', description: 'Servidor SMTP do seu provedor (ex: smtp.gmail.com para Gmail)' },
+      { field: 'smtpPort', description: 'Porta SMTP (geralmente 587 para TLS ou 465 para SSL)' },
+      { field: 'smtpUser', description: 'Seu email completo (ex: seuemail@gmail.com)' },
+      { field: 'smtpPassword', description: 'Sua senha ou Senha de App (Gmail requer Senha de App)' },
+      { field: 'from', description: 'Email que aparecerá como remetente (geralmente o mesmo de smtpUser)' },
+      { field: 'to', description: 'Email do destinatário (pode usar variáveis como {{variable}})' },
+      { field: 'subject', description: 'Assunto do email (pode usar variáveis)' },
+      { field: 'body', description: 'Corpo do email (pode usar variáveis e HTML se isHtml=true)' },
     ],
     optionalFields: [
-      { field: 'isHtml', description: 'Se o corpo é HTML (padrão: false)' },
+      { field: 'isHtml', description: 'Marque se o corpo do email contém HTML (permite formatação rica)' },
     ],
     examples: [
       {
-        title: 'Relatório diário',
-        code: 'Assunto: Relatório Diário - {{input.date}}\nCorpo: Total de vendas: {{database-1.data.total}}',
+        title: 'Relatório diário simples',
+        code: 'Assunto: Relatório Diário - {{input.date}}\nCorpo: Total de vendas: {{database1.data.total}}',
+      },
+      {
+        title: 'Email formatado com HTML',
+        code: 'isHtml: true\nCorpo: <h1>Olá!</h1><p>Seu pedido <strong>{{jsonTransform1.pedidoId}}</strong> foi confirmado.</p>',
       },
     ],
     tips: [
-      'Para Gmail, use senha de app (não a senha normal)',
-      'Use {{variable}} para personalizar assunto e corpo',
-      'isHtml=true permite formatação rica (cores, links, etc)',
+      '📧 Gmail: Use "Senha de App" (não sua senha normal). Como criar: https://support.google.com/accounts/answer/185833',
+      '📧 Outlook: smtp-mail.outlook.com, porta 587',
+      '📧 Yahoo: smtp.mail.yahoo.com, porta 587',
+      '💡 Use {{variable}} para personalizar assunto e corpo com dados dinâmicos',
+      '🎨 isHtml=true permite usar HTML: <b>negrito</b>, <a href="">links</a>, cores, etc',
+      '📝 Para múltiplos destinatários, separe com vírgula: email1@exemplo.com, email2@exemplo.com',
     ],
   },
   database: {
@@ -203,13 +218,48 @@ const NODE_DOCUMENTATION: Record<string, NodeDoc> = {
     examples: [
       {
         title: 'Verificar status',
-        code: "previousResults['http-1'].status === 200",
+        code: "previousResults['httpRequest1'].status === 200",
       },
     ],
     tips: [
       'Use previousResults[\'node-id\'] para acessar resultados de nós anteriores',
       'A expressão deve retornar um boolean',
       'True = caminho superior, False = caminho inferior',
+    ],
+  },
+  whatsapp: {
+    name: 'WhatsApp',
+    description: 'Envia mensagens via WhatsApp usando APIs de terceiros (Twilio, MessageBird, etc).',
+    icon: '💬',
+    useCases: [
+      'Enviar notificações via WhatsApp',
+      'Alertas importantes para clientes',
+      'Comunicação automatizada com equipe',
+      'Lembretes e avisos',
+    ],
+    requiredFields: [
+      { field: 'apiUrl', description: 'URL da API do seu provedor WhatsApp (ex: https://api.whatsapp.com/v1/message/sendText)' },
+      { field: 'apiKey', description: 'Chave de API (API Key) fornecida pelo seu provedor' },
+      { field: 'phoneNumber', description: 'Número de telefone do destinatário (formato: código do país + DDD + número)' },
+      { field: 'message', description: 'Mensagem a ser enviada (pode usar variáveis {{nomeDoNode.dado}})' },
+    ],
+    optionalFields: [],
+    examples: [
+      {
+        title: 'Notificação simples',
+        code: 'URL: https://api.whatsapp.com/v1/message/sendText\nAPI Key: sua-chave-aqui\nTelefone: 5511999999999\nMensagem: Olá! Seu pedido foi processado.',
+      },
+      {
+        title: 'Mensagem com dados dinâmicos',
+        code: 'Mensagem: Olá {{jsonTransform1.nome}}!\nSeu pedido #{{jsonTransform1.pedido}} foi confirmado.',
+      },
+    ],
+    tips: [
+      '📱 Formato do telefone: código do país + DDD + número (sem espaços ou caracteres especiais)',
+      '🔑 Você precisa de um provedor de API WhatsApp (Twilio, MessageBird, etc)',
+      '💡 Use {{variable}} para incluir dados de nós anteriores na mensagem',
+      '⚠️ Alguns provedores requerem números verificados ou números de WhatsApp Business',
+      '📞 Exemplo de número: 5511999999999 (55 = Brasil, 11 = DDD, 999999999 = número)',
     ],
   },
   delay: {
@@ -254,7 +304,7 @@ const NODE_DOCUMENTATION: Record<string, NodeDoc> = {
     examples: [
       {
         title: 'Aprovar deploy',
-        code: 'Mensagem: Deseja fazer deploy da versão {{build-1.data.version}}?',
+        code: 'Mensagem: Deseja fazer deploy da versão {{build1.data.version}}?',
       },
     ],
     tips: [
@@ -274,7 +324,7 @@ const NODE_DOCUMENTATION: Record<string, NodeDoc> = {
       'Iterar sobre resultados de banco de dados',
     ],
     requiredFields: [
-      { field: 'arraySource', description: 'Caminho para o array (ex: database-1.rows ou input.items)' },
+      { field: 'arraySource', description: 'Caminho para o array (ex: database1.rows ou input.items)' },
       { field: 'itemVariable', description: 'Nome da variável para o item atual (ex: item, lead)' },
     ],
     optionalFields: [
@@ -283,7 +333,7 @@ const NODE_DOCUMENTATION: Record<string, NodeDoc> = {
     examples: [
       {
         title: 'Processar leads',
-        code: 'Origem: database-1.rows\nVariável do item: lead\nVariável do índice: index',
+        code: 'Origem: database1.rows\nVariável do item: lead\nVariável do índice: index',
       },
       {
         title: 'Enviar emails em lote',
@@ -291,7 +341,7 @@ const NODE_DOCUMENTATION: Record<string, NodeDoc> = {
       },
     ],
     tips: [
-      'O array pode vir de um nó anterior (ex: database-1.rows) ou do input (ex: input.items)',
+      'O array pode vir de um nó anterior (ex: database1.rows) ou do input (ex: input.items)',
       'Use {{item}} nos nós seguintes para acessar o item atual do loop',
       'Cada nó após o loop será executado uma vez para cada item',
       'Se o array estiver vazio, o loop não executa nada',
@@ -329,6 +379,64 @@ export function NodeDocumentation({ nodeType }: NodeDocumentationProps) {
         <CardDescription>{doc.description}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
+        {/* Guia Passo a Passo para WhatsApp */}
+        {nodeType === 'whatsapp' && (
+          <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800 mb-4">
+            <h4 className="font-bold text-blue-900 dark:text-blue-100 mb-3 flex items-center gap-2">
+              📚 Guia Passo a Passo - Como Configurar WhatsApp
+            </h4>
+            <div className="space-y-3 text-sm text-blue-800 dark:text-blue-200">
+              <div>
+                <strong className="text-blue-900 dark:text-blue-100">Passo 1: Escolha um Provedor de API WhatsApp</strong>
+                <p className="mt-1">Você precisa de um serviço que forneça API para WhatsApp. Opções populares:</p>
+                <ul className="list-disc list-inside ml-4 mt-1 space-y-1">
+                  <li><strong>Twilio</strong> - Pago, muito confiável (https://www.twilio.com)</li>
+                  <li><strong>MessageBird</strong> - Pago, fácil de usar (https://www.messagebird.com)</li>
+                  <li><strong>ChatAPI</strong> - Pago, boa documentação (https://www.chatapi.com)</li>
+                </ul>
+              </div>
+              <div>
+                <strong className="text-blue-900 dark:text-blue-100">Passo 2: Crie uma Conta e Obtenha suas Credenciais</strong>
+                <p className="mt-1">Após criar conta no provedor escolhido, você receberá:</p>
+                <ul className="list-disc list-inside ml-4 mt-1 space-y-1">
+                  <li><strong>API URL:</strong> Endpoint para enviar mensagens (ex: https://api.whatsapp.com/v1/message/sendText)</li>
+                  <li><strong>API Key:</strong> Chave secreta para autenticação (guarde com segurança!)</li>
+                </ul>
+              </div>
+              <div>
+                <strong className="text-blue-900 dark:text-blue-100">Passo 3: Configure o Número de Telefone</strong>
+                <p className="mt-1">Formato correto do número:</p>
+                <ul className="list-disc list-inside ml-4 mt-1 space-y-1">
+                  <li>Use o <strong>código do país</strong> (55 para Brasil)</li>
+                  <li>Adicione o <strong>DDD</strong> (11 para São Paulo)</li>
+                  <li>Adicione o <strong>número</strong> completo</li>
+                  <li><strong>Sem espaços, parênteses ou hífens</strong></li>
+                  <li>Exemplo: <code className="bg-blue-100 dark:bg-blue-900 px-1 rounded">5511999999999</code></li>
+                </ul>
+              </div>
+              <div>
+                <strong className="text-blue-900 dark:text-blue-100">Passo 4: Preencha os Campos no Bloco</strong>
+                <ol className="list-decimal list-inside ml-4 mt-1 space-y-1">
+                  <li>Cole a <strong>API URL</strong> do seu provedor</li>
+                  <li>Cole sua <strong>API Key</strong> (senha secreta)</li>
+                  <li>Digite o <strong>número do destinatário</strong> no formato correto</li>
+                  <li>Escreva a <strong>mensagem</strong> ou use variáveis como <code className="bg-blue-100 dark:bg-blue-900 px-1 rounded">{'{{jsonTransform1.mensagem}}'}</code></li>
+                </ol>
+              </div>
+              <div>
+                <strong className="text-blue-900 dark:text-blue-100">Passo 5: Teste o Envio</strong>
+                <p className="mt-1">Clique em &quot;Salvar&quot; e depois em &quot;Executar&quot; para testar. Se der erro, verifique:</p>
+                <ul className="list-disc list-inside ml-4 mt-1 space-y-1">
+                  <li>API URL está correta?</li>
+                  <li>API Key está correta e ativa?</li>
+                  <li>Número está no formato correto?</li>
+                  <li>O número está cadastrado/verificado no provedor?</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        )}
+        
         <div>
           <h4 className="font-semibold mb-2">Casos de Uso:</h4>
           <ul className="list-disc list-inside space-y-1 text-sm">

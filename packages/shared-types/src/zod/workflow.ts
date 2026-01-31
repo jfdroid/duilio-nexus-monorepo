@@ -144,7 +144,7 @@ export const DelayNodeSchema = BaseNodeSchema.omit({ data: true }).extend({
 
 // Set Variable Node
 export const SetVariableNodeSchema = BaseNodeSchema.omit({ data: true }).extend({
-  type: z.literal('set-variable'),
+  type: z.literal('setVariable'),
   data: z.object({
     label: z.string(),
     variables: z.array(z.object({
@@ -156,7 +156,7 @@ export const SetVariableNodeSchema = BaseNodeSchema.omit({ data: true }).extend(
 
 // JSON Transform Node
 export const JsonTransformNodeSchema = BaseNodeSchema.omit({ data: true }).extend({
-  type: z.literal('json-transform'),
+  type: z.literal('jsonTransform'),
   data: z.object({
     label: z.string(),
     transformCode: z.string(), // JavaScript code to transform data
@@ -190,9 +190,22 @@ export const LoopNodeSchema = BaseNodeSchema.omit({ data: true }).extend({
   type: z.literal('loop'),
   data: z.object({
     label: z.string(),
-    arraySource: z.string(), // e.g., "database-1.rows" or "input.items"
+    arraySource: z.string(), // e.g., "database1.rows" or "input.items"
     itemVariable: z.string(), // Variable name for current item, e.g., "item"
     indexVariable: z.string().optional(), // Variable name for current index, e.g., "index"
+  }),
+});
+
+// Google Sheets Node
+export const GoogleSheetsNodeSchema = BaseNodeSchema.omit({ data: true }).extend({
+  type: z.literal('googleSheets'),
+  data: z.object({
+    label: z.string(),
+    spreadsheetUrl: z.string().url(),
+    range: z.string().optional(),
+    operation: z.enum(['read', 'append', 'update']).optional(),
+    values: z.array(z.array(z.string())).optional(),
+    lastRowId: z.string().optional(),
   }),
 });
 
@@ -213,7 +226,7 @@ export const WorkflowNodeSchema = z.discriminatedUnion('type', [
   DatabaseNodeSchema,
   FileNodeSchema,
   LoopNodeSchema,
-  BaseNodeSchema,
+  GoogleSheetsNodeSchema,
 ]);
 
 export const WorkflowEdgeSchema = z.object({
@@ -230,3 +243,26 @@ export const WorkflowGraphSchema = z.object({
   nodes: z.array(WorkflowNodeSchema),
   edges: z.array(WorkflowEdgeSchema),
 });
+
+// Export TypeScript types from Zod schemas
+export type StartNode = z.infer<typeof StartNodeSchema>;
+export type LLMNode = z.infer<typeof LLMNodeSchema>;
+export type HttpNode = z.infer<typeof HttpNodeSchema>;
+export type ApprovalNode = z.infer<typeof ApprovalNodeSchema>;
+export type ConditionNode = z.infer<typeof ConditionNodeSchema>;
+export type TelegramNode = z.infer<typeof TelegramNodeSchema>;
+export type WhatsAppNode = z.infer<typeof WhatsAppNodeSchema>;
+export type EmailNode = z.infer<typeof EmailNodeSchema>;
+export type DiscordNode = z.infer<typeof DiscordNodeSchema>;
+export type SlackNode = z.infer<typeof SlackNodeSchema>;
+export type DelayNode = z.infer<typeof DelayNodeSchema>;
+export type SetVariableNode = z.infer<typeof SetVariableNodeSchema>;
+export type JsonTransformNode = z.infer<typeof JsonTransformNodeSchema>;
+export type DatabaseNode = z.infer<typeof DatabaseNodeSchema>;
+export type FileNode = z.infer<typeof FileNodeSchema>;
+export type LoopNode = z.infer<typeof LoopNodeSchema>;
+export type GoogleSheetsNode = z.infer<typeof GoogleSheetsNodeSchema>;
+export type WorkflowNode = z.infer<typeof WorkflowNodeSchema>;
+export type WorkflowEdge = z.infer<typeof WorkflowEdgeSchema>;
+export type WorkflowGraph = z.infer<typeof WorkflowGraphSchema>;
+export type Position = z.infer<typeof PositionSchema>;

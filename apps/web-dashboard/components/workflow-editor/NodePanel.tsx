@@ -8,12 +8,16 @@ interface NodePanelProps {
   onAddNode: (node: WorkflowNode) => void;
 }
 
+import { generateNodeId, type NodeType } from '@nexus/shared-types';
+
 export function NodePanel({ onAddNode }: NodePanelProps) {
   const handleAddNode = useCallback((type: string) => {
-    const id = `${type}-${Date.now()}`;
+    // Usa o novo sistema de nomenclatura (camelCase sem hífens)
+    const nodeType = type as NodeType;
+    const id = generateNodeId(nodeType, []);
     const baseNode = {
       id,
-      type,
+      type: nodeType,
       position: { x: Math.random() * 400 + 100, y: Math.random() * 400 + 100 },
       data: {},
     };
@@ -145,20 +149,20 @@ export function NodePanel({ onAddNode }: NodePanelProps) {
           },
         };
         break;
-      case 'set-variable':
+      case 'setVariable':
         node = {
           ...baseNode,
-          type: 'set-variable',
+          type: 'setVariable',
           data: {
             label: 'Definir Variável',
             variables: [{ name: 'var1', value: '{{input}}' }],
           },
         };
         break;
-      case 'json-transform':
+      case 'jsonTransform':
         node = {
           ...baseNode,
-          type: 'json-transform',
+          type: 'jsonTransform',
           data: {
             label: 'Transformar JSON',
             transformCode: 'return input;',
@@ -188,13 +192,27 @@ export function NodePanel({ onAddNode }: NodePanelProps) {
           },
         };
         break;
+      case 'googleSheets':
+        node = {
+          ...baseNode,
+          type: 'googleSheets',
+          data: {
+            label: 'Google Sheets',
+            spreadsheetUrl: '',
+            sheetName: '',
+            range: 'A:Z',
+            method: 'csv',
+            apiKey: '',
+          },
+        };
+        break;
       case 'loop':
         node = {
           ...baseNode,
           type: 'loop',
           data: {
             label: 'Loop / Iterar',
-            arraySource: 'database-1.rows',
+            arraySource: 'database1.rows',
             itemVariable: 'item',
             indexVariable: 'index',
           },
@@ -355,7 +373,7 @@ export function NodePanel({ onAddNode }: NodePanelProps) {
           <Button
             variant="outline"
             className="w-full justify-start"
-            onClick={() => handleAddNode('set-variable')}
+            onClick={() => handleAddNode('setVariable')}
           >
             <span className="mr-2">📝</span>
             <div className="flex flex-col items-start">
@@ -366,7 +384,7 @@ export function NodePanel({ onAddNode }: NodePanelProps) {
           <Button
             variant="outline"
             className="w-full justify-start"
-            onClick={() => handleAddNode('json-transform')}
+            onClick={() => handleAddNode('jsonTransform')}
           >
             <span className="mr-2">🔄</span>
             <div className="flex flex-col items-start">
@@ -409,6 +427,17 @@ export function NodePanel({ onAddNode }: NodePanelProps) {
             <div className="flex flex-col items-start">
               <span className="font-medium">Arquivo</span>
               <span className="text-xs text-muted-foreground">Ler/Escrever</span>
+            </div>
+          </Button>
+          <Button
+            variant="outline"
+            className="w-full justify-start"
+            onClick={() => handleAddNode('googleSheets')}
+          >
+            <span className="mr-2">📊</span>
+            <div className="flex flex-col items-start">
+              <span className="font-medium">Google Sheets</span>
+              <span className="text-xs text-muted-foreground">Ler planilha</span>
             </div>
           </Button>
         </div>

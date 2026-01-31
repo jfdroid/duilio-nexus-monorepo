@@ -7,6 +7,7 @@ import type { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 import { prisma } from '@nexus/db';
 import { authenticate } from '../middleware/auth';
 import { Queue } from 'bullmq';
+import axios from 'axios';
 import dotenv from 'dotenv';
 
 // Ensure environment variables are loaded
@@ -212,6 +213,28 @@ export async function workflowRoutes(fastify: FastifyInstance) {
       const { id } = request.params;
       const updateData = request.body;
 
+      console.log(`\n${'='.repeat(80)}`);
+      console.log(`💾 UPDATE WORKFLOW REQUEST`);
+      console.log(`   Workflow ID: ${id}`);
+      console.log(`   User ID: ${userId}`);
+      console.log(`   Update Data Keys: ${Object.keys(updateData).join(', ')}`);
+      
+      if (updateData.nodesJson) {
+        console.log(`   Nodes Count: ${Array.isArray(updateData.nodesJson) ? updateData.nodesJson.length : 0}`);
+        console.log(`   Nodes:`, updateData.nodesJson.map((n: any) => ({
+          id: n.id,
+          type: n.type,
+          dataKeys: Object.keys(n.data || {}),
+          data: n.data, // Log completo dos dados
+        })));
+      }
+      
+      if (updateData.edgesJson) {
+        console.log(`   Edges Count: ${Array.isArray(updateData.edgesJson) ? updateData.edgesJson.length : 0}`);
+      }
+      
+      console.log(`${'='.repeat(80)}`);
+
       const workflow = await prisma.workflow.updateMany({
         where: { id, userId },
         data: updateData as any,
@@ -224,6 +247,15 @@ export async function workflowRoutes(fastify: FastifyInstance) {
       const updated = await prisma.workflow.findUnique({
         where: { id },
       });
+
+      console.log(`✅ Workflow atualizado no banco`);
+      if (updated?.nodesJson) {
+        console.log(`   Nodes salvos no banco:`, (updated.nodesJson as any[]).map((n: any) => ({
+          id: n.id,
+          type: n.type,
+          dataKeys: Object.keys(n.data || {}),
+        })));
+      }
 
       // If schedule changed, notify worker to reload (via Redis pub/sub or queue message)
       // For now, we'll rely on worker polling or manual reload

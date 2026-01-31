@@ -107,6 +107,18 @@ export default function EditWorkflowPage() {
     try {
       setSaving(true);
       
+      console.log('💾 EditWorkflowPage: Iniciando salvamento', {
+        workflowId,
+        nodesCount: graph.nodes.length,
+        edgesCount: graph.edges.length,
+        nodes: graph.nodes.map(n => ({
+          id: n.id,
+          type: n.type,
+          dataKeys: Object.keys(n.data || {}),
+          data: n.data,
+        })),
+      });
+      
       // Validate workflow before saving
       const validation = validateWorkflow();
       if (!validation.valid) {
@@ -114,23 +126,73 @@ export default function EditWorkflowPage() {
         return;
       }
       
-      await api.patch(`/api/workflows/${workflowId}`, {
+      const payload = {
         name: workflow.name,
         nodesJson: graph.nodes,
         edgesJson: graph.edges,
         triggerType: workflow.triggerType,
         scheduleCron: workflow.scheduleCron,
         isActive: workflow.isActive,
+      };
+      
+      console.log('💾 EditWorkflowPage: Enviando para API', {
+        payload: {
+          ...payload,
+          nodesJson: payload.nodesJson.map(n => ({
+            id: n.id,
+            type: n.type,
+            dataKeys: Object.keys(n.data || {}),
+            data: n.data, // Log completo para verificar se os dados estão corretos
+          })),
+        },
       });
+      
+      await api.patch(`/api/workflows/${workflowId}`, payload);
+      
+      console.log('✅ EditWorkflowPage: Workflow salvo com sucesso');
       alert('✅ Workflow salvo com sucesso!');
       fetchWorkflow(); // Reload to get updated data
     } catch (error: any) {
-      console.error('Error saving workflow:', error);
+      console.error('❌ EditWorkflowPage: Erro ao salvar', error);
       alert(`❌ Erro ao salvar: ${error.response?.data?.error || error.message}`);
     } finally {
       setSaving(false);
     }
   };
+
+  // Memoize callbacks to prevent unnecessary re-renders
+  const handleNodesChange = useCallback((nodes: any[]) => {
+    console.log('📝 EditWorkflowPage: handleNodesChange chamado', {
+      nodesCount: nodes.length,
+      nodes: nodes.map(n => ({ 
+        id: n.id, 
+        type: n.type, 
+        dataKeys: Object.keys(n.data || {}),
+        data: n.data, // Log completo dos dados para debug
+      })),
+    });
+    
+    setGraph(prev => {
+      // Always update - React Flow creates new array references when nodes change
+      // This ensures we capture all updates, including node data changes
+      const newGraph = { ...prev, nodes };
+      console.log('📝 EditWorkflowPage: Graph atualizado', {
+        prevNodesCount: prev.nodes.length,
+        newNodesCount: newGraph.nodes.length,
+        nodeIds: newGraph.nodes.map(n => n.id),
+        // Verificar se os dados do node atualizado estão presentes
+        updatedNodeData: newGraph.nodes.find(n => nodes.some(newN => newN.id === n.id))?.data,
+      });
+      return newGraph;
+    });
+  }, []);
+
+  const handleEdgesChange = useCallback((edges: any[]) => {
+    setGraph(prev => {
+      // Always update - React Flow creates new array references when edges change
+      return { ...prev, edges };
+    });
+  }, []);
 
   const handleExecute = async () => {
     try {
@@ -297,26 +359,8 @@ export default function EditWorkflowPage() {
             key={workflowId}
             initialNodes={graph.nodes}
             initialEdges={graph.edges}
-            onNodesChange={(nodes) => {
-              setGraph(prev => {
-                const nodesStr = JSON.stringify(nodes);
-                const prevNodesStr = JSON.stringify(prev.nodes);
-                if (nodesStr !== prevNodesStr) {
-                  return { ...prev, nodes };
-                }
-                return prev;
-              });
-            }}
-            onEdgesChange={(edges) => {
-              setGraph(prev => {
-                const edgesStr = JSON.stringify(edges);
-                const prevEdgesStr = JSON.stringify(prev.edges);
-                if (edgesStr !== prevEdgesStr) {
-                  return { ...prev, edges };
-                }
-                return prev;
-              });
-            }}
+            onNodesChange={handleNodesChange}
+            onEdgesChange={handleEdgesChange}
           />
         </div>
       </div>

@@ -29,6 +29,8 @@ export function NodeEditorPanel({ selectedNode, onUpdate, onClose, allNodes = []
   const [httpHeadersMode, setHttpHeadersMode] = useState<'visual' | 'json'>('visual');
   const [httpBodyMode, setHttpBodyMode] = useState<'visual' | 'json'>('visual');
   const [showDocs, setShowDocs] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveSuccess, setSaveSuccess] = useState(false);
 
   useEffect(() => {
     if (selectedNode) {
@@ -47,6 +49,8 @@ export function NodeEditorPanel({ selectedNode, onUpdate, onClose, allNodes = []
       }
     }
   }, [selectedNode]);
+
+  // No auto-save - changes are only saved when user clicks "Salvar" button
 
   // Load available models when editing LLM node
   useEffect(() => {
@@ -84,12 +88,47 @@ export function NodeEditorPanel({ selectedNode, onUpdate, onClose, allNodes = []
 
   if (!selectedNode) return null;
 
-  const handleSave = () => {
-    onUpdate({
-      ...selectedNode,
-      data: nodeData,
-    });
+  // Close panel without saving - user must click "Salvar" to persist changes
+  const handleClose = () => {
     onClose();
+  };
+
+  // Handle explicit save button click
+  const handleSave = async () => {
+    try {
+      setSaving(true);
+      setSaveSuccess(false);
+      
+      // Update the node in the workflow
+      const updatedNode = {
+        ...selectedNode,
+        data: nodeData,
+      };
+      
+      console.log('💾 NodeEditorPanel: Salvando node', {
+        nodeId: updatedNode.id,
+        nodeType: updatedNode.type,
+        nodeData: updatedNode.data,
+      });
+      
+      onUpdate(updatedNode);
+      
+      // Small delay to ensure state update is processed
+      await new Promise(resolve => setTimeout(resolve, 100));
+      
+      // Show success feedback
+      setSaveSuccess(true);
+      
+      // Hide success message after 3 seconds
+      setTimeout(() => {
+        setSaveSuccess(false);
+      }, 3000);
+    } catch (error) {
+      console.error('Error saving node:', error);
+      alert('❌ Erro ao salvar configurações do bloco');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleInsertVariable = (field: string) => {
@@ -636,30 +675,53 @@ export function NodeEditorPanel({ selectedNode, onUpdate, onClose, allNodes = []
       case 'whatsapp':
         return (
           <div className="space-y-4">
+            <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-md border border-blue-200 dark:border-blue-800">
+              <p className="text-xs font-semibold text-blue-900 dark:text-blue-100 mb-1">
+                💬 Como Funciona o WhatsApp
+              </p>
+              <p className="text-xs text-blue-800 dark:text-blue-200">
+                Para enviar mensagens via WhatsApp, você precisa de um <strong>provedor de API</strong> (como Twilio, MessageBird, Evolution API). 
+                Eles fornecem a URL e a chave de API que você vai usar aqui.
+              </p>
+            </div>
+            
             <div>
               <Label htmlFor="whatsapp-api-url">URL da API</Label>
               <input
                 id="whatsapp-api-url"
                 type="url"
-                placeholder="https://api.whatsapp.com"
+                placeholder="https://api.evolutionapi.com/v1/message/sendText"
                 value={nodeData.apiUrl || ''}
                 onChange={(e) => setNodeData({ ...nodeData, apiUrl: e.target.value })}
-                className="mt-1 w-full px-3 py-2 border rounded-md"
+                className="mt-1 w-full px-3 py-2 border rounded-md font-mono text-sm"
               />
+              <p className="text-xs text-muted-foreground mt-1">
+                Cole a URL completa fornecida pelo seu provedor. Exemplos:
+              </p>
+              <ul className="text-xs text-muted-foreground mt-1 ml-4 list-disc">
+                <li>Evolution API: <code className="bg-muted px-1 rounded">https://api.evolutionapi.com/v1/message/sendText</code></li>
+                <li>Twilio: <code className="bg-muted px-1 rounded">https://api.twilio.com/2010-04-01/Accounts/ACxxx/Messages.json</code></li>
+              </ul>
             </div>
+            
             <div>
-              <Label htmlFor="whatsapp-api-key">API Key</Label>
+              <Label htmlFor="whatsapp-api-key">API Key (Chave de API)</Label>
               <input
                 id="whatsapp-api-key"
                 type="password"
-                placeholder="Sua chave da API"
+                placeholder="Cole sua chave de API aqui"
                 value={nodeData.apiKey || ''}
                 onChange={(e) => setNodeData({ ...nodeData, apiKey: e.target.value })}
                 className="mt-1 w-full px-3 py-2 border rounded-md font-mono text-sm"
               />
+              <p className="text-xs text-muted-foreground mt-1">
+                Esta é a <strong>senha secreta</strong> fornecida pelo seu provedor. Guarde com segurança! 
+                Você encontra isso no painel do seu provedor de API WhatsApp.
+              </p>
             </div>
+            
             <div>
-              <Label htmlFor="whatsapp-phone">Número de Telefone</Label>
+              <Label htmlFor="whatsapp-phone">Número de Telefone do Destinatário</Label>
               <input
                 id="whatsapp-phone"
                 type="text"
@@ -668,9 +730,28 @@ export function NodeEditorPanel({ selectedNode, onUpdate, onClose, allNodes = []
                 onChange={(e) => setNodeData({ ...nodeData, phoneNumber: e.target.value })}
                 className="mt-1 w-full px-3 py-2 border rounded-md"
               />
-              <p className="text-xs text-muted-foreground mt-1">
-                Formato: código do país + DDD + número (sem espaços)
-              </p>
+              <div className="mt-2 p-2 bg-yellow-50 dark:bg-yellow-900/20 rounded border border-yellow-200 dark:border-yellow-800">
+                <p className="text-xs font-semibold text-yellow-900 dark:text-yellow-100 mb-1">
+                  📱 Formato do Número (MUITO IMPORTANTE!)
+                </p>
+                <ul className="text-xs text-yellow-800 dark:text-yellow-200 space-y-1 list-disc list-inside">
+                  <li><strong>Código do país</strong> (55 para Brasil, 1 para EUA, etc)</li>
+                  <li><strong>+ DDD</strong> (11 para São Paulo, 21 para Rio, etc)</li>
+                  <li><strong>+ Número completo</strong> (9 dígitos para celular)</li>
+                  <li><strong>SEM espaços, parênteses, hífens ou +</strong></li>
+                </ul>
+                <p className="text-xs text-yellow-800 dark:text-yellow-200 mt-2">
+                  <strong>Exemplos corretos:</strong>
+                </p>
+                <ul className="text-xs text-yellow-800 dark:text-yellow-200 space-y-1 ml-4">
+                  <li>Brasil (SP): <code className="bg-yellow-100 dark:bg-yellow-900 px-1 rounded">5511999999999</code></li>
+                  <li>Brasil (RJ): <code className="bg-yellow-100 dark:bg-yellow-900 px-1 rounded">5521987654321</code></li>
+                  <li>EUA: <code className="bg-yellow-100 dark:bg-yellow-900 px-1 rounded">15551234567</code></li>
+                </ul>
+                <p className="text-xs text-yellow-800 dark:text-yellow-200 mt-2">
+                  <strong>❌ ERRADO:</strong> (11) 99999-9999, +55 11 99999-9999, 11 99999-9999
+                </p>
+              </div>
             </div>
             <div>
               <div className="flex items-center justify-between mb-1">
@@ -739,17 +820,23 @@ export function NodeEditorPanel({ selectedNode, onUpdate, onClose, allNodes = []
                   className="mt-1 w-full px-3 py-2 border rounded-md"
                 />
               </div>
-              <div>
-                <Label htmlFor="email-smtp-password">Senha</Label>
-                <input
-                  id="email-smtp-password"
-                  type="password"
-                  placeholder="Sua senha"
-                  value={nodeData.smtpPassword || ''}
-                  onChange={(e) => setNodeData({ ...nodeData, smtpPassword: e.target.value })}
-                  className="mt-1 w-full px-3 py-2 border rounded-md"
-                />
-              </div>
+            <div>
+              <Label htmlFor="email-smtp-password">Senha / Senha de App</Label>
+              <input
+                id="email-smtp-password"
+                type="password"
+                placeholder="Sua senha ou senha de app"
+                value={nodeData.smtpPassword || ''}
+                onChange={(e) => setNodeData({ ...nodeData, smtpPassword: e.target.value })}
+                className="mt-1 w-full px-3 py-2 border rounded-md"
+              />
+              <p className="text-xs text-muted-foreground mt-1">
+                Para Gmail: Use uma <strong>Senha de App</strong> (não sua senha normal). 
+                <a href="https://support.google.com/accounts/answer/185833" target="_blank" rel="noopener noreferrer" className="text-blue-500 underline ml-1">
+                  Como criar
+                </a>
+              </p>
+            </div>
             </div>
             <div>
               <Label htmlFor="email-from">De (From)</Label>
@@ -806,8 +893,19 @@ export function NodeEditorPanel({ selectedNode, onUpdate, onClose, allNodes = []
                 rows={6}
               />
               <p className="text-xs text-muted-foreground mt-1">
-                Use {'{{'}variable{'}}'} para interpolar valores ou clique em &quot;Inserir Variável&quot;
+                Use variáveis como <code className="bg-muted px-1 rounded">{'{{jsonTransform1.message}}'}</code> para incluir dados dinâmicos
               </p>
+            </div>
+            <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-md border border-blue-200 dark:border-blue-800">
+              <p className="text-xs font-semibold text-blue-900 dark:text-blue-100 mb-1">
+                📧 Configuração de Email
+              </p>
+              <ul className="text-xs text-blue-800 dark:text-blue-200 space-y-1 list-disc list-inside">
+                <li><strong>Gmail:</strong> smtp.gmail.com, porta 587, use Senha de App</li>
+                <li><strong>Outlook:</strong> smtp-mail.outlook.com, porta 587</li>
+                <li><strong>Yahoo:</strong> smtp.mail.yahoo.com, porta 587</li>
+                <li>Para outros provedores, consulte as configurações SMTP</li>
+              </ul>
             </div>
             <div>
               <label className="flex items-center gap-2">
@@ -966,7 +1064,7 @@ export function NodeEditorPanel({ selectedNode, onUpdate, onClose, allNodes = []
           </div>
         );
 
-      case 'set-variable':
+      case 'setVariable':
         return (
           <div className="space-y-4">
             <div>
@@ -1025,7 +1123,7 @@ export function NodeEditorPanel({ selectedNode, onUpdate, onClose, allNodes = []
           </div>
         );
 
-      case 'json-transform':
+      case 'jsonTransform':
         return (
           <div className="space-y-4">
             <div>
@@ -1147,7 +1245,89 @@ export function NodeEditorPanel({ selectedNode, onUpdate, onClose, allNodes = []
             </div>
           </div>
         );
-
+      case 'googleSheets':
+        return (
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="sheets-url">URL da Planilha Google Sheets</Label>
+              <input
+                id="sheets-url"
+                type="text"
+                placeholder="https://docs.google.com/spreadsheets/d/SPREADSHEET_ID/edit"
+                value={nodeData.spreadsheetUrl || ''}
+                onChange={(e) => setNodeData({ ...nodeData, spreadsheetUrl: e.target.value })}
+                className="mt-1 w-full px-3 py-2 border rounded-md font-mono text-sm"
+              />
+              <p className="text-xs text-muted-foreground mt-1">
+                Cole a URL completa da sua planilha do Google Sheets
+              </p>
+            </div>
+            <div>
+              <Label htmlFor="sheets-method">Método de Acesso</Label>
+              <select
+                id="sheets-method"
+                value={nodeData.method || 'csv'}
+                onChange={(e) => setNodeData({ ...nodeData, method: e.target.value })}
+                className="w-full mt-1 px-3 py-2 border rounded-md"
+              >
+                <option value="csv">CSV Público (Recomendado - Sem autenticação)</option>
+                <option value="api">Google Sheets API (Requer API Key)</option>
+              </select>
+              <p className="text-xs text-muted-foreground mt-1">
+                CSV funciona para planilhas públicas. API requer configuração adicional.
+              </p>
+            </div>
+            {nodeData.method === 'api' && (
+              <div>
+                <Label htmlFor="sheets-api-key">Google Sheets API Key</Label>
+                <input
+                  id="sheets-api-key"
+                  type="password"
+                  placeholder="AIzaSy..."
+                  value={nodeData.apiKey || ''}
+                  onChange={(e) => setNodeData({ ...nodeData, apiKey: e.target.value })}
+                  className="mt-1 w-full px-3 py-2 border rounded-md font-mono text-sm"
+                />
+                <p className="text-xs text-muted-foreground mt-1">
+                  Obtenha sua API Key em: <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener noreferrer" className="text-blue-500 underline">Google Cloud Console</a>
+                </p>
+              </div>
+            )}
+            <div>
+              <Label htmlFor="sheets-sheet-name">Nome da Aba (Opcional)</Label>
+              <input
+                id="sheets-sheet-name"
+                type="text"
+                placeholder="Página1 ou deixe vazio para primeira aba"
+                value={nodeData.sheetName || ''}
+                onChange={(e) => setNodeData({ ...nodeData, sheetName: e.target.value })}
+                className="mt-1 w-full px-3 py-2 border rounded-md"
+              />
+            </div>
+            <div>
+              <Label htmlFor="sheets-range">Intervalo de Células</Label>
+              <input
+                id="sheets-range"
+                type="text"
+                placeholder="A:Z (todas as colunas) ou A1:D10"
+                value={nodeData.range || 'A:Z'}
+                onChange={(e) => setNodeData({ ...nodeData, range: e.target.value })}
+                className="mt-1 w-full px-3 py-2 border rounded-md font-mono text-sm"
+              />
+              <p className="text-xs text-muted-foreground mt-1">
+                Exemplos: A:Z (todas as colunas), A1:D10 (intervalo específico)
+              </p>
+            </div>
+            <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-md border border-blue-200 dark:border-blue-800">
+              <p className="text-xs font-semibold text-blue-900 dark:text-blue-100 mb-1">
+                💡 Dica: Para planilhas públicas
+              </p>
+              <p className="text-xs text-blue-800 dark:text-blue-200">
+                Certifique-se de que sua planilha está configurada como &quot;Qualquer pessoa com o link pode visualizar&quot; nas configurações de compartilhamento.
+              </p>
+            </div>
+          </div>
+        );
       case 'loop':
         return (
           <div className="space-y-4">
@@ -1156,7 +1336,7 @@ export function NodeEditorPanel({ selectedNode, onUpdate, onClose, allNodes = []
               <input
                 id="loop-array-source"
                 type="text"
-                placeholder="database-1.rows ou input.items"
+                placeholder="database1.rows ou input.items"
                 value={nodeData.arraySource || ''}
                 onChange={(e) => setNodeData({ ...nodeData, arraySource: e.target.value })}
                 className="mt-1 w-full px-3 py-2 border rounded-md font-mono text-sm"
@@ -1164,7 +1344,7 @@ export function NodeEditorPanel({ selectedNode, onUpdate, onClose, allNodes = []
               <p className="text-xs text-muted-foreground mt-1">
                 Caminho para o array: nodeId.propriedade ou input.propriedade
                 <br />
-                Exemplos: database-1.rows, http-1.data.items, input.contacts
+                Exemplos: database1.rows, httpRequest1.data.items, input.contacts
               </p>
             </div>
             <div>
@@ -1208,7 +1388,6 @@ export function NodeEditorPanel({ selectedNode, onUpdate, onClose, allNodes = []
             </div>
           </div>
         );
-
       default:
         return (
           <div>
@@ -1233,7 +1412,7 @@ export function NodeEditorPanel({ selectedNode, onUpdate, onClose, allNodes = []
           <Button variant="outline" size="sm" onClick={() => setShowDocs(!showDocs)}>
             {showDocs ? '📝 Config' : '📚 Docs'}
           </Button>
-          <Button variant="outline" size="sm" onClick={onClose}>
+          <Button variant="outline" size="sm" onClick={handleClose}>
             ✕
           </Button>
         </div>
@@ -1261,13 +1440,34 @@ export function NodeEditorPanel({ selectedNode, onUpdate, onClose, allNodes = []
       </div>
 
       {!showDocs && (
-        <div className="p-4 border-t bg-background flex gap-2 sticky bottom-0">
-          <Button onClick={handleSave} className="flex-1">
-            Salvar
-          </Button>
-          <Button variant="outline" onClick={onClose}>
-            Cancelar
-          </Button>
+        <div className="p-4 border-t bg-background sticky bottom-0">
+          <div className="flex gap-2 mb-2">
+            <Button 
+              onClick={handleSave} 
+              className="flex-1"
+              disabled={saving}
+            >
+              {saving ? (
+                <>
+                  <span className="animate-spin mr-2">⏳</span>
+                  Salvando...
+                </>
+              ) : saveSuccess ? (
+                <>
+                  <span className="mr-2">✅</span>
+                  Salvo!
+                </>
+              ) : (
+                '💾 Salvar Bloco'
+              )}
+            </Button>
+            <Button variant="outline" onClick={handleClose} disabled={saving}>
+              Cancelar
+            </Button>
+          </div>
+          <p className="text-xs text-muted-foreground text-center">
+            💡 Lembre-se de clicar em &quot;💾 Salvar&quot; no topo da página para persistir no banco de dados
+          </p>
         </div>
       )}
 

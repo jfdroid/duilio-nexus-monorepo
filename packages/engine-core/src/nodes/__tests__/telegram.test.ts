@@ -19,7 +19,7 @@ describe('TelegramNode', () => {
     node = new TelegramNode();
     context = {
       node: {
-        id: 'telegram-1',
+        id: 'telegram1',
         type: 'telegram',
         position: { x: 0, y: 0 },
         data: {
@@ -75,9 +75,9 @@ describe('TelegramNode', () => {
     });
 
     context.state.nodeResults = {
-      'http-1': { data: { user: 'John' } },
+      httpRequest1: { data: { user: 'John' } },
     };
-    (context.node.data as TelegramNodeType['data']).message = 'User: {{http-1.data.user}}';
+    (context.node.data as TelegramNodeType['data']).message = 'User: {{httpRequest1.data.user}}';
 
     await node.execute(context);
 

@@ -33,7 +33,7 @@ services:
     volumes:
       - redis_data:/data
     healthcheck:
-      test: ["CMD", "redis-cli", "--raw", "incr", "ping"]
+      test: ["CMD", "redis-cli", "-a", "nexus_redis_password_change_in_production", "ping"]
       interval: 10s
       timeout: 3s
       retries: 5

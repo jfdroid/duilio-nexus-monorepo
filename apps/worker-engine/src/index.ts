@@ -24,7 +24,7 @@ console.log(`   Password: ${redisPassword ? '***' : 'none'}`);
 const redis = new Redis({
   host: redisHost,
   port: redisPort,
-  password: redisPassword,
+  password: redisPassword || undefined,
   retryStrategy: (times) => {
     const delay = Math.min(times * 50, 2000);
     console.log(`   Retrying Redis connection (attempt ${times})...`);
@@ -38,6 +38,12 @@ redis.on('connect', () => {
 
 redis.on('error', (err) => {
   console.error('❌ Redis error:', err.message);
+  if (err.message.includes('NOAUTH') || err.message.includes('Authentication')) {
+    console.error('   ⚠️  Redis authentication failed!');
+    console.error(`   Verifique se REDIS_PASSWORD está correto no .env`);
+    console.error(`   REDIS_HOST: ${redisHost}`);
+    console.error(`   REDIS_PORT: ${redisPort}`);
+  }
 });
 
 const worker = new Worker(
@@ -123,7 +129,7 @@ const worker = new Worker(
     connection: {
       host: redisHost,
       port: redisPort,
-      password: redisPassword,
+      password: redisPassword || undefined,
     },
     concurrency: parseInt(process.env.WORKER_CONCURRENCY || '5'),
     removeOnComplete: {

@@ -4,11 +4,11 @@
 
 import { BaseNode } from './base';
 import type { NodeContext, NodeResult } from '../state/types';
-import { interpolateTemplate } from '../utils/template';
+// import { interpolateTemplate } from '../utils/template'; // Not used currently
 
 export interface LoopNodeData {
   label: string;
-  arraySource: string; // Path to array, e.g., "database-1.rows" or "input.items"
+  arraySource: string; // Path to array, e.g., "database1.rows" or "input.items"
   itemVariable: string; // Variable name for current item, e.g., "item" or "lead"
   indexVariable?: string; // Variable name for current index, e.g., "index"
 }
@@ -45,11 +45,18 @@ export class LoopNode extends BaseNode {
         const nodeId = arrayPath[0];
         const result = context.previousResults[nodeId];
         
-        if (!result || !result.success) {
+        // Check if result is a NodeResult object
+        if (!result || (typeof result === 'object' && 'success' in result && !(result as any).success)) {
           throw new Error(`Node ${nodeId} result not found or failed`);
         }
         
-        let current: unknown = result.output;
+        // Extract output from NodeResult if needed
+        let current: unknown;
+        if (result && typeof result === 'object' && 'output' in result) {
+          current = (result as { output?: unknown }).output;
+        } else {
+          current = result;
+        }
         
         for (let i = 1; i < arrayPath.length; i++) {
           if (current && typeof current === 'object' && arrayPath[i] in current) {

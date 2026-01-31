@@ -25,6 +25,9 @@ import { ApprovalNode } from './custom-nodes/ApprovalNode';
 import { ConditionNode } from './custom-nodes/ConditionNode';
 import { LoopNode } from './custom-nodes/LoopNode';
 import { TelegramNode } from './custom-nodes/TelegramNode';
+import { GoogleSheetsNode } from './custom-nodes/GoogleSheetsNode';
+
+import { getComponentKey, NODE_TYPES } from '@nexus/shared-types';
 
 const nodeTypes = {
   start: StartNode,
@@ -34,6 +37,8 @@ const nodeTypes = {
   condition: ConditionNode,
   loop: LoopNode,
   telegram: TelegramNode,
+  // Usando novo padrão camelCase
+  googleSheets: GoogleSheetsNode,
   // Fallback para outros tipos de mensagens (usar HttpNode como base)
   whatsapp: HttpNode,
   email: HttpNode,
@@ -44,6 +49,54 @@ const nodeTypes = {
 
 import { NodePanel } from './NodePanel';
 import { NodeEditorPanel } from './NodeEditorPanel';
+
+// Componente para NodeEditorPanel com resize
+function ResizableNodeEditorPanel(props: Parameters<typeof NodeEditorPanel>[0]) {
+  const [width, setWidth] = useState(384);
+  const [isResizing, setIsResizing] = useState(false);
+  const minWidth = 300;
+  const maxWidth = 800;
+
+  const handleMouseDown = (e: React.MouseEvent) => {
+    e.preventDefault();
+    setIsResizing(true);
+  };
+
+  useEffect(() => {
+    if (!isResizing) return;
+
+    const handleMouseMove = (e: MouseEvent) => {
+      const newWidth = window.innerWidth - e.clientX;
+      if (newWidth >= minWidth && newWidth <= maxWidth) {
+        setWidth(newWidth);
+      }
+    };
+
+    const handleMouseUp = () => {
+      setIsResizing(false);
+    };
+
+    window.addEventListener('mousemove', handleMouseMove);
+    window.addEventListener('mouseup', handleMouseUp);
+
+    return () => {
+      window.removeEventListener('mousemove', handleMouseMove);
+      window.removeEventListener('mouseup', handleMouseUp);
+    };
+  }, [isResizing]);
+
+  return (
+    <div className="flex-shrink-0 border-l bg-background flex flex-col overflow-hidden relative" style={{ width: `${width}px` }}>
+      {/* Resize handle */}
+      <div
+        onMouseDown={handleMouseDown}
+        className="absolute left-0 top-0 bottom-0 w-1 cursor-col-resize hover:bg-blue-500 transition-colors z-10"
+        style={{ cursor: 'col-resize' }}
+      />
+      <NodeEditorPanel {...props} />
+    </div>
+  );
+}
 
 interface WorkflowEditorProps {
   initialNodes?: WorkflowNode[];
@@ -64,7 +117,7 @@ export function WorkflowEditor({
   const convertToReactFlowNodes = useCallback((nodes: WorkflowNode[]): Node[] => {
     return nodes.map((node) => ({
       id: node.id,
-      type: node.type,
+      type: getComponentKey(node.type as any) || node.type, // Use component key for React Flow
       position: node.position,
       data: {
         ...node.data,
@@ -164,12 +217,15 @@ export function WorkflowEditor({
       return; // Don't sync back to parent if we're syncing from parent
     }
     
-    const nodesStr = JSON.stringify(nodes);
-    const prevNodesStr = JSON.stringify(prevNodesRef.current);
-    
-    // Only sync if nodes actually changed
-    if (nodesStr !== prevNodesStr) {
-      onNodesChange?.(convertToWorkflowNodes(nodes));
+    // Use reference comparison - much faster than JSON.stringify
+    // React Flow creates new array references when nodes actually change
+    if (prevNodesRef.current !== nodes) {
+      const workflowNodes = convertToWorkflowNodes(nodes);
+      console.log('🔄 WorkflowEditor: Sincronizando nodes para parent', {
+        nodesCount: workflowNodes.length,
+        nodeIds: workflowNodes.map(n => n.id),
+      });
+      onNodesChange?.(workflowNodes);
       prevNodesRef.current = nodes;
     }
   }, [nodes, onNodesChange, convertToWorkflowNodes]);
@@ -182,11 +238,9 @@ export function WorkflowEditor({
       return; // Don't sync back to parent if we're syncing from parent
     }
     
-    const edgesStr = JSON.stringify(edges);
-    const prevEdgesStr = JSON.stringify(prevEdgesRef.current);
-    
-    // Only sync if edges actually changed
-    if (edgesStr !== prevEdgesStr) {
+    // Use reference comparison - much faster than JSON.stringify
+    // React Flow creates new array references when edges actually change
+    if (prevEdgesRef.current !== edges) {
       onEdgesChange?.(convertToWorkflowEdges(edges));
       prevEdgesRef.current = edges;
     }
@@ -211,12 +265,45 @@ export function WorkflowEditor({
   }, []);
 
   const handleNodeUpdate = useCallback((updatedNode: WorkflowNode) => {
+    console.log('🔄 WorkflowEditor: handleNodeUpdate chamado', {
+      nodeId: updatedNode.id,
+      nodeType: updatedNode.type,
+      nodeData: updatedNode.data,
+      currentNodesCount: nodes.length,
+      selectedNodeId: selectedNode?.id,
+    });
+    
     const updatedNodes = nodes.map((n) =>
       n.id === updatedNode.id ? convertToReactFlowNodes([updatedNode])[0] : n
     );
+    
+    console.log('🔄 WorkflowEditor: Nodes atualizados internamente', {
+      updatedNodesCount: updatedNodes.length,
+      updatedNodeData: updatedNodes.find(n => n.id === updatedNode.id)?.data,
+      allNodeIds: updatedNodes.map(n => n.id),
+    });
+    
     setNodes(updatedNodes);
-    // Don't call onNodesChange here - the useEffect will handle it
-  }, [nodes, setNodes, convertToReactFlowNodes]);
+    
+    // Update selectedNode if it's the one being updated
+    if (selectedNode && selectedNode.id === updatedNode.id) {
+      console.log('🔄 WorkflowEditor: Atualizando selectedNode também');
+      setSelectedNode(updatedNode);
+    }
+    
+    // Immediately propagate to parent to ensure changes are saved
+    const workflowNodes = convertToWorkflowNodes(updatedNodes);
+    console.log('🔄 WorkflowEditor: FORÇANDO propagação imediata para parent', {
+      workflowNodesCount: workflowNodes.length,
+      updatedNodeInWorkflow: workflowNodes.find(n => n.id === updatedNode.id),
+      allWorkflowNodeIds: workflowNodes.map(n => n.id),
+    });
+    
+    // Call immediately, don't wait for useEffect
+    if (onNodesChange) {
+      onNodesChange(workflowNodes);
+    }
+  }, [nodes, setNodes, convertToReactFlowNodes, onNodesChange, convertToWorkflowNodes, selectedNode]);
 
   const handlePaneClick = useCallback(() => {
     setSelectedNode(null);
@@ -251,17 +338,15 @@ export function WorkflowEditor({
         </ReactFlow>
       </div>
       
-      {/* Coluna da direita: Node Editor Panel (permite scroll) */}
+      {/* Coluna da direita: Node Editor Panel (permite scroll) - com resize */}
       {selectedNode && (
-        <div className="flex-shrink-0 border-l bg-background flex flex-col overflow-hidden" style={{ width: '384px' }}>
-          <NodeEditorPanel
-            selectedNode={selectedNode}
-            onUpdate={handleNodeUpdate}
-            onClose={() => setSelectedNode(null)}
-            allNodes={convertToWorkflowNodes(nodes)}
-            allEdges={convertToWorkflowEdges(edges)}
-          />
-        </div>
+        <ResizableNodeEditorPanel
+          selectedNode={selectedNode}
+          onUpdate={handleNodeUpdate}
+          onClose={() => setSelectedNode(null)}
+          allNodes={convertToWorkflowNodes(nodes)}
+          allEdges={convertToWorkflowEdges(edges)}
+        />
       )}
     </div>
   );
