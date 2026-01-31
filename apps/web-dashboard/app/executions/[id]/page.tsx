@@ -309,11 +309,11 @@ export default function ExecutionDetailPage() {
                   {execution.workflow.nodesJson.length} bloco(s) no workflow
                 </p>
                 <div className="mt-2 space-y-2">
-                  {execution.workflow.nodesJson.map((node: any, idx: number) => {
+                  {execution.workflow.nodesJson.map((node: any) => {
                     const hasOutput = execution.outputData && execution.outputData[node.id] !== undefined;
                     return (
                       <div 
-                        key={idx} 
+                        key={node.id} 
                         className={`text-xs px-3 py-2 rounded border ${
                           hasOutput 
                             ? 'bg-green-50 dark:bg-green-950 border-green-200 dark:border-green-800' 
@@ -436,7 +436,8 @@ export default function ExecutionDetailPage() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            {Object.entries(execution.outputData).map(([nodeId, nodeOutput]: [string, any]) => {
+            {Array.from(new Set(Object.keys(execution.outputData))).map((nodeId: string) => {
+              const nodeOutput = execution.outputData[nodeId];
               // Encontrar informações do nó
               const node = execution.workflow.nodesJson?.find((n: any) => n.id === nodeId);
               const nodeType = node?.type || 'unknown';

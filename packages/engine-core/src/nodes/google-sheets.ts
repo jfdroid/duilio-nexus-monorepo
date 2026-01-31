@@ -105,20 +105,35 @@ export class GoogleSheetsNode extends BaseNode {
         // Check for new rows
         const previousResult = context.state.nodeResults[context.node.id] as { lastRowId?: string } | undefined;
         const lastRowId = nodeData.lastRowId || previousResult?.lastRowId;
+        
+        let detectionInfo = {
+          previousLastRowId: lastRowId || 'none',
+          currentTotalRows: allRows.length,
+          newRowsDetected: 0,
+          detectionMethod: 'comparison',
+        };
+        
         if (lastRowId) {
           const lastRowIndex = allRows.findIndex((row: any) => row._rowId === lastRowId);
           if (lastRowIndex >= 0 && lastRowIndex < allRows.length - 1) {
             newRows = allRows.slice(lastRowIndex + 1);
+            detectionInfo.newRowsDetected = newRows.length;
           } else if (lastRowIndex === -1) {
             // Last row ID not found, consider all rows as new
             newRows = allRows;
+            detectionInfo.newRowsDetected = allRows.length;
+            detectionInfo.detectionMethod = 'full_scan';
           }
         } else {
           // First time, no new rows
           newRows = [];
+          detectionInfo.detectionMethod = 'first_run';
         }
 
         const currentLastRowId = allRows.length > 0 ? allRows[allRows.length - 1]._rowId : undefined;
+
+        // Log detection info for monitoring (will be logged by worker-engine)
+        // The detectionInfo is included in the result for monitoring purposes
 
         return this.createSuccessResult({
           rows: allRows,
@@ -128,6 +143,7 @@ export class GoogleSheetsNode extends BaseNode {
           hasNewData: newRows.length > 0,
           headers: headers,
           lastRowId: currentLastRowId,
+          detectionInfo, // Include detection info for monitoring
         });
 
       } else {
@@ -205,18 +221,33 @@ export class GoogleSheetsNode extends BaseNode {
         // Check for new rows
         const previousResult = context.state.nodeResults[context.node.id] as { lastRowId?: string } | undefined;
         const lastRowId = nodeData.lastRowId || previousResult?.lastRowId;
+        
+        let detectionInfo = {
+          previousLastRowId: lastRowId || 'none',
+          currentTotalRows: allRows.length,
+          newRowsDetected: 0,
+          detectionMethod: 'comparison',
+        };
+        
         if (lastRowId) {
           const lastRowIndex = allRows.findIndex((row: any) => row._rowId === lastRowId);
           if (lastRowIndex >= 0 && lastRowIndex < allRows.length - 1) {
             newRows = allRows.slice(lastRowIndex + 1);
+            detectionInfo.newRowsDetected = newRows.length;
           } else if (lastRowIndex === -1) {
             newRows = allRows;
+            detectionInfo.newRowsDetected = allRows.length;
+            detectionInfo.detectionMethod = 'full_scan';
           }
         } else {
           newRows = [];
+          detectionInfo.detectionMethod = 'first_run';
         }
 
         const currentLastRowId = allRows.length > 0 ? allRows[allRows.length - 1]._rowId : undefined;
+
+        // Log detection info for monitoring (will be logged by worker-engine)
+        // The detectionInfo is included in the result for monitoring purposes
 
         return this.createSuccessResult({
           rows: allRows,
@@ -226,6 +257,7 @@ export class GoogleSheetsNode extends BaseNode {
           hasNewData: newRows.length > 0,
           headers: headers,
           lastRowId: currentLastRowId,
+          detectionInfo, // Include detection info for monitoring
         });
       }
     } catch (error) {

@@ -20,4 +20,3 @@ export { JsonTransformNode } from './json-transform';
 export { DatabaseNode } from './database';
 export { FileNode } from './file';
 export { GoogleSheetsNode } from './google-sheets';
-export { EvolutionApiNode } from './evolution-api';

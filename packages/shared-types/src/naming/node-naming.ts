@@ -10,7 +10,7 @@
  * PADRÃO DE NOMENCLATURA:
  * - Node IDs: camelCase com sufixo numérico (ex: "googleSheets1", "httpRequest1")
  * - Node Types: camelCase (ex: "googleSheets", "httpRequest")
- * - Component Keys: camelCase (ex: "googleSheets", "evolutionApi")
+ * - Component Keys: camelCase (ex: "googleSheets", "httpRequest")
  * 
  * REGRAS:
  * 1. Sempre use camelCase (primeira letra minúscula)
@@ -56,9 +56,6 @@ export const NODE_TYPES = {
   SLACK: 'slack',
   DISCORD: 'discord',
   
-  // Nodes de integração - APIs
-  EVOLUTION_API: 'evolutionApi',
-  
   // Nodes de dados
   DATABASE: 'database',
   JSON_TRANSFORM: 'jsonTransform',
@@ -90,7 +87,6 @@ export const COMPONENT_KEYS = {
   
   // Mapeamentos especiais (node type != component key)
   [NODE_TYPES.GOOGLE_SHEETS]: 'googleSheets',
-  [NODE_TYPES.EVOLUTION_API]: 'evolutionApi',
   
   // Fallbacks (usam HttpNode como base)
   [NODE_TYPES.WHATSAPP]: 'whatsapp',
@@ -123,7 +119,6 @@ export const ID_PREFIXES = {
   [NODE_TYPES.EMAIL]: 'email',
   [NODE_TYPES.SLACK]: 'slack',
   [NODE_TYPES.DISCORD]: 'discord',
-  [NODE_TYPES.EVOLUTION_API]: 'evolutionApi',
   [NODE_TYPES.DATABASE]: 'database',
   [NODE_TYPES.JSON_TRANSFORM]: 'jsonTransform',
   [NODE_TYPES.SET_VARIABLE]: 'setVariable',
@@ -153,7 +148,6 @@ export const DEFAULT_LABELS = {
   [NODE_TYPES.EMAIL]: 'Email',
   [NODE_TYPES.SLACK]: 'Slack',
   [NODE_TYPES.DISCORD]: 'Discord',
-  [NODE_TYPES.EVOLUTION_API]: 'Evolution API',
   [NODE_TYPES.DATABASE]: 'Banco de Dados',
   [NODE_TYPES.JSON_TRANSFORM]: 'Transformar JSON',
   [NODE_TYPES.SET_VARIABLE]: 'Definir Variável',
@@ -281,7 +275,6 @@ export function convertOldIdToNew(oldId: string): string {
  */
 export const OLD_TO_NEW_TYPE_MAP: Record<string, NodeType> = {
   'google-sheets': NODE_TYPES.GOOGLE_SHEETS,
-  'evolution-api': NODE_TYPES.EVOLUTION_API,
   'json-transform': NODE_TYPES.JSON_TRANSFORM,
   'set-variable': NODE_TYPES.SET_VARIABLE,
 };

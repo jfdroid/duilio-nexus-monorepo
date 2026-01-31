@@ -229,7 +229,7 @@ const NODE_DOCUMENTATION: Record<string, NodeDoc> = {
   },
   whatsapp: {
     name: 'WhatsApp',
-    description: 'Envia mensagens via WhatsApp usando APIs de terceiros (Twilio, MessageBird, Evolution API, etc).',
+    description: 'Envia mensagens via WhatsApp usando APIs de terceiros (Twilio, MessageBird, etc).',
     icon: '💬',
     useCases: [
       'Enviar notificações via WhatsApp',
@@ -238,7 +238,7 @@ const NODE_DOCUMENTATION: Record<string, NodeDoc> = {
       'Lembretes e avisos',
     ],
     requiredFields: [
-      { field: 'apiUrl', description: 'URL da API do seu provedor WhatsApp (ex: https://api.evolutionapi.com/v1/message/sendText)' },
+      { field: 'apiUrl', description: 'URL da API do seu provedor WhatsApp (ex: https://api.whatsapp.com/v1/message/sendText)' },
       { field: 'apiKey', description: 'Chave de API (API Key) fornecida pelo seu provedor' },
       { field: 'phoneNumber', description: 'Número de telefone do destinatário (formato: código do país + DDD + número)' },
       { field: 'message', description: 'Mensagem a ser enviada (pode usar variáveis {{nomeDoNode.dado}})' },
@@ -247,7 +247,7 @@ const NODE_DOCUMENTATION: Record<string, NodeDoc> = {
     examples: [
       {
         title: 'Notificação simples',
-        code: 'URL: https://api.evolutionapi.com/v1/message/sendText\nAPI Key: sua-chave-aqui\nTelefone: 5511999999999\nMensagem: Olá! Seu pedido foi processado.',
+        code: 'URL: https://api.whatsapp.com/v1/message/sendText\nAPI Key: sua-chave-aqui\nTelefone: 5511999999999\nMensagem: Olá! Seu pedido foi processado.',
       },
       {
         title: 'Mensagem com dados dinâmicos',
@@ -256,7 +256,7 @@ const NODE_DOCUMENTATION: Record<string, NodeDoc> = {
     ],
     tips: [
       '📱 Formato do telefone: código do país + DDD + número (sem espaços ou caracteres especiais)',
-      '🔑 Você precisa de um provedor de API WhatsApp (Twilio, MessageBird, Evolution API, etc)',
+      '🔑 Você precisa de um provedor de API WhatsApp (Twilio, MessageBird, etc)',
       '💡 Use {{variable}} para incluir dados de nós anteriores na mensagem',
       '⚠️ Alguns provedores requerem números verificados ou números de WhatsApp Business',
       '📞 Exemplo de número: 5511999999999 (55 = Brasil, 11 = DDD, 999999999 = número)',
@@ -390,7 +390,6 @@ export function NodeDocumentation({ nodeType }: NodeDocumentationProps) {
                 <strong className="text-blue-900 dark:text-blue-100">Passo 1: Escolha um Provedor de API WhatsApp</strong>
                 <p className="mt-1">Você precisa de um serviço que forneça API para WhatsApp. Opções populares:</p>
                 <ul className="list-disc list-inside ml-4 mt-1 space-y-1">
-                  <li><strong>Evolution API</strong> - Gratuito, open source (mais técnico)</li>
                   <li><strong>Twilio</strong> - Pago, muito confiável (https://www.twilio.com)</li>
                   <li><strong>MessageBird</strong> - Pago, fácil de usar (https://www.messagebird.com)</li>
                   <li><strong>ChatAPI</strong> - Pago, boa documentação (https://www.chatapi.com)</li>
@@ -400,7 +399,7 @@ export function NodeDocumentation({ nodeType }: NodeDocumentationProps) {
                 <strong className="text-blue-900 dark:text-blue-100">Passo 2: Crie uma Conta e Obtenha suas Credenciais</strong>
                 <p className="mt-1">Após criar conta no provedor escolhido, você receberá:</p>
                 <ul className="list-disc list-inside ml-4 mt-1 space-y-1">
-                  <li><strong>API URL:</strong> Endpoint para enviar mensagens (ex: https://api.evolutionapi.com/v1/message/sendText)</li>
+                  <li><strong>API URL:</strong> Endpoint para enviar mensagens (ex: https://api.whatsapp.com/v1/message/sendText)</li>
                   <li><strong>API Key:</strong> Chave secreta para autenticação (guarde com segurança!)</li>
                 </ul>
               </div>

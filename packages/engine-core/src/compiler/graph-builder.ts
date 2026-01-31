@@ -23,7 +23,6 @@ import {
   FileNode,
   LoopNode,
   GoogleSheetsNode,
-  EvolutionApiNode,
 } from '../nodes';
 
 export interface CompiledGraph {
@@ -74,7 +73,7 @@ export class GraphBuilder {
     this.nodes.forEach((node) => {
       let instance: StartNode | HttpNode | LLMNode | ApprovalNode | ConditionNode | 
                     TelegramNode | WhatsAppNode | EmailNode | DiscordNode | SlackNode |
-                    DelayNode | SetVariableNode | JsonTransformNode | DatabaseNode | FileNode | LoopNode | GoogleSheetsNode | EvolutionApiNode;
+                    DelayNode | SetVariableNode | JsonTransformNode | DatabaseNode | FileNode | LoopNode | GoogleSheetsNode;
 
       switch (node.type) {
         case 'start':
@@ -127,9 +126,6 @@ export class GraphBuilder {
           break;
         case 'googleSheets':
           instance = new GoogleSheetsNode();
-          break;
-        case 'evolutionApi':
-          instance = new EvolutionApiNode();
           break;
         default: {
           const unknownType = (node as { type: string }).type;

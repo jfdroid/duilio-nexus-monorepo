@@ -8,7 +8,7 @@ interface NodePanelProps {
   onAddNode: (node: WorkflowNode) => void;
 }
 
-import { generateNodeId, getDefaultLabel, NODE_TYPES, type NodeType } from '@nexus/shared-types';
+import { generateNodeId, type NodeType } from '@nexus/shared-types';
 
 export function NodePanel({ onAddNode }: NodePanelProps) {
   const handleAddNode = useCallback((type: string) => {
@@ -438,21 +438,6 @@ export function NodePanel({ onAddNode }: NodePanelProps) {
             <div className="flex flex-col items-start">
               <span className="font-medium">Google Sheets</span>
               <span className="text-xs text-muted-foreground">Ler planilha</span>
-            </div>
-          </Button>
-        </div>
-        
-        <div className="pt-4 border-t mt-4">
-          <h4 className="text-xs font-semibold text-muted-foreground mb-2 uppercase">Evolution API (Gratuito)</h4>
-          <Button
-            variant="outline"
-            className="w-full justify-start"
-            onClick={() => handleAddNode('evolutionApi')}
-          >
-            <span className="mr-2">🚀</span>
-            <div className="flex flex-col items-start">
-              <span className="font-medium">Evolution API</span>
-              <span className="text-xs text-muted-foreground">WhatsApp, Instagram, Telegram GRÁTIS</span>
             </div>
           </Button>
         </div>

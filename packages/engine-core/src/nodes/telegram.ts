@@ -14,18 +14,38 @@ export class TelegramNode extends BaseNode {
     
     try {
       // Interpolate variables in botToken, chatId, and message
-      const botToken = interpolateTemplate(nodeData.botToken, {
-        ...context.state.nodeResults,
-        input: context.state.input,
-      });
-      const chatId = interpolateTemplate(nodeData.chatId, {
-        ...context.state.nodeResults,
-        input: context.state.input,
-      });
-      const message = interpolateTemplate(nodeData.message, {
-        ...context.state.nodeResults,
-        input: context.state.input,
-      });
+      const evalContext = this.getEvaluationContext(context);
+      
+      const botToken = interpolateTemplate(nodeData.botToken, evalContext);
+      const chatId = interpolateTemplate(nodeData.chatId, evalContext);
+      const message = interpolateTemplate(nodeData.message, evalContext);
+
+      // Validate that botToken and chatId don't contain unresolved templates
+      if (botToken.includes('{{') || botToken.includes('}}')) {
+        return this.createErrorResult(
+          `Telegram botToken contains unresolved template variables: ${botToken}`
+        );
+      }
+      
+      if (chatId.includes('{{') || chatId.includes('}}')) {
+        return this.createErrorResult(
+          `Telegram chatId contains unresolved template variables: ${chatId}`
+        );
+      }
+
+      // Validate botToken format (should be numeric:hash format)
+      if (!/^\d+:[A-Za-z0-9_-]+$/.test(botToken)) {
+        return this.createErrorResult(
+          `Invalid Telegram botToken format. Expected format: "123456789:ABCdefGHIjklMNOpqrsTUVwxyz"`
+        );
+      }
+
+      // Validate chatId (should be numeric or start with @)
+      if (!/^-?\d+$|^@\w+$/.test(chatId)) {
+        return this.createErrorResult(
+          `Invalid Telegram chatId format. Expected numeric ID or username starting with @`
+        );
+      }
 
       const url = `https://api.telegram.org/bot${botToken}/sendMessage`;
       
@@ -45,8 +65,33 @@ export class TelegramNode extends BaseNode {
       });
     } catch (error) {
       if (axios.isAxiosError(error)) {
+        const errorMessage = error.response?.data?.description || error.message;
+        const errorCode = error.response?.status;
+        
+        // Provide more specific error messages
+        if (errorCode === 404) {
+          return this.createErrorResult(
+            `Telegram API 404: Bot not found or invalid botToken. Check if the bot token is correct and the bot is active.`,
+            error.stack
+          );
+        }
+        
+        if (errorCode === 400) {
+          const description = error.response?.data?.description || '';
+          if (description.includes('chat not found')) {
+            return this.createErrorResult(
+              `Telegram API 400: Chat not found. Make sure the chatId is correct and the bot has sent at least one message to the chat.`,
+              error.stack
+            );
+          }
+          return this.createErrorResult(
+            `Telegram API 400: ${description || errorMessage}`,
+            error.stack
+          );
+        }
+        
         return this.createErrorResult(
-          `Telegram API error: ${error.response?.data?.description || error.message}`,
+          `Telegram API error (${errorCode || 'unknown'}): ${errorMessage}`,
           error.stack
         );
       }

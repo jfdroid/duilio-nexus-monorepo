@@ -209,21 +209,6 @@ export const GoogleSheetsNodeSchema = BaseNodeSchema.omit({ data: true }).extend
   }),
 });
 
-// Evolution API Node
-export const EvolutionApiNodeSchema = BaseNodeSchema.omit({ data: true }).extend({
-  type: z.literal('evolutionApi'),
-  data: z.object({
-    label: z.string(),
-    baseUrl: z.string().url(),
-    apiKey: z.string().optional(),
-    instanceName: z.string(),
-    channel: z.enum(['whatsapp', 'instagram', 'telegram', 'email']),
-    to: z.string(),
-    message: z.string(),
-    mediaUrl: z.string().url().optional(),
-  }),
-});
-
 export const WorkflowNodeSchema = z.discriminatedUnion('type', [
   StartNodeSchema,
   LLMNodeSchema,
@@ -242,7 +227,6 @@ export const WorkflowNodeSchema = z.discriminatedUnion('type', [
   FileNodeSchema,
   LoopNodeSchema,
   GoogleSheetsNodeSchema,
-  EvolutionApiNodeSchema,
 ]);
 
 export const WorkflowEdgeSchema = z.object({
@@ -278,7 +262,6 @@ export type DatabaseNode = z.infer<typeof DatabaseNodeSchema>;
 export type FileNode = z.infer<typeof FileNodeSchema>;
 export type LoopNode = z.infer<typeof LoopNodeSchema>;
 export type GoogleSheetsNode = z.infer<typeof GoogleSheetsNodeSchema>;
-export type EvolutionApiNode = z.infer<typeof EvolutionApiNodeSchema>;
 export type WorkflowNode = z.infer<typeof WorkflowNodeSchema>;
 export type WorkflowEdge = z.infer<typeof WorkflowEdgeSchema>;
 export type WorkflowGraph = z.infer<typeof WorkflowGraphSchema>;

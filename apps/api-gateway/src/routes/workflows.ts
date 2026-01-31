@@ -7,6 +7,7 @@ import type { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 import { prisma } from '@nexus/db';
 import { authenticate } from '../middleware/auth';
 import { Queue } from 'bullmq';
+import axios from 'axios';
 import dotenv from 'dotenv';
 
 // Ensure environment variables are loaded

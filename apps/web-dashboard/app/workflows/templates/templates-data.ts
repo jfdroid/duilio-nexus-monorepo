@@ -1417,8 +1417,8 @@ Sistema de Automação`,
   },
   {
     id: 'googleSheetsNotification',
-    name: 'Monitorar Google Sheets',
-    description: 'Monitora uma planilha do Google Sheets e envia notificação quando novos dados são adicionados',
+    name: 'Monitorar Google Sheets - Completo',
+    description: 'Monitora uma planilha do Google Sheets periodicamente e envia notificações quando novos dados são adicionados. IMPORTANTE: Configure o agendamento (cron) para executar automaticamente (ex: a cada 5 minutos). O sistema não monitora em tempo real, mas executa periodicamente conforme agendado.',
     category: 'Integração',
     icon: '📊',
     workflow: {
@@ -1435,9 +1435,12 @@ Sistema de Automação`,
           position: { x: 300, y: 100 },
           data: {
             label: 'Ler Google Sheets',
-            spreadsheetUrl: 'COLE_AQUI_A_URL_DA_SUA_PLANILHA',
+            spreadsheetUrl: 'https://docs.google.com/spreadsheets/d/SEU_SPREADSHEET_ID/edit',
             method: 'csv',
             range: 'A:Z',
+            sheetName: '',
+            apiKey: '',
+            lastRowId: '',
           },
         },
         {
@@ -1460,22 +1463,31 @@ Sistema de Automação`,
               const newRows = sheetsData.newRows || [];
               
               if (newRows.length === 0) {
-                return { message: 'Nenhum novo dado encontrado' };
+                return { 
+                  title: '📊 Nenhum novo dado',
+                  message: 'Nenhum novo registro foi encontrado na planilha.',
+                  summary: \`Total de \${sheetsData.rowCount || 0} linhas na planilha\`
+                };
               }
               
-              // Formatar cada nova linha
+              // Formatar cada nova linha de forma mais legível
               const formattedRows = newRows.map((row, index) => {
                 const rowData = Object.entries(row)
                   .filter(([key]) => !key.startsWith('_'))
-                  .map(([key, value]) => \`\${key}: \${value}\`)
+                  .map(([key, value]) => {
+                    const formattedValue = value || '(vazio)';
+                    return \`  • \${key}: \${formattedValue}\`;
+                  })
                   .join('\\n');
-                return \`📊 Nova linha \${index + 1}:\\n\${rowData}\`;
-              }).join('\\n\\n---\\n\\n');
+                return \`📝 Registro #\${index + 1}:\\n\${rowData}\`;
+              }).join('\\n\\n');
               
               return {
-                title: \`📊 \${newRows.length} novo(s) registro(s) na planilha!\`,
+                title: \`📊 \${newRows.length} novo(s) registro(s) detectado(s)!\`,
                 message: \`\${formattedRows}\`,
-                summary: \`Total de \${sheetsData.rowCount || 0} linhas na planilha\`
+                summary: \`Total de \${sheetsData.rowCount || 0} linhas na planilha | \${newRows.length} nova(s) linha(s) adicionada(s)\`,
+                newRowsCount: newRows.length,
+                totalRows: sheetsData.rowCount || 0,
               };
             `,
           },
@@ -1486,9 +1498,9 @@ Sistema de Automação`,
           position: { x: 900, y: 50 },
           data: {
             label: 'Enviar Telegram',
-            botToken: 'SEU_BOT_TOKEN',
-            chatId: 'SEU_CHAT_ID',
-            message: '{{jsonTransform1.title}}\\n\\n{{jsonTransform1.message}}\\n\\n{{jsonTransform1.summary}}',
+            botToken: '8247210626:AAHtDum5PnRANA5rQXlXhO76hbxE4FFCsEY',
+            chatId: '1096616877',
+            message: '<b>{{jsonTransform1.title}}</b>\\n\\n{{jsonTransform1.message}}\\n\\n<i>{{jsonTransform1.summary}}</i>\\n\\n🕐 Verificado em: {{new Date().toLocaleString(\'pt-BR\')}}',
             parseMode: 'HTML',
           },
         },
@@ -1497,27 +1509,15 @@ Sistema de Automação`,
           type: 'email',
           position: { x: 900, y: 150 },
           data: {
-            label: 'Enviar Email',
+            label: 'Enviar Email (Opcional)',
             smtpHost: 'smtp.gmail.com',
             smtpPort: 587,
-            smtpUser: 'SEU_EMAIL@gmail.com',
-            smtpPassword: 'SUA_SENHA_APP',
-            from: 'SEU_EMAIL@gmail.com',
-            to: 'DESTINATARIO@email.com',
+            smtpUser: 'jsil.tech@gmail.com',
+            smtpPassword: 'vwld moif anwz susn',
+            from: 'jsil.tech@gmail.com',
+            to: 'jsil.tech@gmail.com',
             subject: '{{jsonTransform1.title}}',
-            body: '{{jsonTransform1.message}}\\n\\n{{jsonTransform1.summary}}',
-          },
-        },
-        {
-          id: 'whatsapp1',
-          type: 'whatsapp',
-          position: { x: 900, y: 250 },
-          data: {
-            label: 'Enviar WhatsApp',
-            apiUrl: 'https://api.whatsapp.com',
-            apiKey: 'SUA_API_KEY',
-            phoneNumber: '5511999999999',
-            message: '{{jsonTransform1.title}}\\n\\n{{jsonTransform1.message}}',
+            body: '{{jsonTransform1.title}}\\n\\n{{jsonTransform1.message}}\\n\\n{{jsonTransform1.summary}}\\n\\nVerificado em: {{new Date().toLocaleString(\'pt-BR\')}}',
           },
         },
       ],
@@ -1527,7 +1527,6 @@ Sistema de Automação`,
         { id: 'e3', source: 'condition1', target: 'jsonTransform1', label: 'Sim' },
         { id: 'e4', source: 'jsonTransform1', target: 'telegram1' },
         { id: 'e5', source: 'jsonTransform1', target: 'email1' },
-        { id: 'e6', source: 'jsonTransform1', target: 'whatsapp1' },
       ],
     },
   },

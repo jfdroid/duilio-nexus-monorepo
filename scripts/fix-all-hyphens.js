@@ -11,7 +11,6 @@ const path = require('path');
 // Mapeamento de tipos antigos para novos
 const TYPE_MAP = {
   'google-sheets': 'googleSheets',
-  'evolution-api': 'evolutionApi',
   'json-transform': 'jsonTransform',
   'set-variable': 'setVariable',
 };
@@ -35,7 +34,6 @@ const PREFIX_MAP = {
   'set-variable-': 'setVariable',
   'file-': 'file',
   'google-sheets-': 'googleSheets',
-  'evolution-api-': 'evolutionApi',
 };
 
 function convertId(oldId) {

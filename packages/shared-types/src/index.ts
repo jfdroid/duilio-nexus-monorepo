@@ -34,7 +34,6 @@ export type {
   FileNode,
   LoopNode,
   GoogleSheetsNode,
-  EvolutionApiNode,
   WorkflowNode,
   WorkflowEdge,
   WorkflowGraph,

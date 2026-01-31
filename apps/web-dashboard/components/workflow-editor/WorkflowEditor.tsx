@@ -26,7 +26,6 @@ import { ConditionNode } from './custom-nodes/ConditionNode';
 import { LoopNode } from './custom-nodes/LoopNode';
 import { TelegramNode } from './custom-nodes/TelegramNode';
 import { GoogleSheetsNode } from './custom-nodes/GoogleSheetsNode';
-import { EvolutionApiNode } from './custom-nodes/EvolutionApiNode';
 
 import { getComponentKey, NODE_TYPES } from '@nexus/shared-types';
 
@@ -40,7 +39,6 @@ const nodeTypes = {
   telegram: TelegramNode,
   // Usando novo padrão camelCase
   googleSheets: GoogleSheetsNode,
-  evolutionApi: EvolutionApiNode,
   // Fallback para outros tipos de mensagens (usar HttpNode como base)
   whatsapp: HttpNode,
   email: HttpNode,
