@@ -12,6 +12,7 @@ Central documentation for **Nexus Automate**: a self-hosted AI automation platfo
 |----------|-------------|
 | [Installation](./getting-started/installation.md) | Prerequisites, clone, Docker, database, and environment variables |
 | [First workflow](./getting-started/first-workflow.md) | Step-by-step tutorial: create, connect nodes, and run your first flow |
+| [How it works (simple)](./getting-started/how-it-works-simple.md) | Plain-language explanation and step-by-step run instructions |
 
 ### Architecture
 
@@ -37,6 +38,8 @@ Central documentation for **Nexus Automate**: a self-hosted AI automation platfo
 |----------|-------------|
 | [Contributing](./development/contributing.md) | How to contribute: local setup, tests, code standards |
 | [API reference](./api/reference.md) | REST endpoints: auth, workflows, executions, webhooks, approvals |
+| [Mobile app (Expo) status](./development/MOBILE_STATUS.md) | Status of the planned Expo app for approvals and monitoring |
+| [README images](./development/README_IMAGES.md) | Suggested screenshots and diagrams for the GitHub README |
 
 ### Troubleshooting
 
@@ -72,5 +75,6 @@ Didactic diagrams (Mermaid) for talks and courses: Docker, Redis/BullMQ, API, wo
 
 - **Ports:** API `3000`, Web Dashboard `3001`, PostgreSQL `5432`, Redis `6379`, Ollama `11434`
 - **Authentication:** JWT via `Authorization: Bearer <token>`
+- **No admin or credits:** This project has no admin dashboard and no credits/debits system. Any occurrence of “admin” in the repo (e.g. Grafana `GF_SECURITY_ADMIN_PASSWORD` in docker-compose, or `firebase-admin` in lockfile) refers to third-party tools, not Nexus Automate.
 
 If something is unclear or missing, open an issue in the repository or submit a pull request.
