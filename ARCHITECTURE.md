@@ -1,140 +1,65 @@
-# 🏗️ Nexus Automate Architecture
+# Nexus Automate Architecture
 
-## 📊 Overview
+## Overview
 
-Nexus Automate is a monorepo with **clear separation of responsibilities**:
+Nexus Automate is a **web-focused**, self-hosted automation platform. One frontend (Web Dashboard), one API, one Worker. No admin dashboard or credits system — the project runs on the user's machine; a future fork can add management features.
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│                    FRONTEND (Next.js)                        │
-├──────────────────────────┬──────────────────────────────────┤
-│  Web Dashboard (3001)    │  Admin Dashboard (3002)           │
-│  - Workflows             │  - Manage users                   │
-│  - Executions            │  - Manage credits                │
-│  - Visual editor         │  - Transactions                   │
-│  - For USERS             │  - For ADMINISTRATORS             │
-└───────────┬──────────────┴──────────────┬───────────────────┘
-            │                             │
-            └─────────────┬───────────────┘
-                          │
-            ┌─────────────▼───────────────┐
+│                    FRONTEND (Next.js)                         │
+│  Web Dashboard (3001)                                        │
+│  - Workflows, Executions, Visual editor                       │
+└───────────┬──────────────────────────────────────────────────┘
+            │
+            ┌──────────────▼──────────────┐
             │   API Gateway (3000)        │
             │   - Authentication (JWT)   │
             │   - CRUD Workflows          │
             │   - CRUD Executions         │
-            │   - Admin routes           │
-            │   - Webhooks               │
-            └─────────────┬───────────────┘
-                          │
-        ┌─────────────────┴─────────────────┐
-        │                                     │
-┌───────▼────────┐                  ┌────────▼────────┐
-│  PostgreSQL    │                  │     Redis       │
-│  (Single DB)   │                  │  (BullMQ queue) │
-│                │                  │                 │
-│  - Users       │                  │  - Job queue    │
-│  - Workflows   │                  │  - Cache        │
-│  - Executions  │                  │                 │
-│  - Transactions│                  │                 │
-└────────────────┘                  └─────────────────┘
-        │
-        │
-┌───────▼────────┐
-│ Worker Engine  │
-│ (BullMQ Worker)│
-│                │
-│ - Processes    │
-│   workflows   │
-│ - Runs nodes  │
-│ - Debits      │
-│   credits     │
-└────────────────┘
+            │   - Webhooks                │
+            └──────────────┬──────────────┘
+                           │
+        ┌──────────────────┴──────────────────┐
+        │                                      │
+┌───────▼────────┐                  ┌─────────▼────────┐
+│  PostgreSQL    │                  │      Redis       │
+│  - Users       │                  │  BullMQ (queue)  │
+│  - Workflows   │                  │  - Job queue      │
+│  - Executions  │                  │  - Cache         │
+└────────────────┘                  └─────────┬────────┘
+                                              │
+                                    ┌─────────▼────────┐
+                                    │  Worker Engine   │
+                                    │  - Processes    │
+                                    │    workflows     │
+                                    │  - Runs nodes    │
+                                    └──────────────────┘
 ```
 
-## 🔗 Component relationships
+## Component relationships
 
-### **Database: SHARED**
+- **Single PostgreSQL** (port 5432): users, workflows, executions.
+- **Single API Gateway** (port 3000): auth, workflows, executions, webhooks, approvals, Ollama proxy.
+- **Single Web Dashboard** (port 3001): create and run workflows, view executions.
+- **Worker Engine:** consumes BullMQ jobs, runs LangGraph workflows.
 
-✅ **Yes, the databases are related.** Both dashboards (web and admin) share:
+## Authentication
 
-- **Same PostgreSQL** (port 5432)
-- **Same API Gateway** (port 3000)
-- **Same Worker Engine**
-- **Same Redis** (port 6379)
+1. User logs in → API Gateway (`/api/auth/login`).
+2. Receives JWT token.
+3. Token stored in localStorage; all requests use `Authorization: Bearer <token>`.
+4. API Gateway validates token and returns user data.
 
-**Why?**
-- It’s a **monorepo** — shared code but **separate apps**
-- Both use the **same data** (users, workflows, executions)
-- The difference is only in **UI** and **permissions**
+## Database (PostgreSQL)
 
-### **Frontend: SEPARATE**
+- `users` — id, email, password, name.
+- `workflows` — user workflows (nodesJson, edgesJson, triggerType, etc.).
+- `executions` — workflow runs (status, logs, inputData, outputData).
+- `system_config` — optional key/value config.
 
-❌ **They do not share frontend code:**
+## How to start
 
-- **Web Dashboard** (`apps/web-dashboard/`)
-  - Port: **3001**
-  - Focus: Create and run workflows
-  - Users: **All users**
-  - Auth: Standard JWT
-
-- **Admin Dashboard** (`apps/admin-dashboard/`)
-  - Port: **3002**
-  - Focus: System management
-  - Users: **Administrators only**
-  - Auth: JWT + admin check
-
-### **Backend: SHARED**
-
-✅ **Single API Gateway** (`apps/api-gateway/`)
-
-- Port: **3000**
-- Public routes:
-  - `/api/auth/*` — Login / Register
-  - `/health` — Health check
-- Authenticated routes:
-  - `/api/workflows/*` — Workflow CRUD
-  - `/api/executions/*` — Executions
-  - `/api/admin/*` — **Admins only** (email check)
-- Public (webhooks):
-  - `/webhooks/*` — Webhooks
-
-## 🔐 Authentication flow
-
-### Web Dashboard (users)
-```
-1. User logs in → API Gateway (/api/auth/login)
-2. Receives JWT token
-3. Token stored in localStorage
-4. All requests include: Authorization: Bearer <token>
-5. API Gateway validates token and returns user data
-```
-
-### Admin Dashboard (administrators)
-```
-1. Admin logs in → API Gateway (/api/auth/login)
-2. Receives JWT token
-3. Token stored in localStorage
-4. useAuth() checks if email ends with @admin
-5. If not admin → redirect to login
-6. All requests to /api/admin/* are checked for admin on the backend
-```
-
-## 💾 Database structure
-
-**Single PostgreSQL** with these tables:
-
-- `users` — All users (with `credits` field)
-- `workflows` — Workflows created by users
-- `executions` — Workflow executions
-- `credit_transactions` — Credit history
-
-**Both dashboards read/write the same tables**, but:
-- **Web Dashboard:** Only the current user’s data
-- **Admin Dashboard:** All data (with permissions)
-
-## 🚀 How to start
-
-### Option 1: Manual (4 terminals)
+**3 terminals:**
 
 ```bash
 # Terminal 1 — API Gateway
@@ -145,49 +70,17 @@ cd apps/worker-engine && pnpm dev
 
 # Terminal 3 — Web Dashboard
 cd apps/web-dashboard && pnpm dev
-
-# Terminal 4 — Admin Dashboard
-cd apps/admin-dashboard && pnpm dev
 ```
 
-### Option 2: Script
+Or from root: `pnpm dev` (runs all apps).
 
-```bash
-# Start infrastructure (Docker)
-./scripts/start-all.sh
-
-# Then start the 4 services manually
-```
-
-## 📍 URLs
+## URLs
 
 - **Web Dashboard:** http://localhost:3001
-- **Admin Dashboard:** http://localhost:3002
 - **API Gateway:** http://localhost:3000
 - **API Health:** http://localhost:3000/health
 
-## 🔍 Check what’s running
+## Common issues
 
-```bash
-# Next.js processes
-ps aux | grep "next dev"
-
-# Ports in use
-lsof -i :3001  # Web Dashboard
-lsof -i :3002  # Admin Dashboard
-lsof -i :3000  # API Gateway
-```
-
-## ⚠️ Common issues
-
-### "ERR_CONNECTION_REFUSED" on admin-dashboard
-- **Cause:** Admin Dashboard is not running
-- **Fix:** Run `cd apps/admin-dashboard && pnpm dev`
-
-### "403 Forbidden" when accessing /api/admin/*
-- **Cause:** User is not an admin
-- **Fix:** Use an email ending in `@admin` or set `ADMIN_EMAIL`
-
-### "Cannot find module @nexus/ui"
-- **Cause:** Dependencies not installed
-- **Fix:** Run `pnpm install` at the monorepo root
+- **"Cannot find module @nexus/ui"** — Run `pnpm install` at the monorepo root.
+- **Port in use** — Use `lsof -i :3000` (or 3001) and stop the process, or change the port in `.env`.

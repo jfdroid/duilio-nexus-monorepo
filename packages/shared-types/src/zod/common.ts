@@ -17,13 +17,6 @@ export const ExecutionStatusSchema = z.enum([
 
 export const TriggerTypeSchema = z.enum(['webhook', 'schedule', 'manual', 'event']);
 
-export const CreditTransactionTypeSchema = z.enum([
-  'DEBIT',
-  'CREDIT',
-  'PURCHASE',
-  'REFUND',
-]);
-
 export const LogLevelSchema = z.enum(['info', 'warn', 'error', 'debug']);
 
 export const LogEntrySchema = z.object({

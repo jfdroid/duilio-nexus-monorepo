@@ -42,14 +42,6 @@ Description of the main components of Nexus Automate.
   - Visual workflow editor (drag nodes, connect, configure).
   - Manual execution trigger and result/log viewing (including WebSocket).
 
-## Admin Dashboard (`apps/admin-dashboard`)
-
-- **Stack:** Next.js, same API Gateway.
-- **Port:** 3002.
-- **Responsibilities:**
-  - User, credit, and transaction management (routes `/api/admin/*`).
-  - Restricted to users considered admin (e.g. email ending in `@admin`).
-
 ## Shared packages
 
 | Package | Purpose |

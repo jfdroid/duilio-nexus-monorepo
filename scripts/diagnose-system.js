@@ -73,14 +73,14 @@ async function checkDatabase() {
     console.log(`   👥 Usuários cadastrados: ${userCount}`);
     
     const users = await prisma.user.findMany({
-      select: { id: true, email: true, name: true, credits: true },
+      select: { id: true, email: true, name: true },
       take: 5,
     });
     
     if (users.length > 0) {
       console.log(`   📋 Usuários:`);
       users.forEach((u) => {
-        console.log(`      - ${u.email} (${u.name || 'Sem nome'}) - ${u.credits} créditos`);
+        console.log(`      - ${u.email} (${u.name || 'Sem nome'})`);
       });
     }
     

@@ -42,9 +42,9 @@ Nexus Automate is an **open source**, self-hosted alternative to tools like n8n 
 |------|--------------|
 | **Workflows** | Visual editor, Start/Condition/Loop/Delay, manual + webhook + schedule triggers |
 | **Integrations** | HTTP, Email, Telegram, Slack, Discord, WhatsApp, Google Sheets, PostgreSQL, Files |
-| **AI** | LLM node (Ollama), prompt/model/temperature, optional credits system |
+| **AI** | LLM node (Ollama), prompt/model/temperature |
 | **Control flow** | Conditions, loops, set variable, JSON transform, approval (human-in-the-loop) |
-| **Platform** | REST API (Fastify), WebSocket logs, JWT auth, admin dashboard, Docker Compose |
+| **Platform** | REST API (Fastify), WebSocket logs, JWT auth, Docker Compose |
 
 See [Architecture](ARCHITECTURE.md) and [docs](docs/README.md) for details.
 
@@ -89,8 +89,7 @@ nexus-automate/
 ├── apps/
 │   ├── api-gateway/      # Fastify API (auth, workflows, executions, webhooks)
 │   ├── worker-engine/    # BullMQ worker (runs LangGraph workflows)
-│   ├── web-dashboard/    # Next.js 14 + React Flow (visual editor)
-│   └── admin-dashboard/ # Admin UI (users, credits)
+│   └── web-dashboard/    # Next.js 14 + React Flow (visual editor)
 ├── packages/
 │   ├── db/               # Prisma (PostgreSQL)
 │   ├── shared-types/     # Zod/TypeBox schemas

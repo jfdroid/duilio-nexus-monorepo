@@ -27,7 +27,7 @@ Thank you for considering contributing to Nexus Automate. Below are the recommen
 
 ## Repository structure
 
-- **apps/** — applications (api-gateway, worker-engine, web-dashboard, admin-dashboard).
+- **apps/** — applications (api-gateway, worker-engine, web-dashboard).
 - **packages/** — shared code (db, engine-core, shared-types, ui).
 - **docs/** — documentation (getting-started, architecture, guides, api, development).
 - **scripts/** — utilities and integration tests.

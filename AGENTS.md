@@ -13,7 +13,7 @@ This file provides guidance to WARP (warp.dev) when working with code in this re
 ### Monorepo Structure
 - **Turborepo** orchestrates builds with caching
 - **pnpm workspace** manages inter-package dependencies
-- **4 apps** (api-gateway, worker-engine, web-dashboard, mobile-app)
+- **3 apps** (api-gateway, worker-engine, web-dashboard; mobile-app planned)
 - **4 packages** (db, shared-types, ui, engine-core)
 
 ### Key Architectural Patterns
@@ -47,10 +47,10 @@ execute(context: NodeContext): Promise<NodeResult>
 - ApprovalNode can suspend execution (WAITING_APPROVAL status)
 
 #### Database Schema (Prisma)
-- **User**: authentication + credits system
+- **User**: authentication (id, email, password, name)
 - **Workflow**: stores visual graph (nodesJson/edgesJson) + compiled config + trigger settings
 - **Execution**: tracks workflow runs (status, logs, checkpoints, approvals)
-- **CreditTransaction**: monetization tracking for LLM API calls
+- **SystemConfig**: optional key/value system configuration
 
 ### Technology Stack
 - Backend: Fastify (TypeBox validation), BullMQ (Redis), Prisma (PostgreSQL), LangGraph.js
@@ -136,7 +136,7 @@ All packages use `@nexus/*` scope:
 ### Database Access
 - Never import `@prisma/client` directly
 - Use `@nexus/db` package which provides singleton Prisma Client
-- Prisma Client is generated to `packages/db/src/generated/`
+- After changing `packages/db/prisma/schema.prisma`, run `pnpm db:generate` so the client stays in sync
 
 ### Environment Variables
 - Development: copy `docker/env.example` to `.env` at root
@@ -180,12 +180,6 @@ Provides stateful workflow orchestration with:
 - **API Gateway**: Stateless, handles auth/CRUD, scales horizontally
 - **Worker Engine**: Stateful, executes workflows, scales independently based on workload
 
-### Credits System
-Monetization strategy for LLM API calls:
-- Each user has a `credits` balance (User.credits)
-- LLM calls deduct credits tracked in `CreditTransaction`
-- Default: 100 credits, 1 credit per LLM call (configurable via env)
-
 ## Development Status
 Currently in **Phase 1 (Foundation)**. Core infrastructure is set up:
 - ✅ Monorepo + Docker infrastructure
@@ -203,7 +197,6 @@ After modifying `packages/db/prisma/schema.prisma`, always run:
 ```bash
 pnpm db:generate
 ```
-The Prisma Client is generated to `packages/db/src/generated/` (not `node_modules/.prisma/client`)
 
 ### TypeScript Module Resolution
 - All packages use `"type": "module"` in package.json

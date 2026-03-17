@@ -71,7 +71,7 @@ Summary of HTTP endpoints for the **API Gateway** (port 3000). Authentication is
 - Success: JSON body (object or array); 2xx status.
 - Validation error: 400 with body `{ error: string }` or schema details.
 - Unauthorized: 401 (missing or invalid token).
-- Forbidden: 403 (e.g. admin route for non-admin).
+- Forbidden: 403 (e.g. insufficient permissions).
 - Not found: 404.
 
 For exact contracts (body and response schemas), see the code in `apps/api-gateway/src/routes/`.

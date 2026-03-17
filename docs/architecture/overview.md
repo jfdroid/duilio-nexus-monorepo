@@ -14,13 +14,9 @@ Nexus Automate is a **monorepo** with an event-driven architecture, designed to 
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │                    FRONTEND                                 │
-├──────────────────────────┬──────────────────────────────────┤
-│  Web Dashboard (3001)    │  Admin Dashboard (3002)           │
-│  Workflows, Executions   │  Users, Credits, System          │
-└───────────┬──────────────┴──────────────┬───────────────────┘
-            │                              │
-            └──────────────┬───────────────┘
-                           │
+│  Web Dashboard (3001) — Workflows, Executions, Visual editor │
+└───────────┬─────────────────────────────────────────────────┘
+            │
             ┌──────────────▼──────────────┐
             │   API Gateway (3000)         │
             │   JWT, CRUD, Webhooks       │

@@ -18,7 +18,7 @@
 
 - **API Gateway (3000):** REST API; writes to PostgreSQL and enqueues jobs in Redis.
 - **Worker:** Connects to Redis (BullMQ) and PostgreSQL; optionally calls Ollama (HTTP) for LLM nodes.
-- **Web / Admin dashboards:** Browser apps; they only talk to the API.
+- **Web Dashboard:** Browser app; it only talks to the API.
 
 ---
 
@@ -42,7 +42,6 @@
 |------|---------|---------|
 | 3000 | API Gateway | Browser, webhooks, Worker (HTTP only for health if needed) |
 | 3001 | Web Dashboard | User |
-| 3002 | Admin Dashboard | Admin user |
 | 5432 | PostgreSQL | API Gateway, Worker |
 | 6379 | Redis | API Gateway (BullMQ Queue), Worker (BullMQ Worker) |
 | 11434 | Ollama | Worker (LLM node HTTP calls) |

@@ -18,7 +18,7 @@ Central documentation for **Nexus Automate**: a self-hosted AI automation platfo
 | Document | Description |
 |----------|-------------|
 | [Overview](./architecture/overview.md) | Diagram and concepts: monorepo, events, queues, and services |
-| [Components](./architecture/components.md) | API Gateway, Worker Engine, Engine Core, Web and Admin dashboards |
+| [Components](./architecture/components.md) | API Gateway, Worker Engine, Engine Core, Web Dashboard |
 | [Data model](./architecture/data-model.md) | PostgreSQL, Prisma: Users, Workflows, Executions |
 
 ### Guides
@@ -64,14 +64,13 @@ Didactic diagrams (Mermaid) for talks and courses: Docker, Redis/BullMQ, API, wo
 ## 🚀 Quick links (repository root)
 
 - [Main README](../README.md) — Project overview and quick start
-- [ARCHITECTURE.md](../ARCHITECTURE.md) — Architecture summary (ports, dashboards, auth)
+- [ARCHITECTURE.md](../ARCHITECTURE.md) — Architecture summary (ports, components, auth)
 
 ---
 
 ## 📌 Conventions
 
-- **Ports:** API `3000`, Web Dashboard `3001`, Admin Dashboard `3002`, PostgreSQL `5432`, Redis `6379`, Ollama `11434`
+- **Ports:** API `3000`, Web Dashboard `3001`, PostgreSQL `5432`, Redis `6379`, Ollama `11434`
 - **Authentication:** JWT via `Authorization: Bearer <token>`
-- **Admin:** users with email ending in `@admin` (configurable)
 
 If something is unclear or missing, open an issue in the repository or submit a pull request.
