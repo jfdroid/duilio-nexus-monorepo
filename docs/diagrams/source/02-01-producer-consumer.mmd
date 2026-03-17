@@ -1,0 +1,20 @@
+flowchart LR
+  subgraph Producer["Producer (API Gateway)"]
+    HTTP["POST /api/workflows/:id/execute"]
+    CreateExec["Create Execution<br/>in PostgreSQL"]
+    AddJob["Queue.add execute-workflow"]
+    HTTP --> CreateExec --> AddJob
+  end
+
+  subgraph Redis["Redis"]
+    Q["List: workflow-execution"]
+  end
+
+  subgraph Consumer["Consumer (Worker Engine)"]
+    Worker["Worker workflow-execution"]
+    Process["processWorkflowJob"]
+    Worker --> Process
+  end
+
+  AddJob --> Q
+  Q --> Worker

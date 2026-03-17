@@ -1,0 +1,16 @@
+flowchart TB
+  Client["Client"]
+  CORS["CORS"]
+  RateLimit["Rate limit"]
+  Route["Route match"]
+  Auth["JWT check"]
+  Handler["Handler"]
+  DB[(PostgreSQL)]
+  Redis[(Redis)]
+
+  Client --> CORS --> RateLimit --> Route
+  Route -->|"public"| Handler
+  Route -->|"protected"| Auth --> Handler
+  Handler --> DB
+  Handler --> Redis
+  Handler --> Client

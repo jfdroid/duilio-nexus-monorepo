@@ -1,0 +1,17 @@
+sequenceDiagram
+  participant Client
+  participant API as API Gateway
+  participant DB as PostgreSQL
+  participant Redis
+  participant Worker as Worker Engine
+
+  Client->>API: POST execute
+  API->>DB: Create execution PENDING
+  API->>Redis: add job
+  API->>Client: 200 executionId
+
+  Redis->>Worker: Job received
+  Worker->>DB: Update RUNNING
+  Worker->>DB: Load workflow
+  Worker->>Worker: GraphBuilder run graph
+  Worker->>DB: COMPLETED logs outputData

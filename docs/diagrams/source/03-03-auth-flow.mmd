@@ -1,0 +1,14 @@
+sequenceDiagram
+  participant User
+  participant API as API Gateway
+  participant DB as PostgreSQL
+
+  User->>API: POST login
+  API->>DB: Find user verify password
+  API->>API: jwt.sign
+  API->>User: user token
+
+  User->>API: GET /workflows Bearer token
+  API->>API: jwt.verify
+  API->>DB: List workflows
+  API->>User: workflows

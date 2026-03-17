@@ -1,0 +1,15 @@
+flowchart TB
+  User["User / Browser"]
+  Web["Web Dashboard<br/>Next.js :3001"]
+  API["API Gateway<br/>Fastify :3000"]
+  DB[(PostgreSQL)]
+  Redis[(Redis)]
+  Worker["Worker Engine"]
+
+  User --> Web
+  Web --> API
+  API --> DB
+  API --> Redis
+  Redis --> Worker
+  Worker --> DB
+  Worker -.->|"read workflow"| DB

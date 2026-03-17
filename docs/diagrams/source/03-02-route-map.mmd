@@ -1,0 +1,18 @@
+flowchart LR
+  subgraph Public["Public"]
+    H["GET /health"]
+    Reg["POST /api/auth/register"]
+    Login["POST /api/auth/login"]
+    Wh["POST /webhooks/:path"]
+  end
+
+  subgraph Protected["Protected JWT"]
+    W["/api/workflows"]
+    E["/api/executions"]
+    App["/api/approvals"]
+    Oll["/api/ollama"]
+  end
+
+  subgraph WS["WebSocket"]
+    Ws["GET /ws"]
+  end

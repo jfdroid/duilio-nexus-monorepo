@@ -1,0 +1,10 @@
+flowchart TB
+  A["POST execute"]
+  B["JWT valid?"]
+  C["Load workflow"]
+  D["Create Execution PENDING"]
+  E["Add job BullMQ"]
+  F["Return execution"]
+
+  A --> B --> C --> D --> E --> F
+  B -->|"No"| G["401 Unauthorized"]

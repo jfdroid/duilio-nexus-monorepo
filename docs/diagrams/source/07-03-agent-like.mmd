@@ -1,0 +1,18 @@
+flowchart LR
+  subgraph Auto["Automated"]
+    T["Trigger"]
+    N1["Nodes 1 to k"]
+  end
+
+  subgraph Human["Human"]
+    App["Approval node"]
+    User["User decides"]
+    App --> User
+  end
+
+  subgraph Auto2["Automated again"]
+    N2["Nodes k+1 to end"]
+  end
+
+  T --> N1 --> App
+  User -->|"approve"| N2

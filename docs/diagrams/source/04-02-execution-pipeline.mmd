@@ -1,0 +1,27 @@
+flowchart TB
+  subgraph API["API Gateway"]
+    R["POST execute"]
+    Create["Create PENDING"]
+    Enqueue["Add job"]
+    R --> Create --> Enqueue
+  end
+
+  subgraph Worker["Worker Engine"]
+    Pick["Pick job"]
+    Load["Load workflow"]
+    Build["GraphBuilder"]
+    Run["Execute graph"]
+    Save["COMPLETED"]
+    Pick --> Load --> Build --> Run --> Save
+  end
+
+  subgraph Engine["engine-core"]
+    GB["GraphBuilder"]
+    Nodes["StartNode HttpNode LLMNode"]
+    GB --> Nodes
+  end
+
+  Enqueue --> Pick
+  Load --> Build
+  Build --> GB
+  Run --> Nodes

@@ -1,0 +1,11 @@
+flowchart TB
+  subgraph Without["Without queue"]
+    A1["Request"] --> A2["Run in API"]
+    A2 --> A3["HTTP timeout risk"]
+  end
+
+  subgraph With["With Redis BullMQ"]
+    B1["Request"] --> B2["Enqueue job"]
+    B2 --> B3["Return immediately"]
+    B4["Worker"] --> B5["Process background"]
+  end

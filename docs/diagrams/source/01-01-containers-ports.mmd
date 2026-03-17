@@ -1,0 +1,23 @@
+flowchart LR
+  subgraph Host["Host machine"]
+    subgraph Apps["Node.js apps (pnpm dev)"]
+      API["API Gateway<br/>:3000"]
+      Worker["Worker Engine<br/>process"]
+      Web["Web Dashboard<br/>:3001"]
+      Admin["Admin Dashboard<br/>:3002"]
+    end
+  end
+
+  subgraph Docker["Docker Compose"]
+    PG["PostgreSQL<br/>:5432"]
+    Redis["Redis<br/>:6379"]
+    Ollama["Ollama<br/>:11434"]
+  end
+
+  API -->|"DATABASE_URL"| PG
+  API -->|"Redis connection"| Redis
+  Worker -->|"DATABASE_URL"| PG
+  Worker -->|"BullMQ"| Redis
+  Worker -.->|"LLM calls"| Ollama
+  Web -->|"HTTP"| API
+  Admin -->|"HTTP"| API

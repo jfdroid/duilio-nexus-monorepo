@@ -1,0 +1,14 @@
+flowchart LR
+  A["Web Dashboard"]
+  B["Save API"]
+  C["PostgreSQL"]
+  D["Execute API"]
+  E["BullMQ job"]
+  F["Worker"]
+  G["GraphBuilder"]
+  H["Run nodes"]
+  I["executions table"]
+
+  A --> B --> C
+  D --> E --> F --> G --> H --> I
+  C --> F

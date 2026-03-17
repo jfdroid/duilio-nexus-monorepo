@@ -1,0 +1,16 @@
+flowchart LR
+  subgraph Workflow["Workflow"]
+    LLMNode["LLM Node"]
+  end
+
+  subgraph Worker["Worker"]
+    Run["Run graph"]
+    Run --> LLMNode
+  end
+
+  subgraph Infra["Infrastructure"]
+    Ollama["Ollama :11434"]
+  end
+
+  LLMNode -->|"POST /api/generate"| Ollama
+  Ollama --> LLMNode

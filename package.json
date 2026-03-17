@@ -21,13 +21,17 @@
     "test:backend:auto": "node scripts/test-with-server.js",
     "test:interactions": "node scripts/test-user-interactions.js",
     "test:templates": "node scripts/test-templates.js",
-    "test:execution": "node scripts/test-workflow-execution.js"
+    "test:execution": "node scripts/test-workflow-execution.js",
+    "docs:diagrams": "node scripts/generate-diagram-images.mjs"
   },
   "devDependencies": {
+    "@mermaid-js/mermaid-cli": "^11.12.0",
     "@types/node": "^20.11.0",
     "axios": "^1.6.5",
     "dotenv": "^16.6.1",
+    "mermaid": "^11.13.0",
     "prettier": "^3.2.4",
+    "sharp": "^0.33.5",
     "tsx": "^4.7.1",
     "turbo": "^1.11.3",
     "typescript": "^5.3.3"

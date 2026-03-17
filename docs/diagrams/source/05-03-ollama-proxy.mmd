@@ -1,0 +1,8 @@
+flowchart LR
+  Browser["Web Dashboard"]
+  API["API Gateway :3000"]
+  Ollama["Ollama :11434"]
+
+  Browser -->|"GET /api/ollama/models"| API
+  API -->|"GET localhost:11434"| Ollama
+  Ollama --> API --> Browser

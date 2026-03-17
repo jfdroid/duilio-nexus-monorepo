@@ -1,179 +1,150 @@
-# 🚀 Duilio Nexus Monorepo
+<p align="center">
+  <img src="https://img.shields.io/badge/Nexus-Automate-7c3aed?style=for-the-badge&logo=node.js" alt="Nexus Automate" />
+</p>
 
-**Self-hosted AI automation platform** - A robust, user-friendly alternative to n8n with LangGraph orchestration, designed to run efficiently on consumer hardware.
+<h1 align="center">Nexus Automate</h1>
+<p align="center">
+  <strong>Self-hosted AI automation platform</strong> — visual workflows, LangGraph orchestration, local LLMs. Your data, your infrastructure.
+</p>
 
-## 🏗️ Architecture Overview
+<p align="center">
+  <a href="#-features">Features</a> •
+  <a href="#-quick-start">Quick Start</a> •
+  <a href="docs/README.md">Documentation</a> •
+  <a href="#-contributing">Contributing</a> •
+  <a href="#-license">License</a>
+</p>
 
-This is a **monorepo** built with:
-- **Turborepo** + **pnpm** for fast builds and efficient disk usage
-- **Event-driven architecture** to handle GPU bottlenecks (Ollama)
-- **LangGraph.js** for stateful workflow orchestration
-- **BullMQ + Redis** for async job processing
-- **PostgreSQL + Prisma** for data persistence
-- **Next.js 14** (App Router) for web dashboard
-- **Expo** for mobile app (approvals & monitoring)
-
-## 📁 Project Structure
-
-```
-duilio-nexus-monorepo/
-├── apps/
-│   ├── api-gateway/      # Fastify API (JWT auth, webhooks, CRUD)
-│   ├── worker-engine/    # BullMQ consumer (executes LangGraph workflows)
-│   ├── web-dashboard/    # Next.js 14 (React Flow visual editor)
-│   └── mobile-app/       # Expo (approvals, status monitoring)
-├── packages/
-│   ├── db/               # Prisma Client singleton
-│   ├── shared-types/     # Zod/TypeBox schemas (cross-platform)
-│   ├── ui/               # Shared UI components
-│   └── engine-core/      # JSON-to-LangGraph compiler
-├── docker/               # Docker configurations
-└── scripts/              # Utility scripts
-```
-
-## 🚀 Quick Start
-
-### Prerequisites
-
-- **Node.js** >= 20.0.0
-- **pnpm** >= 8.0.0
-- **Docker** & **Docker Compose**
-- **NVIDIA GPU** (optional, for Ollama acceleration)
-
-### 1. Clone and Install
-
-```bash
-cd duilio-nexus-monorepo
-pnpm install
-```
-
-### 2. Start Infrastructure (Docker)
-
-```bash
-docker-compose up -d
-```
-
-This starts:
-- PostgreSQL 16 (port 5432)
-- Redis (port 6379)
-- Ollama (port 11434)
-
-### 3. Configure Environment
-
-Copy the example env file:
-```bash
-cp docker/env.example .env
-```
-
-Edit `.env` with your configuration (especially passwords in production).
-
-### 4. Setup Database
-
-```bash
-# Generate Prisma Client
-pnpm db:generate
-
-# Run migrations
-pnpm db:migrate
-
-# Seed database (optional)
-pnpm db:seed
-```
-
-### 5. Start Development
-
-```bash
-# Start all apps in development mode
-pnpm dev
-
-# Or start specific apps
-pnpm --filter @nexus/api-gateway dev
-pnpm --filter @nexus/worker-engine dev
-pnpm --filter @nexus/web-dashboard dev
-```
-
-## 📦 Available Scripts
-
-- `pnpm build` - Build all packages and apps
-- `pnpm dev` - Start all apps in development mode
-- `pnpm test` - Run all tests
-- `pnpm lint` - Lint all code
-- `pnpm db:generate` - Generate Prisma Client
-- `pnpm db:migrate` - Run database migrations
-- `pnpm db:studio` - Open Prisma Studio
-- `pnpm clean` - Clean all build artifacts
-
-## 🏛️ Technology Stack
-
-### Backend
-- **Fastify** - High-performance HTTP server
-- **TypeBox** - Fast JSON Schema validation
-- **BullMQ** - Job queue with Redis
-- **LangGraph.js** - Stateful workflow orchestration
-- **Prisma** - Type-safe database ORM
-
-### Frontend
-- **Next.js 14** (App Router) - React framework
-- **React Flow** - Visual workflow editor
-- **Shadcn/UI** - UI component library
-- **Zod** - Runtime type validation
-
-### Mobile
-- **Expo** - React Native framework
-- **Tamagui** - Universal UI system
-
-### Infrastructure
-- **PostgreSQL 16** - Primary database
-- **Redis** - Queue & caching
-- **Ollama** - Local LLM inference
-- **Docker Compose** - Container orchestration
-
-## 🔐 Security Notes
-
-⚠️ **IMPORTANT**: The default passwords in `docker-compose.yml` and `docker/env.example` are for **development only**. 
-
-**Before deploying to production:**
-1. Change all default passwords
-2. Use strong, randomly generated secrets
-3. Enable HTTPS/TLS
-4. Configure proper CORS policies
-5. Set up rate limiting
-6. Use environment variable management (e.g., HashiCorp Vault)
-
-## 📊 Development Status
-
-### ✅ Phase 1: Foundation (Current)
-- [x] Monorepo setup (Turborepo + pnpm)
-- [x] Docker infrastructure (PostgreSQL, Redis, Ollama)
-- [x] Prisma schema (User, Workflow, Execution)
-- [ ] Package: shared-types
-- [ ] Package: db (Prisma Client)
-- [ ] Package: ui (base components)
-
-### 🚧 Phase 2: Core Backend (Next)
-- [ ] API Gateway (Fastify)
-- [ ] Worker Engine (BullMQ consumer)
-- [ ] Engine Core (JSON-to-LangGraph compiler)
-
-### 📋 Phase 3: Frontend
-- [ ] Web Dashboard (Next.js + React Flow)
-- [ ] Mobile App (Expo)
-
-### 🔄 Phase 4: Advanced Features
-- [ ] Ollama integration
-- [ ] Credits system
-- [ ] Push notifications
-- [ ] Performance optimizations
-- [ ] Monitoring & observability
-
-## 🤝 Contributing
-
-This is a private project. For questions or suggestions, please contact the maintainer.
-
-## 📄 License
-
-Private - All rights reserved
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT" /></a>
+  <img src="https://img.shields.io/badge/Node-%3E%3D20-339933?logo=node.js" alt="Node 20+" />
+  <img src="https://img.shields.io/badge/pnpm-8+-f69220?logo=pnpm" alt="pnpm 8+" />
+  <img src="https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript" alt="TypeScript 5" />
+</p>
 
 ---
 
-**Built with ❤️ for self-hosted automation**
+## What is Nexus Automate?
+
+Nexus Automate is an **open source**, self-hosted alternative to tools like n8n and Zapier. Build visual workflows with a drag-and-drop editor, run them with **LangGraph.js** for stateful orchestration, and use **Ollama** for local LLMs — no vendor lock-in, no cloud required.
+
+- **Visual workflow builder** — React Flow–based editor; connect nodes, set conditions, loop over data.
+- **LangGraph execution** — Workflows compile to executable graphs with proper state and branching.
+- **Async job queue** — BullMQ + Redis so heavy or LLM workloads don’t block your API.
+- **Local-first AI** — Ollama integration for private, on-prem LLM nodes.
+- **Webhooks, approvals, schedules** — Trigger from HTTP, cron, or human-in-the-loop steps.
+
+---
+
+## ✨ Features
+
+| Area | Capabilities |
+|------|--------------|
+| **Workflows** | Visual editor, Start/Condition/Loop/Delay, manual + webhook + schedule triggers |
+| **Integrations** | HTTP, Email, Telegram, Slack, Discord, WhatsApp, Google Sheets, PostgreSQL, Files |
+| **AI** | LLM node (Ollama), prompt/model/temperature, optional credits system |
+| **Control flow** | Conditions, loops, set variable, JSON transform, approval (human-in-the-loop) |
+| **Platform** | REST API (Fastify), WebSocket logs, JWT auth, admin dashboard, Docker Compose |
+
+See [Architecture](ARCHITECTURE.md) and [docs](docs/README.md) for details.
+
+---
+
+## 🚀 Quick Start
+
+**Prerequisites:** Node.js ≥ 20, pnpm ≥ 8, Docker & Docker Compose.
+
+```bash
+# Clone
+git clone https://github.com/YOUR_ORG/nexus-automate.git && cd nexus-automate
+
+# Install
+pnpm install
+
+# Start infrastructure (PostgreSQL, Redis, Ollama)
+docker-compose up -d
+
+# Environment (copy and edit as needed)
+cp docker/env.example .env
+
+# Database
+pnpm db:generate && pnpm db:migrate
+
+# Run all apps (API :3000, Worker, Web Dashboard :3001)
+pnpm dev
+```
+
+- **API:** http://localhost:3000  
+- **Web UI:** http://localhost:3001  
+- **Health:** http://localhost:3000/health  
+
+Full setup: [Installation](docs/getting-started/installation.md). First workflow: [First workflow](docs/getting-started/first-workflow.md). Problems: [Troubleshooting](docs/troubleshooting.md).
+
+---
+
+## 📁 Project structure
+
+```
+nexus-automate/
+├── apps/
+│   ├── api-gateway/      # Fastify API (auth, workflows, executions, webhooks)
+│   ├── worker-engine/    # BullMQ worker (runs LangGraph workflows)
+│   ├── web-dashboard/    # Next.js 14 + React Flow (visual editor)
+│   └── admin-dashboard/ # Admin UI (users, credits)
+├── packages/
+│   ├── db/               # Prisma (PostgreSQL)
+│   ├── shared-types/     # Zod/TypeBox schemas
+│   ├── ui/               # Shared React components
+│   └── engine-core/      # JSON → LangGraph compiler + node implementations
+├── docs/                 # Documentation
+├── docker/               # Docker configs
+└── scripts/              # Test and utility scripts
+```
+
+---
+
+## 📚 Documentation
+
+| Topic | Links |
+|-------|--------|
+| **Getting started** | [Installation](docs/getting-started/installation.md) · [First workflow](docs/getting-started/first-workflow.md) |
+| **Architecture** | [Overview](docs/architecture/overview.md) · [Components](docs/architecture/components.md) · [Data model](docs/architecture/data-model.md) |
+| **Guides** | [Workflows](docs/guides/workflows.md) · [Nodes](docs/guides/nodes-reference.md) · [Webhooks](docs/guides/webhooks.md) |
+| **Development** | [Contributing](docs/development/contributing.md) · [API reference](docs/api/reference.md) |
+| **Reference** | [ARCHITECTURE.md](ARCHITECTURE.md) · [Troubleshooting](docs/troubleshooting.md) |
+
+Full index: **[docs/README.md](docs/README.md)**.
+
+---
+
+## 🛠 Tech stack
+
+- **Monorepo:** Turborepo, pnpm workspaces  
+- **Backend:** Fastify, TypeBox, JWT, BullMQ, Redis, Prisma, PostgreSQL 16  
+- **Orchestration:** LangGraph.js (engine-core)  
+- **Frontend:** Next.js 14 (App Router), React Flow, Shadcn/UI  
+- **Infra:** Docker Compose (Postgres, Redis, Ollama)
+
+---
+
+## 🤝 Contributing
+
+We welcome contributions: code, docs, and ideas. Please read [Contributing](docs/development/contributing.md), then open an issue or pull request. Ensure tests and lint pass before submitting.
+
+---
+
+## 🔐 Security
+
+Default credentials in `docker-compose` and `docker/env.example` are **for development only**. In production: change all secrets, use HTTPS, tighten CORS and rate limits, and manage env vars securely.
+
+---
+
+## 📄 License
+
+[MIT](LICENSE). You can use, modify, and distribute Nexus Automate under the terms of the MIT License.
+
+---
+
+<p align="center">
+  <strong>Nexus Automate</strong> — open source, self-hosted workflow automation with AI.
+</p>

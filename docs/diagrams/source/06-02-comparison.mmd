@@ -1,0 +1,15 @@
+flowchart LR
+  subgraph n8n["n8n"]
+    N1["Visual editor"]
+    N2["Self-host or cloud"]
+    N4["Internal engine"]
+  end
+
+  subgraph Nexus["Nexus"]
+    X1["React Flow"]
+    X2["Self-hosted"]
+    X4["LangGraph BullMQ"]
+  end
+
+  N1 -.-> X1
+  N4 --> X4

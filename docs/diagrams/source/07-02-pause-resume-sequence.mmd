@@ -1,0 +1,17 @@
+sequenceDiagram
+  participant Worker
+  participant Approval as ApprovalNode
+  participant DB as PostgreSQL
+  participant User
+  participant API as API Gateway
+  participant Redis
+  participant Worker2 as Worker resume
+
+  Worker->>Approval: execute
+  Approval->>DB: WAITING_APPROVAL save state
+  User->>API: POST approvals approved true
+  API->>Redis: resume-workflow job
+  Redis->>Worker2: Job
+  Worker2->>DB: Load state
+  Worker2->>Worker2: Continue from next node
+  Worker2->>DB: COMPLETED

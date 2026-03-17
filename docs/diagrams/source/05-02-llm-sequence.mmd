@@ -1,0 +1,10 @@
+sequenceDiagram
+  participant Graph as GraphBuilder
+  participant LLM as LLMNode
+  participant Ollama as Ollama API
+
+  Graph->>LLM: execute context
+  LLM->>LLM: get prompt model
+  LLM->>Ollama: POST /api/generate
+  Ollama->>LLM: response
+  LLM->>Graph: next node

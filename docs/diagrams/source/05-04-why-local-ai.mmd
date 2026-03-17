@@ -1,0 +1,11 @@
+flowchart TB
+  subgraph Cloud["Cloud LLM"]
+    A1["Prompt over internet"]
+    A2["API key required"]
+  end
+
+  subgraph Local["Local Ollama"]
+    B1["Prompt on your machine"]
+    B2["No API key"]
+    B3["Works offline"]
+  end

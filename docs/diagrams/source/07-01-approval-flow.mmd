@@ -1,0 +1,11 @@
+flowchart TB
+  Start["Start"]
+  A["Node A"]
+  Approval["Approval Node"]
+  B["Node B"]
+  End["End"]
+
+  Start --> A --> Approval --> B --> End
+  Approval -->|"Pause"| Wait["WAITING_APPROVAL"]
+  Wait -->|"User approves"| Resume["Resume job"]
+  Resume --> B

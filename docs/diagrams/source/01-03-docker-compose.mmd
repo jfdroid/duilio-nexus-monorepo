@@ -1,0 +1,10 @@
+flowchart LR
+  subgraph docker_compose["docker-compose up -d"]
+    A["postgres<br/>image: postgres:16"]
+    B["redis<br/>image: redis"]
+    C["ollama<br/>optional"]
+  end
+
+  A -->|"5432"| Port1["localhost:5432"]
+  B -->|"6379"| Port2["localhost:6379"]
+  C -->|"11434"| Port3["localhost:11434"]

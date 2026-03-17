@@ -1,0 +1,11 @@
+flowchart LR
+  M["Manual"]
+  W["Webhook"]
+  S["Schedule"]
+  E["Event"]
+
+  M --> Queue["BullMQ queue"]
+  W --> Queue
+  S --> Queue
+  E --> Queue
+  Queue --> Worker["Worker"]

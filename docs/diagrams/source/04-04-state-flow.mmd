@@ -1,0 +1,13 @@
+flowchart TB
+  subgraph State["ExecutionState"]
+    input["input"]
+    results["nodeResults"]
+    approval["approvalRequested?"]
+  end
+
+  Start["StartNode"] --> input
+  N1["Node 1"] --> results
+  N2["Node 2"] --> results
+  results --> N2
+  N2 --> approval
+  approval -->|"yes"| Pause["Pause save state"]
