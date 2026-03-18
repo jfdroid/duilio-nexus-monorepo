@@ -118,7 +118,7 @@ export async function approvalRoutes(fastify: FastifyInstance) {
         approvalRequestedAt: execution.approvalRequestedAt,
         inputData: execution.inputData,
         currentState: execution.currentState,
-        nodeResults: execution.currentState?.nodeResults || {},
+        nodeResults: (execution.currentState as any)?.nodeResults || {},
         approvalNode: execution.approvalNodeId
           ? (execution.workflow.nodesJson as any[])?.find((n: any) => n.id === execution.approvalNodeId)
           : null,

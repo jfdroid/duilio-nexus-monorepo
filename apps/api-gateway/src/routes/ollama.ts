@@ -14,7 +14,7 @@ export async function ollamaRoutes(fastify: FastifyInstance) {
   fastify.addHook('onRequest', authenticate);
 
   // Get Ollama version and health
-  fastify.get('/health', async (request: FastifyRequest, reply: FastifyReply) => {
+  fastify.get('/health', async (_request: FastifyRequest, reply: FastifyReply) => {
     try {
       const response = await axios.get(`${OLLAMA_URL}/api/version`, {
         timeout: 5000,
@@ -36,7 +36,7 @@ export async function ollamaRoutes(fastify: FastifyInstance) {
   });
 
   // List all installed models
-  fastify.get('/models', async (request: FastifyRequest, reply: FastifyReply) => {
+  fastify.get('/models', async (_request: FastifyRequest, reply: FastifyReply) => {
     try {
       const response = await axios.get(`${OLLAMA_URL}/api/tags`, {
         timeout: 10000,
@@ -126,7 +126,7 @@ export async function ollamaRoutes(fastify: FastifyInstance) {
     
     try {
       // Start pull (async)
-      const pullResponse = await axios.post(
+      await axios.post(
         `${OLLAMA_URL}/api/pull`,
         { name: modelName },
         {

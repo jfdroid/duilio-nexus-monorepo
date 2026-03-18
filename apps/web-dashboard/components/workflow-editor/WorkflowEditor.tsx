@@ -27,7 +27,7 @@ import { LoopNode } from './custom-nodes/LoopNode';
 import { TelegramNode } from './custom-nodes/TelegramNode';
 import { GoogleSheetsNode } from './custom-nodes/GoogleSheetsNode';
 
-import { getComponentKey, NODE_TYPES } from '@nexus/shared-types';
+import { getComponentKey } from '@nexus/shared-types';
 
 const nodeTypes = {
   start: StartNode,
@@ -133,10 +133,10 @@ export function WorkflowEditor({
   const convertToWorkflowNodes = useCallback((nodes: Node[]): WorkflowNode[] => {
     return nodes.map((node) => ({
       id: node.id,
-      type: node.type as string,
+      type: node.type,
       position: node.position,
       data: node.data,
-    }));
+    } as WorkflowNode));
   }, []);
 
   // Convert WorkflowEdge to ReactFlow Edge
@@ -255,12 +255,12 @@ export function WorkflowEditor({
   const [selectedNode, setSelectedNode] = useState<WorkflowNode | null>(null);
 
   const handleNodeClick = useCallback((_event: React.MouseEvent, node: Node) => {
-    const workflowNode: WorkflowNode = {
+    const workflowNode = {
       id: node.id,
-      type: node.type as string,
+      type: node.type,
       position: node.position,
       data: node.data,
-    };
+    } as WorkflowNode;
     setSelectedNode(workflowNode);
   }, []);
 

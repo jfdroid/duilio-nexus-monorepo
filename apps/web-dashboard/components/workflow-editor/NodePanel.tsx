@@ -204,7 +204,7 @@ export function NodePanel({ onAddNode }: NodePanelProps) {
             method: 'csv',
             apiKey: '',
           },
-        };
+        } as WorkflowNode;
         break;
       case 'loop':
         node = {

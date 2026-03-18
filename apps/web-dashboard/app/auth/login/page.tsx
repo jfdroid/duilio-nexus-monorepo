@@ -7,8 +7,8 @@ import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Inpu
 
 export default function LoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState('test@nexus.local');
+  const [password, setPassword] = useState('Senha@123');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
