@@ -436,8 +436,8 @@ export default function ExecutionDetailPage() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            {Array.from(new Set(Object.keys(execution.outputData))).map((nodeId: string) => {
-              const nodeOutput = execution.outputData[nodeId];
+            {Array.from(new Set(Object.keys(execution.outputData!))).map((nodeId: string) => {
+              const nodeOutput = (execution.outputData as any)[nodeId];
               // Encontrar informações do nó
               const node = execution.workflow.nodesJson?.find((n: any) => n.id === nodeId);
               const nodeType = node?.type || 'unknown';

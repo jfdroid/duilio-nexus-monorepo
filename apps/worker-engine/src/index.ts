@@ -3,14 +3,12 @@
  * Executes workflows from the queue
  */
 
+import 'dotenv/config';
+
 import { Worker } from 'bullmq';
 import { Redis } from 'ioredis';
-import dotenv from 'dotenv';
 import { processWorkflowJob } from './processors/workflow-processor';
 import { WorkflowScheduler } from './scheduler';
-
-// Load environment variables
-dotenv.config();
 
 const redisHost = process.env.REDIS_HOST || 'localhost';
 const redisPort = parseInt(process.env.REDIS_PORT || '6379');
@@ -175,7 +173,7 @@ worker.on('progress', (job, progress) => {
   console.log(`📊 Job ${job.id} progress:`, progress);
 });
 
-worker.on('waiting', (jobId) => {
+worker.on('waiting' as any, (jobId: string) => {
   console.log(`⏳ Job ${jobId} is waiting`);
 });
 

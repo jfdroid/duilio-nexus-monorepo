@@ -3,13 +3,14 @@
  * Handles authentication, webhooks, and CRUD operations
  */
 
+import 'dotenv/config';
+
 import Fastify from 'fastify';
 import cors from '@fastify/cors';
 import jwt from '@fastify/jwt';
 import rateLimit from '@fastify/rate-limit';
 import websocket from '@fastify/websocket';
 import { TypeBoxTypeProvider } from '@fastify/type-provider-typebox';
-import dotenv from 'dotenv';
 
 import { authRoutes } from './routes/auth';
 import { workflowRoutes } from './routes/workflows';
@@ -18,9 +19,6 @@ import { webhookRoutes } from './routes/webhooks';
 import { ollamaRoutes } from './routes/ollama';
 import { approvalRoutes } from './routes/approvals';
 import { websocketRoutes } from './routes/websocket';
-
-// Load environment variables
-dotenv.config();
 
 const fastify = Fastify({
   logger: {

@@ -4,6 +4,7 @@
 
 import { Queue } from 'bullmq';
 import { prisma } from '@nexus/db';
+// @ts-ignore - no types available
 import cron from 'node-cron';
 import dotenv from 'dotenv';
 
@@ -120,7 +121,7 @@ export class WorkflowScheduler {
     console.log('   🔄 Reloading scheduled workflows...');
     
     // Stop all current tasks
-    for (const [workflowId, task] of this.scheduledTasks.entries()) {
+    for (const [_workflowId, task] of this.scheduledTasks.entries()) {
       task.stop();
     }
     this.scheduledTasks.clear();
@@ -134,9 +135,9 @@ export class WorkflowScheduler {
    */
   stop() {
     console.log('   🛑 Stopping scheduler...');
-    for (const [workflowId, task] of this.scheduledTasks.entries()) {
+    for (const [id, task] of this.scheduledTasks.entries()) {
       task.stop();
-      this.scheduledTasks.delete(workflowId);
+      this.scheduledTasks.delete(id);
     }
     console.log('   ✅ Scheduler stopped');
   }

@@ -14,10 +14,12 @@ async function main() {
   // Create a test user
   const testUser = await prisma.user.upsert({
     where: { email: 'test@nexus.local' },
-    update: {},
+    update: {
+      password: '$2b$10$AbesL7wSNFh0ee8sxiYMMeqYVXVUoN0q7Tymt9xXOC8B5ZqM.elni', // bcrypt hash of "Senha@123"
+    },
     create: {
       email: 'test@nexus.local',
-      password: '$2b$10$rQZ8XK8XK8XK8XK8XK8XK.8XK8XK8XK8XK8XK8XK8XK8XK8XK', // "password" hashed
+      password: '$2b$10$AbesL7wSNFh0ee8sxiYMMeqYVXVUoN0q7Tymt9xXOC8B5ZqM.elni', // bcrypt hash of "Senha@123"
       name: 'Test User',
     },
   });

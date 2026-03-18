@@ -4,6 +4,7 @@
 
 import type { FastifyInstance } from 'fastify';
 import { Redis } from 'ioredis';
+import { authenticate } from '../middleware/auth';
 
 const redisHost = process.env.REDIS_HOST || 'localhost';
 const redisPort = parseInt(process.env.REDIS_PORT || '6379');
@@ -51,7 +52,7 @@ export async function websocketRoutes(fastify: FastifyInstance) {
       }
     });
 
-    subscriber.on('message', (ch, message) => {
+    subscriber.on('message', (_ch, message) => {
       try {
         const data = JSON.parse(message);
         connection.socket.send(JSON.stringify(data));
@@ -66,7 +67,7 @@ export async function websocketRoutes(fastify: FastifyInstance) {
       subscriber.quit();
     });
 
-    connection.socket.on('error', (error) => {
+    connection.socket.on('error', (error: Error) => {
       console.error(`❌ WebSocket error for user ${userId}:`, error);
       subscriber.unsubscribe(channel);
       subscriber.quit();
