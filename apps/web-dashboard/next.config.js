@@ -1,5 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  output: 'standalone',
   transpilePackages: ['@nexus/ui', '@nexus/shared-types'],
   reactStrictMode: true,
   webpack: (config, { isServer }) => {

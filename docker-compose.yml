@@ -1,6 +1,8 @@
-version: '3.8'
-
 services:
+  # ============================================================================
+  # INFRASTRUCTURE
+  # ============================================================================
+
   # PostgreSQL 16 Database
   postgres:
     image: postgres:16-alpine
@@ -59,7 +61,6 @@ services:
     #         - driver: nvidia
     #           count: 1
     #           capabilities: [gpu]
-    # For CPU-only mode, comment out the deploy section above
     environment:
       - OLLAMA_HOST=0.0.0.0
       - OLLAMA_KEEP_ALIVE=24h
@@ -73,7 +74,90 @@ services:
       - nexus-network
     restart: unless-stopped
 
-  # Optional: Prometheus for metrics (FASE 6)
+  # ============================================================================
+  # APPLICATION SERVICES
+  # ============================================================================
+
+  # API Gateway - Fastify
+  api-gateway:
+    build:
+      context: .
+      dockerfile: docker/api-gateway/Dockerfile
+    container_name: nexus-api
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=development
+      - API_PORT=3000
+      - API_HOST=0.0.0.0
+      - DATABASE_URL=postgresql://nexus:nexus_dev_password_change_in_production@postgres:5432/nexus_db?schema=public
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_PASSWORD=nexus_redis_password_change_in_production
+      - REDIS_URL=redis://:nexus_redis_password_change_in_production@redis:6379
+      - OLLAMA_URL=http://ollama:11434
+      - OLLAMA_BASE_URL=http://ollama:11434
+      - JWT_SECRET=change_this_to_a_secure_random_string_in_production
+      - JWT_EXPIRES_IN=7d
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - nexus-network
+    restart: unless-stopped
+
+  # Worker Engine - BullMQ consumer
+  worker-engine:
+    build:
+      context: .
+      dockerfile: docker/worker-engine/Dockerfile
+    container_name: nexus-worker
+    environment:
+      - NODE_ENV=development
+      - DATABASE_URL=postgresql://nexus:nexus_dev_password_change_in_production@postgres:5432/nexus_db?schema=public
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_PASSWORD=nexus_redis_password_change_in_production
+      - REDIS_URL=redis://:nexus_redis_password_change_in_production@redis:6379
+      - OLLAMA_URL=http://ollama:11434
+      - OLLAMA_BASE_URL=http://ollama:11434
+      - WORKER_CONCURRENCY=5
+      - WORKER_MAX_ATTEMPTS=3
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      ollama:
+        condition: service_healthy
+    networks:
+      - nexus-network
+    restart: unless-stopped
+
+  # Web Dashboard - Next.js
+  web-dashboard:
+    build:
+      context: .
+      dockerfile: docker/web-dashboard/Dockerfile
+      args:
+        - NEXT_PUBLIC_API_URL=http://localhost:3000
+    container_name: nexus-web
+    ports:
+      - "3001:3001"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:3000
+    depends_on:
+      - api-gateway
+    networks:
+      - nexus-network
+    restart: unless-stopped
+
+  # ============================================================================
+  # MONITORING (FASE 6)
+  # ============================================================================
+
   # prometheus:
   #   image: prom/prometheus:latest
   #   container_name: nexus-prometheus
@@ -82,19 +166,15 @@ services:
   #   volumes:
   #     - ./docker/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
   #     - prometheus_data:/prometheus
-  #   command:
-  #     - '--config.file=/etc/prometheus/prometheus.yml'
-  #     - '--storage.tsdb.path=/prometheus'
   #   networks:
   #     - nexus-network
   #   restart: unless-stopped
 
-  # Optional: Grafana for visualization (FASE 6)
   # grafana:
   #   image: grafana/grafana:latest
   #   container_name: nexus-grafana
   #   ports:
-  #     - "3001:3000"
+  #     - "3002:3000"
   #   environment:
   #     - GF_SECURITY_ADMIN_PASSWORD=admin_change_in_production
   #   volumes:
@@ -102,8 +182,6 @@ services:
   #   networks:
   #     - nexus-network
   #   restart: unless-stopped
-  #   depends_on:
-  #     - prometheus
 
 volumes:
   postgres_data:
